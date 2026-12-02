@@ -48,19 +48,23 @@
   .btn-small { padding: 8px 14px; font-size: 14px; }
 
   /* ---- スプライト ---- */
+  /* 1マスの外側を少しだけ切り落として、となりのポーズがはみ出さないようにする */
   .sprite {
     background-repeat: no-repeat;
-    background-size: 300% 200%;
+    background-size: 319% 200%;
     background-position: 50% 0%;
+    /* 左右のはしをふんわり消す（となりのマスの絵がはみ出しているため） */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
   }
   .sprite.chara-nagi { background-image: url("chara_nagi.png"); }
   .sprite.chara-buta { background-image: url("chara_buta.png"); }
-  .pose-sleep  { background-position:   0%   0%; }
-  .pose-normal { background-position:  50%   0%; }
-  .pose-happy  { background-position: 100%   0%; }
-  .pose-sad    { background-position:   0% 100%; }
-  .pose-angry  { background-position:  50% 100%; }
-  .pose-eat    { background-position: 100% 100%; }
+  .pose-sleep  { background-position:  1.5%  0%; }
+  .pose-normal { background-position: 50%    0%; }
+  .pose-happy  { background-position: 98.5%  0%; }
+  .pose-sad    { background-position:  1.5% 100%; }
+  .pose-angry  { background-position: 50%   100%; }
+  .pose-eat    { background-position: 98.5% 100%; }
 
   /* ---- キャラ選択 ---- */
   .title { text-align: center; margin: 18px 0 6px; font-size: 24px; }
