@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>いっしょにそだてる</title>
+<meta name="theme-color" content="#f9c6d3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="そだてる">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   :root {
     --bg: #fdf3f6;
@@ -105,7 +113,39 @@
     position: relative; background: #fff; border-radius: 26px; height: 300px;
     box-shadow: var(--shadow); overflow: hidden; margin-bottom: 12px;
   }
-  .room.night { background: #f1effa; }
+  .room.tod-morning { background: #fffdf3; }
+  .room.tod-evening { background: #fff3ea; }
+  .room.tod-night { background: #eff0fb; }
+  .room.asleep { background: #ebe8f8; }
+  .tod-badge { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--sub); background: rgba(255,255,255,.8); border-radius: 999px; padding: 3px 10px; z-index: 2; }
+  .acc { position: absolute; font-size: 46px; line-height: 1; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.15)); }
+  .toast {
+    position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -140%);
+    background: #fff; border-radius: 999px; padding: 10px 18px; box-shadow: 0 4px 14px rgba(160, 110, 140, .25);
+    font-size: 15px; z-index: 20; transition: transform .35s; max-width: calc(100% - 32px); text-align: center;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+  .game-list { display: grid; gap: 10px; margin-bottom: 12px; }
+  .game-list button { border-radius: 18px; text-align: left; padding: 12px 16px; display: flex; gap: 12px; align-items: center; }
+  .game-list .ic { font-size: 30px; }
+  .game-list small { display: block; color: var(--sub); font-size: 12px; }
+  .jk-hands { display: flex; gap: 10px; margin: 6px 0 12px; }
+  .jk-hands button { flex: 1; font-size: 34px; padding: 12px 0; border-radius: 18px; background: var(--mint); }
+  .jk-stage { display: flex; align-items: center; justify-content: space-around; font-size: 50px; min-height: 80px; }
+  .jk-stage small { display: block; font-size: 12px; color: var(--sub); text-align: center; }
+  .jk-result { text-align: center; min-height: 48px; font-size: 16px; }
+  #catch-cv { width: 100%; max-width: 320px; aspect-ratio: 3 / 4; display: block; margin: 0 auto 10px; background: linear-gradient(#e9f6ff, #fff); border-radius: 18px; touch-action: none; }
+  .catch-info { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 8px; }
+  .ach-list { list-style: none; margin: 0 0 12px; padding: 0; max-height: 56vh; overflow-y: auto; }
+  .ach-list li { display: flex; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px dashed var(--bar-bg); font-size: 14px; }
+  .ach-list li.lock { color: var(--sub); }
+  .ach-list li.lock .ic { filter: grayscale(1); opacity: .4; }
+  .ach-list .ic { font-size: 24px; flex: none; }
+  .ach-list small { display: block; color: var(--sub); font-size: 12px; }
+  .set-sec { border-top: 1px dashed var(--bar-bg); padding-top: 14px; margin-top: 14px; font-size: 14px; }
+  .set-sec h3 { font-size: 15px; margin: 0 0 8px; }
+  .modal .set-sec p { text-align: left; margin: 0 0 8px; color: var(--sub); }
+  .milestone .sprite { width: 180px; height: 180px; margin: 0 auto 8px; background-color: #fff; border-radius: 18px; }
   .room .sprite {
     position: absolute; left: 50%; bottom: 10px; width: 250px; height: 250px;
     margin-left: -125px; background-color: transparent;
@@ -122,7 +162,7 @@
   }
   .bubble.show { opacity: 1; transform: none; }
   .zzz { position: absolute; right: 22%; top: 70px; font-size: 22px; color: #b5a7d8; display: none; }
-  .room.night .zzz { display: block; animation: float 2s ease-in-out infinite; }
+  .room.asleep .zzz { display: block; animation: float 2s ease-in-out infinite; }
   .noimg { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--sub); font-size: 13px; text-align: center; padding: 20px; }
 
   .stats { padding: 12px 16px; }
@@ -149,8 +189,8 @@
   .log time { color: var(--sub); flex: none; }
   .log .empty { color: var(--sub); }
 
-  .bottom { display: flex; gap: 10px; }
-  .bottom button { flex: 1; }
+  .bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bottom button { white-space: nowrap; }
 
   /* ---- キャラきりかえタブ ---- */
   .pet-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -238,7 +278,8 @@
     <div class="room" id="room">
       <div class="bubble" id="bubble"></div>
       <div class="zzz">Z z z</div>
-      <div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"></div>
+      <div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"><span class="acc" id="g-acc" hidden></span></div>
+      <div class="tod-badge" id="tod-badge"></div>
       <div class="noimg" id="noimg"></div>
     </div>
 
@@ -253,6 +294,7 @@
 
     <div class="bottom">
       <button class="btn-small" id="btn-shop">🏪 おみせ</button>
+      <button class="btn-small" id="btn-ach">🏆 じっせき</button>
       <button class="btn-small" id="btn-settings">⚙️ せってい</button>
       <button class="btn-small" id="btn-reset">↺ リセット</button>
     </div>
@@ -260,6 +302,7 @@
 </div>
 
 <div class="modal" id="modal"><div class="card" id="modal-card"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
@@ -300,6 +343,67 @@
   const AFF_PER_DAY = 50;      // 1人あたり 1日に上がる なつき度の上限
   const AFF_COOLDOWN_MIN = 10; // 同じお世話で なつき度が上がるのは 10分に1回
   const DAILY_COINS = 50;      // 1日1回のおこづかい
+
+  // きせかえ（買ったものは みんなで つかえる）
+  const ACCS = {
+    flower: { icon: '🌸', name: 'おはな',       price: 30 },
+    ribbon: { icon: '🎀', name: 'リボン',       price: 40 },
+    cap:    { icon: '🧢', name: 'ぼうし',       price: 50 },
+    hat:    { icon: '🎩', name: 'シルクハット', price: 70 },
+    crown:  { icon: '👑', name: 'おうかん',     price: 120 },
+  };
+  // ポーズごとの 頭の位置（キャラの枠に対する %）
+  const HEAD = {
+    normal: [50, 9, 0], happy: [52, 9, 0], sad: [45, 14, -8],
+    angry: [48, 9, 0], eat: [52, 9, 5], sleep: [24, 27, -25],
+  };
+
+  // ミニゲーム：コインがもらえるのは 1日5回まで（お世話のコインとは べつ）
+  const GAME_COIN_PLAYS = 5;
+
+  // 時間帯
+  function timeOfDay(d = new Date()) {
+    const h = d.getHours();
+    if (h >= 5 && h < 10) return { id: 'morning', icon: '🌅', name: 'あさ' };
+    if (h >= 10 && h < 16) return { id: 'day', icon: '☀️', name: 'ひる' };
+    if (h >= 16 && h < 19) return { id: 'evening', icon: '🌇', name: 'ゆうがた' };
+    return { id: 'night', icon: '🌙', name: 'よる' };
+  }
+  const NIGHT_ENERGY = 1.5;   // よるは げんきが 1.5倍はやく へる（ねむくなる）
+
+  // じっせき（ごほうび 10コイン）
+  const ACH_COINS = 10;
+  const ACHS = [
+    { id: 'feed1',   icon: '🍙', name: 'はじめての ごはん',   desc: 'ごはんを あげる',              ok: (g) => g.stats.feed >= 1 },
+    { id: 'feed30',  icon: '🍱', name: 'くいしんぼう',         desc: 'ごはんを 30回 あげる',          ok: (g) => g.stats.feed >= 30 },
+    { id: 'fav10',   icon: '💗', name: 'すきなもの しってる',  desc: 'だいこうぶつを 10回 あげる',    ok: (g) => g.stats.fav >= 10 },
+    { id: 'play20',  icon: '🎾', name: 'あそびなかま',         desc: '20回 あそぶ',                   ok: (g) => g.stats.play >= 20 },
+    { id: 'janken5', icon: '✌️', name: 'じゃんけん つよい',    desc: 'じゃんけんで 5回 かつ',         ok: (g) => g.stats.jankenWin >= 5 },
+    { id: 'catch20', icon: '🧺', name: 'キャッチの たつじん',  desc: 'ごはんキャッチで 20てん',       ok: (g) => g.stats.catchBest >= 20 },
+    { id: 'butab10', icon: '🛁', name: 'あきらめない',         desc: 'メガネのぶたを おふろに 10回',  ok: (g) => g.stats.butaBath >= 10 },
+    { id: 'both',    icon: '👫', name: 'にぎやかな いえ',      desc: 'ふたりと いっしょに くらす',    ok: (g) => Object.keys(g.pets).length >= 2 },
+    { id: 'talk10',  icon: '💬', name: 'なかよし かいわ',      desc: 'ふたりの かいわを 10回 きく',   ok: (g) => g.stats.talk >= 10 },
+    { id: 'aff50',   icon: '🤝', name: 'なかよし',             desc: 'だれかの なつき度が 50',        ok: (g) => Object.values(g.pets).some((p) => p.affection >= 50) },
+    { id: 'aff100',  icon: '🏅', name: 'だいしんゆう',         desc: 'だれかの なつき度が 100',       ok: (g) => Object.values(g.pets).some((p) => p.affection >= 100) },
+    { id: 'dress',   icon: '🎀', name: 'おしゃれさん',         desc: 'はじめて きせかえする',         ok: (g) => g.stats.dress >= 1 },
+    { id: 'crown',   icon: '👑', name: 'おうさま',             desc: 'おうかんを かう',               ok: (g) => g.accOwned.includes('crown') },
+    { id: 'days3',   icon: '📅', name: 'みっかぼうずじゃない', desc: '3日め まで いっしょに くらす',  ok: (g) => Object.values(g.pets).some((p) => now() - p.startedAt >= 2 * 86400000) },
+    { id: 'night',   icon: '🦉', name: 'よふかし',             desc: 'よるの 0時〜4時に お世話する',  ok: (g) => g.stats.lateCare >= 1 },
+  ];
+
+  // ふたりの かいわ（[話す子, セリフ] の ならび。{g}=話す子の語尾、{o}=相手の名前）
+  const TALKS = [
+    [['nagi', 'なんか におう{g}…'], ['buta', 'くさくない{g}！']],
+    [['buta', 'おなか すいた{g}'], ['nagi', 'さっき たべてた{g}…']],
+    [['nagi', '{o}、いっしょに あそぼう{g}'], ['buta', 'いい{g}！ なにする{g}？']],
+    [['buta', 'おふろ はいってきた{g}'], ['nagi', '3びょうで でてきてた{g}']],
+    [['nagi', '{o}の メガネ かして{g}'], ['buta', 'だめ{g}！ みえなくなる{g}']],
+    [['buta', '{o}の みみ さわっていい{g}？'], ['nagi', 'いや{g}！']],
+    [['nagi', 'ハンバーガー すき{g}？'], ['buta', 'まいにち たべたい{g}']],
+    [['buta', 'ねこって さかな すき{g}？'], ['nagi', 'だいすき{g}！ あげない{g}']],
+    [['nagi', 'きょうも いっしょ{g}'], ['buta', 'ずっと いっしょ{g}♪']],
+    [['buta', 'ねむい{g}…'], ['nagi', 'さっきも ねてた{g}']],
+  ];
 
   // キャラごとの とくちょう
   // buta（梅津）は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
@@ -387,6 +491,14 @@
       high:   ['ねえねえ、だいすき{g}！', 'きょうも いっしょで うれしい{g}♪', 'ずっと そばにいて{g}'],
     },
     back: { any: ['おかえり{g}！', 'まってた{g}！'] },
+    janken:   { any: ['じゃんけん するの{g}？ まけない{g}！'] },
+    jkWin:    { any: ['まけた{g}… くやしい！', 'つよい{g}！ もういっかい！'] },
+    jkLose:   { any: ['かった{g}！ やった〜！', 'わたしの かち{g}♪'] },
+    jkDraw:   { any: ['あいこ{g}！ もういっかい！'] },
+    catchEnd: { any: ['いっぱい とれた{g}！', 'たのしかった{g}！'] },
+    dress:    { any: ['にあう{g}？', 'かわいい{g}！ ありがと！'] },
+    m50:      { any: ['ねえ… いっしょに いると たのしい{g}。これからも よろしく{g}！'] },
+    m100:     { any: ['せかいで いちばん だいすき{g}！ ずーっと いっしょに いて{g}！'] },
   };
 
   // ================= 状態 =================
@@ -411,7 +523,19 @@
     };
   }
   function newGame() {
-    return { pets: {}, cur: null, inv: { ...START_INV }, coins: START_COINS, lastAllowance: dayKey() };
+    return normalize({ pets: {}, cur: null, inv: { ...START_INV }, coins: START_COINS, lastAllowance: dayKey() });
+  }
+  // 足りない項目を うめる（古いセーブデータ用）
+  function normalize(g) {
+    g.stats = Object.assign({ feed: 0, fav: 0, play: 0, jankenWin: 0, catchBest: 0, butaBath: 0, talk: 0, dress: 0, lateCare: 0 }, g.stats || {});
+    g.ach = g.ach || {};
+    g.accOwned = g.accOwned || [];
+    g.notify = !!g.notify;
+    Object.values(g.pets).forEach((p) => {
+      if (!('acc' in p)) p.acc = null;
+      p.milestones = p.milestones || { 50: p.affection >= 50, 100: p.affection >= 100 };
+    });
+    return g;
   }
 
   function save() {
@@ -426,7 +550,7 @@
         Object.keys(g.pets || {}).forEach((k) => { if (!CHARAS[k]) delete g.pets[k]; });
         if (!g.pets || !Object.keys(g.pets).length) return null;
         if (!g.pets[g.cur]) g.cur = Object.keys(g.pets)[0];
-        return g;
+        return normalize(g);
       }
       // 1人だけ育てていたころの セーブデータを ひきつぐ
       const old = localStorage.getItem(OLD_SAVE_KEY);
@@ -439,7 +563,7 @@
         if (s.lastAllowance) g.lastAllowance = s.lastAllowance;
         delete s.inv; delete s.coins; delete s.lastAllowance;
         g.pets[s.chara] = s; g.cur = s.chara;
-        return g;
+        return normalize(g);
       }
     } catch (e) {}
     return null;
@@ -495,7 +619,8 @@
       } else {
         S.hunger = clamp(S.hunger - DECAY.hunger * dt);
         S.mood   = clamp(S.mood   - DECAY.mood   * dt);
-        S.energy = clamp(S.energy - DECAY.energy * dt);
+        const stepTime = new Date(now() - left * 60000);
+        S.energy = clamp(S.energy - DECAY.energy * (timeOfDay(stepTime).id === 'night' ? NIGHT_ENERGY : 1) * dt);
         S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt, 0, tr.cleanMax);
       }
       const anyZero = STATS.some(({ key }) => S[key] <= 0 && !(key === 'clean' && tr.ignoreClean));
@@ -550,7 +675,10 @@
       S.affection = clamp(S.affection + add);
       t.aff += add;
       t.lastAff[type] = now();
+      checkMilestone();
     }
+    const h = new Date().getHours();
+    if (h >= 0 && h < 4) G.stats.lateCare++;
     if (coins) {
       const g = todayOf(G);
       if (g.coinActs < COIN_ACTS_PER_DAY) { g.coinActs++; G.coins += CARE_COINS; }
@@ -578,6 +706,8 @@
         care(fav ? 4 : 2, 'food'); setTempPose(fav ? 'happy' : 'eat');
         if (fav) setTimeout(() => { if (!S.sleeping) { tempPose = { pose: 'eat', until: now() + 1500 }; render(); } }, 600);
         msg = fav ? line('fav') : line(id);
+        if (id === 'feed') G.stats.feed++;
+        if (fav) G.stats.fav++;
         addLog(`${it.name}を ${id === 'feed' ? 'たべた' : 'もらった'}${fav ? '（だいこうぶつ！）' : ''}`);
         break;
       }
@@ -586,6 +716,7 @@
         S.mood = clamp(S.mood + 25);
         S.energy = clamp(S.energy - 10);
         care(3, 'play'); setTempPose('happy');
+        G.stats.play++;
         msg = line('play'); addLog('いっしょに あそんだ');
         break;
       case 'pet':
@@ -605,6 +736,7 @@
         if (trait().bathGain < 100) {
           // すぐ上がってしまう
           care(1, 'bath'); setTempPose('normal');
+          if (S.chara === 'buta') G.stats.butaBath++;
           msg = line('bathStinky'); addLog(`おふろに入ったけど すぐ でてきた（きれいさ+${Math.round(gain)}）`);
         } else {
           care(2, 'bath'); setTempPose('happy');
@@ -629,7 +761,223 @@
     }
     say(msg);
     if (id !== 'sleep') hop();
+    checkAch();
     save(); render();
+  }
+
+  // ================= なつき度の ごほうび =================
+  function checkMilestone() {
+    [50, 100].forEach((m) => {
+      if (S.affection >= m && !S.milestones[m]) {
+        S.milestones[m] = true;
+        const p = S;
+        addLog(m === 100 ? '💗 なつき度が 100に なった！' : '💗 なつき度が 50に なった！');
+        setTimeout(() => {
+          if (S !== p) return;
+          openModal(`<div class="milestone"><h2>${m === 100 ? '🏅 だいしんゆう！' : '🤝 なかよしに なった！'}</h2>
+            <div class="sprite chara-${p.chara} pose-happy"></div>
+            <p>「${escapeHTML(line(m === 100 ? 'm100' : 'm50'))}」</p>
+            <p style="color:var(--sub);font-size:13px">${escapeHTML(p.name)}の なつき度が ${m}に なったよ</p>
+            <button type="button" class="btn-main" id="ms-ok">うれしい！</button></div>`);
+          $('ms-ok').onclick = closeModal;
+        }, 900);
+      }
+    });
+  }
+
+  // ================= じっせき =================
+  function checkAch() {
+    if (!G) return;
+    ACHS.forEach((a) => {
+      if (!G.ach[a.id] && a.ok(G)) {
+        G.ach[a.id] = Date.now();
+        G.coins += ACH_COINS;
+        toast(`🏆 じっせき「${a.name}」 +${ACH_COINS}コイン`);
+      }
+    });
+  }
+  let toastQ = [], toastBusy = false;
+  function toast(text) {
+    toastQ.push(text);
+    if (toastBusy) return;
+    const next = () => {
+      const t = toastQ.shift();
+      if (!t) { toastBusy = false; return; }
+      toastBusy = true;
+      const el = $('toast'); el.textContent = t; el.classList.add('show');
+      setTimeout(() => { el.classList.remove('show'); setTimeout(next, 400); }, 2600);
+    };
+    next();
+  }
+  function openAch() {
+    const got = ACHS.filter((a) => G.ach[a.id]).length;
+    openModal(`<h2>🏆 じっせき（${got}/${ACHS.length}）</h2>
+      <ul class="ach-list">${ACHS.map((a) => `<li class="${G.ach[a.id] ? '' : 'lock'}"><span class="ic">${a.icon}</span>
+        <span>${a.name}<small>${a.desc}${G.ach[a.id] ? ' ✔' : ''}</small></span></li>`).join('')}</ul>
+      <p class="sheet-note">ひとつ たっせいするごとに 🪙${ACH_COINS}</p>
+      <button type="button" class="btn-sub" id="ach-close">とじる</button>`);
+    $('ach-close').onclick = closeModal;
+  }
+
+  // ================= ミニゲーム =================
+  const gameCoinsLeft = () => Math.max(0, GAME_COIN_PLAYS - (todayOf(G).gamePlays || 0));
+  function gameReward(coins) {
+    const t = todayOf(G);
+    if ((t.gamePlays || 0) >= GAME_COIN_PLAYS || coins <= 0) return 0;
+    t.gamePlays = (t.gamePlays || 0) + 1;
+    G.coins += coins;
+    return coins;
+  }
+  // あそんだ あとの きげん・げんき（ふつうに あそぶ と おなじ）
+  function afterGame(text) {
+    S.mood = clamp(S.mood + 25);
+    S.energy = clamp(S.energy - 10);
+    care(3, 'play');
+    G.stats.play++;
+    addLog(text);
+    checkAch(); save(); render();
+  }
+  function openPlayMenu() {
+    if (S.energy < 10) { say(line('play', 'tired')); setTempPose('sad'); render(); return; }
+    openModal(`<h2>なにして あそぶ？</h2>
+      <div class="game-list">
+        <button type="button" data-g="ball"><span class="ic">🎾</span><span>ボールあそび<small>いつもの あそび</small></span></button>
+        <button type="button" data-g="janken"><span class="ic">✊</span><span>じゃんけん<small>かつと 🪙5</small></span></button>
+        <button type="button" data-g="catch"><span class="ic">🧺</span><span>ごはんキャッチ<small>20びょうで とった数 ÷2 の コイン（さいだい10）</small></span></button>
+      </div>
+      <p class="sheet-note">ミニゲームの コインは きょう あと${gameCoinsLeft()}回（1日${GAME_COIN_PLAYS}回まで）</p>
+      <button type="button" class="btn-sub" id="pm-close">やめる</button>`);
+    $('pm-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-g]').forEach((b) => {
+      b.onclick = () => {
+        const g = b.dataset.g;
+        if (g === 'ball') { closeModal(); act('play'); }
+        else if (g === 'janken') openJanken();
+        else openCatch();
+      };
+    });
+  }
+
+  // ---- じゃんけん ----
+  const HANDS = [{ ic: '✊', nm: 'グー' }, { ic: '✌️', nm: 'チョキ' }, { ic: '✋', nm: 'パー' }];
+  function openJanken() {
+    openModal(`<h2>✊ じゃんけん</h2>
+      <div class="jk-stage"><div id="jk-me">❔<small>あなた</small></div><div style="font-size:20px">VS</div>
+        <div id="jk-pet">❔<small>${escapeHTML(S.name)}</small></div></div>
+      <div class="jk-result" id="jk-result">「${escapeHTML(line('janken'))}」</div>
+      <div class="jk-hands" id="jk-hands">${HANDS.map((h, i) => `<button type="button" data-h="${i}" aria-label="${h.nm}">${h.ic}</button>`).join('')}</div>
+      <button type="button" class="btn-sub" id="jk-close">やめる</button>`);
+    let done = false;
+    $('jk-close').onclick = closeModal;
+    $('jk-hands').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b || done) return;
+      const me = +b.dataset.h, pet = Math.floor(Math.random() * 3);
+      $('jk-me').innerHTML = `${HANDS[me].ic}<small>あなた</small>`;
+      $('jk-pet').innerHTML = `${HANDS[pet].ic}<small>${escapeHTML(S.name)}</small>`;
+      const res = (me - pet + 3) % 3;   // 0=あいこ 1=まけ 2=かち
+      if (res === 0) { $('jk-result').textContent = `あいこ！「${line('jkDraw')}」`; return; }
+      done = true;
+      let text;
+      if (res === 2) {
+        G.stats.jankenWin++;
+        const c = gameReward(5);
+        text = `かった！ ${c ? `🪙+${c}` : '（きょうの コインは おしまい）'}<br>「${escapeHTML(line('jkWin'))}」`;
+        setTempPose('sad');
+        afterGame('じゃんけんで かった');
+      } else {
+        text = `まけた…<br>「${escapeHTML(line('jkLose'))}」`;
+        setTempPose('happy');
+        afterGame('じゃんけんで まけた');
+      }
+      $('jk-result').innerHTML = text;
+      $('jk-hands').innerHTML = `<button type="button" id="jk-again" style="font-size:16px">もういっかい</button>`;
+      $('jk-again').onclick = () => (S.energy < 10 ? (closeModal(), say(line('play', 'tired'))) : openJanken());
+    };
+  }
+
+  // ---- ごはんキャッチ ----
+  let catchLoop = null;
+  function openCatch() {
+    openModal(`<h2>🧺 ごはんキャッチ</h2>
+      <div class="catch-info"><span>とった数：<b id="ct-score">0</b></span><span>のこり <b id="ct-time">20</b>びょう</span></div>
+      <canvas id="catch-cv" width="300" height="400"></canvas>
+      <p class="sheet-note" id="ct-note">ゆびで かごを うごかしてね（🐛は −2）</p>
+      <button type="button" class="btn-sub" id="ct-close">やめる</button>`);
+    const cv = $('catch-cv'), ctx = cv.getContext('2d');
+    const W = 300, H = 400, FOOD = ['🍙', '🍔', '🐟', '🍪', '🍮', '🥐', '🍰'];
+    let basket = W / 2, items = [], score = 0, t0 = performance.now(), lastSpawn = 0, over = false;
+    const move = (e) => {
+      const r = cv.getBoundingClientRect();
+      basket = Math.max(24, Math.min(W - 24, ((e.clientX - r.left) / r.width) * W));
+    };
+    cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); move(e); });
+    cv.addEventListener('pointermove', move);
+    const key = (e) => { if (e.key === 'ArrowLeft') basket = Math.max(24, basket - 24); if (e.key === 'ArrowRight') basket = Math.min(W - 24, basket + 24); };
+    window.addEventListener('keydown', key);
+    const stop = () => { cancelAnimationFrame(catchLoop); window.removeEventListener('keydown', key); over = true; };
+    $('ct-close').onclick = () => { stop(); closeModal(); };
+    const frame = (ts) => {
+      if (!$('catch-cv')) { stop(); return; }
+      const el = (ts - t0) / 1000, left = Math.max(0, 20 - el);
+      $('ct-time').textContent = Math.ceil(left);
+      if (ts - lastSpawn > Math.max(380, 750 - el * 18)) {
+        lastSpawn = ts;
+        const bad = Math.random() < 0.2;
+        items.push({ x: 20 + Math.random() * (W - 40), y: -20, v: 2 + Math.random() * 1.5 + el * 0.08, ic: bad ? '🐛' : pickOne(FOOD), bad });
+      }
+      ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '28px sans-serif';
+      items.forEach((it) => {
+        it.y += it.v;
+        if (!it.hit && it.y > H - 52 && it.y < H - 20 && Math.abs(it.x - basket) < 34) {
+          it.hit = true; score = Math.max(0, score + (it.bad ? -2 : 1));
+          $('ct-score').textContent = score;
+        }
+        if (!it.hit) ctx.fillText(it.ic, it.x, it.y);
+      });
+      items = items.filter((it) => !it.hit && it.y < H + 30);
+      ctx.font = '44px sans-serif';
+      ctx.fillText('🧺', basket, H - 32);
+      if (left <= 0) {
+        stop();
+        G.stats.catchBest = Math.max(G.stats.catchBest, score);
+        const c = gameReward(Math.min(10, Math.floor(score / 2)));
+        $('ct-note').innerHTML = `おしまい！ ${score}こ とれた ${c ? `🪙+${c}` : (gameCoinsLeft() ? '' : '（きょうの コインは おしまい）')}<br>「${escapeHTML(line('catchEnd'))}」`;
+        $('ct-close').textContent = 'とじる';
+        setTempPose('happy');
+        afterGame(`ごはんキャッチで ${score}こ とった`);
+        return;
+      }
+      catchLoop = requestAnimationFrame(frame);
+    };
+    catchLoop = requestAnimationFrame(frame);
+  }
+
+  // ================= ふたりの かいわ =================
+  let talking = false;
+  function pairTalk() {
+    const ids = Object.keys(G.pets);
+    if (ids.length < 2 || talking) return false;
+    if (ids.some((k) => G.pets[k].sleeping)) return false;
+    const talk = pickOne(TALKS);
+    talking = true;
+    G.stats.talk++;
+    talk.forEach(([who, text], i) => {
+      setTimeout(() => {
+        const p = G.pets[who], other = G.pets[who === 'nagi' ? 'buta' : 'nagi'];
+        if (!p || !other) return;
+        let t = text.replace(/\{o\}/g, other.name);
+        t = t.includes('{g}') ? t.replace(/\{g\}/g, p.gobi || '') : t + (p.gobi || '');
+        const b = $('bubble');
+        b.textContent = `${p.name}「${t}」`;
+        b.classList.add('show');
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => b.classList.remove('show'), 3000);
+        if (i === talk.length - 1) { talking = false; checkAch(); save(); }
+      }, i * 3200);
+    });
+    return true;
   }
 
   function addLog(text, p = S) {
@@ -674,8 +1022,21 @@
 
     $('g-coins').textContent = G.coins;
     renderTabs();
-    setSprite($('g-sprite'), S.chara, currentPose());
-    $('room').classList.toggle('night', S.sleeping);
+    const pose = currentPose();
+    setSprite($('g-sprite'), S.chara, pose);
+    const tod = timeOfDay();
+    const room = $('room');
+    room.classList.toggle('asleep', S.sleeping);
+    ['morning', 'day', 'evening', 'night'].forEach((k) => room.classList.toggle(`tod-${k}`, tod.id === k));
+    const d = new Date();
+    $('tod-badge').textContent = `${tod.icon} ${tod.name} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const acc = $('g-acc');
+    if (S.acc && ACCS[S.acc]) {
+      const [x, y, rot] = HEAD[pose];
+      acc.hidden = false; acc.textContent = ACCS[S.acc].icon;
+      acc.style.left = x + '%'; acc.style.top = y + '%';
+      acc.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+    } else acc.hidden = true;
 
     $('g-stats').innerHTML = STATS.map(({ key, label, color }) => {
       const v = Math.round(S[key]);
@@ -802,8 +1163,10 @@
     if (!name) { $('start-name').focus(); $('start-name').placeholder = 'なまえを いれてね！'; return; }
     if (!G) G = newGame();
     G.pets[pick] = newPet(pick, name, gobi);
+    normalize(G);
     selectPet(pick);
     addLog('いっしょに くらしはじめた');
+    checkAch();
     save();
     startGame(true);
   });
@@ -814,7 +1177,9 @@
   $('g-actions').addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const id = b.dataset.act;
-    if (id === 'feed' || id === 'snack') openItemPicker(id); else act(id);
+    if (id === 'feed' || id === 'snack') openItemPicker(id);
+    else if (id === 'play') openPlayMenu();
+    else act(id);
   });
 
   // ---- もちものから えらんで わたす ----
@@ -843,10 +1208,10 @@
 
   // ---- おみせ ----
   function openShop(kind = 'feed') {
+    if (kind === 'acc') { openDress(); return; }
     const list = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind);
     openModal(`<h2>🏪 おみせ</h2>
-      <div class="tabs"><button type="button" data-tab="feed" class="${kind === 'feed' ? 'sel' : ''}">ごはん</button>
-        <button type="button" data-tab="snack" class="${kind === 'snack' ? 'sel' : ''}">おやつ</button></div>
+      ${shopTabs(kind)}
       <p class="sheet-note">🪙 <b>${G.coins}</b> コイン<br>お世話で もらえるのは きょう あと${coinActsLeft()}回（1日${COIN_ACTS_PER_DAY}回まで）</p>
       <div class="items">${list.map((k) => {
         const it = ITEMS[k];
@@ -855,7 +1220,7 @@
       }).join('')}</div>
       <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
     $('shop-close').onclick = closeModal;
-    $('modal-card').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => openShop(b.dataset.tab); });
+    bindShopTabs();
     $('modal-card').querySelectorAll('[data-buy]').forEach((b) => {
       b.onclick = () => {
         const k = b.dataset.buy, it = ITEMS[k];
@@ -866,13 +1231,59 @@
       };
     });
   }
+  function shopTabs(kind) {
+    return `<div class="tabs">${[['feed', 'ごはん'], ['snack', 'おやつ'], ['acc', 'きせかえ']].map(([k, n]) =>
+      `<button type="button" data-tab="${k}" class="${kind === k ? 'sel' : ''}">${n}</button>`).join('')}</div>`;
+  }
+  function bindShopTabs() {
+    $('modal-card').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => openShop(b.dataset.tab); });
+  }
+  // きせかえ：買う・つける・はずす
+  function openDress() {
+    openModal(`<h2>🏪 おみせ</h2>${shopTabs('acc')}
+      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン　いちど かえば みんなで つかえるよ</p>
+      <div class="items">${Object.entries(ACCS).map(([k, a]) => {
+        const own = G.accOwned.includes(k), on = S.acc === k;
+        const label = !own ? `🪙 ${a.price}` : on ? 'はずす' : `${escapeHTML(S.name)}に つける`;
+        return `<button type="button" class="item buy" data-acc="${k}" ${!own && G.coins < a.price ? 'disabled' : ''}>
+          <span class="ic">${a.icon}</span>${a.name}<span class="price">${label}</span>${on ? '<small>つけてる</small>' : ''}</button>`;
+      }).join('')}</div>
+      <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
+    $('shop-close').onclick = closeModal;
+    bindShopTabs();
+    $('modal-card').querySelectorAll('[data-acc]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.acc, a = ACCS[k];
+        if (!G.accOwned.includes(k)) {
+          if (G.coins < a.price) return;
+          G.coins -= a.price; G.accOwned.push(k);
+        } else if (S.acc === k) {
+          S.acc = null;
+        } else {
+          S.acc = k; G.stats.dress++;
+          say(line('dress')); setTempPose('happy');
+          addLog(`${a.name}を つけた`);
+        }
+        checkAch(); save(); render(); openDress();
+      };
+    });
+  }
   $('btn-shop').addEventListener('click', () => openShop('feed'));
+  $('btn-ach').addEventListener('click', openAch);
 
   $('btn-settings').addEventListener('click', () => {
     openModal(`<h2>せってい</h2>${nameFormHTML('set', S.name, S.gobi)}
       <div class="row-btns"><button type="button" id="set-cancel">やめる</button>
-      <button type="button" class="btn-main" id="set-ok">けってい</button></div>`);
+      <button type="button" class="btn-main" id="set-ok">けってい</button></div>
+      <div class="set-sec"><h3>🔔 おしらせ</h3>
+        <p id="nt-state">${notifyStateText()}</p>
+        <button type="button" class="btn-sub btn-small" id="nt-btn">${G.notify ? 'おしらせを とめる' : 'おしらせを うけとる'}</button></div>
+      <div class="set-sec"><h3>📱 ホーム画面に ついか</h3>
+        <p>${isStandalone() ? 'ホーム画面から ひらいているよ ✔' : 'iPhone：Safariで ひらいて、共有ボタン →「ホーム画面に追加」<br>Android：Chromeの メニュー →「ホーム画面に追加」'}</p>
+        ${installPrompt ? '<button type="button" class="btn-sub btn-small" id="inst-btn">ホーム画面に ついかする</button>' : ''}</div>`);
     const read = bindNameForm('set');
+    $('nt-btn').onclick = toggleNotify;
+    if ($('inst-btn')) $('inst-btn').onclick = async () => { installPrompt.prompt(); installPrompt = null; closeModal(); };
     $('set-cancel').onclick = closeModal;
     $('set-ok').onclick = () => {
       const { name, gobi } = read();
@@ -912,8 +1323,10 @@
       if (!G || !S) return;
       advance(); render();
       sec++;
-      if (sec % 10 === 0) { if (checkAllowance()) render(); save(); }
-      if (sec % 25 === 0 && !$('bubble').classList.contains('show')) idleTalk();
+      if (sec % 10 === 0) { if (checkAllowance()) render(); checkAch(); save(); }
+      if (sec % 25 === 0 && !$('bubble').classList.contains('show') && !talking) {
+        if (!(sec % 50 === 0 && Math.random() < 0.6 && pairTalk())) idleTalk();
+      }
     }, 1000);
   }
 
@@ -947,10 +1360,65 @@
     img.src = CHARAS[chara].img;
   }
 
+  // ================= おしらせ・ホーム画面 =================
+  let installPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installPrompt = e; });
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let swReg = null;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').then((r) => { swReg = r; }).catch(() => {});
+  }
+  function notifyStateText() {
+    if (!('Notification' in window)) return 'この ひらきかたでは おしらせが つかえないよ。iPhoneは ホーム画面に ついかしてから ためしてね。';
+    if (Notification.permission === 'denied') return 'おしらせが ブロックされているよ。スマホの せっていから きょかしてね。';
+    return G.notify ? 'おしらせ オン：アプリを とじている あいだ、おなかが へったころに おしらせするよ（スマホに よっては とどかないことも あるよ）' : 'おしらせ オフ';
+  }
+  async function toggleNotify() {
+    if (G.notify) { G.notify = false; }
+    else {
+      if (!('Notification' in window)) { $('nt-state').textContent = notifyStateText(); return; }
+      let perm = Notification.permission;
+      try { if (perm === 'default') perm = await Notification.requestPermission(); } catch (e) {}
+      G.notify = perm === 'granted';
+    }
+    save();
+    $('nt-state').textContent = notifyStateText();
+    $('nt-btn').textContent = G.notify ? 'おしらせを とめる' : 'おしらせを うけとる';
+  }
+  // とじている あいだに、いちばん はやく ステータスが30になる ころに おしらせ（とどくかは 端末しだい）
+  let notifyTimer = null;
+  function scheduleNotify() {
+    clearTimeout(notifyTimer);
+    if (!G || !G.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
+    let best = null;
+    Object.values(G.pets).forEach((p) => {
+      if (p.sleeping) return;
+      const tr = TRAITS[p.chara];
+      [['hunger', DECAY.hunger, 'おなか すいた〜{g}'], ['mood', DECAY.mood, 'あそんでほしい{g}…'], ['energy', DECAY.energy, 'ねむたい{g}…']].forEach(([k, rate, msg]) => {
+        const min = (p[k] - 30) / rate;
+        if (min > 0 && (!best || min < best.min)) best = { min, p, msg };
+      });
+      if (!tr.ignoreClean) {
+        const min = (p.clean - 30) / (DECAY.clean * tr.cleanDecay);
+        if (min > 0 && (!best || min < best.min)) best = { min, p, msg: 'おふろ はいりたい{g}' };
+      }
+    });
+    if (!best) return;
+    notifyTimer = setTimeout(() => {
+      const t = best.msg.replace(/\{g\}/g, best.p.gobi || '');
+      const body = `${best.p.name}「${t}」`;
+      try {
+        if (swReg) swReg.showNotification('いっしょにそだてる', { body, icon: 'icon-192.png', tag: 'care' });
+        else new Notification('いっしょにそだてる', { body, icon: 'icon-192.png' });
+      } catch (e) {}
+    }, best.min * 60000);
+  }
+
   window.addEventListener('beforeunload', () => { if (G) { advance(); save(); } });
   document.addEventListener('visibilitychange', () => {
     if (!G) return;
-    if (document.hidden) { advance(); save(); } else { advance(); render(); }
+    if (document.hidden) { advance(); save(); scheduleNotify(); }
+    else { clearTimeout(notifyTimer); advance(); render(); }
   });
 
   // ================= はじまり =================
