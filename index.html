@@ -152,6 +152,25 @@
   .bottom { display: flex; gap: 10px; }
   .bottom button { flex: 1; }
 
+  /* ---- もちもの・おみせ ---- */
+  .coins { font-size: 13px; color: var(--sub); margin-top: 2px; white-space: nowrap; }
+  .coins b { color: var(--ink); }
+  .items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; max-height: 52vh; overflow-y: auto; padding: 2px 2px 6px; }
+  .item {
+    position: relative; border-radius: 18px; padding: 10px 8px; text-align: center;
+    background: #fffafc; box-shadow: var(--shadow); font-size: 14px; line-height: 1.35;
+  }
+  .item .ic { display: block; font-size: 32px; line-height: 1.2; }
+  .item small { display: block; color: var(--sub); font-size: 12px; }
+  .item .cnt { position: absolute; top: 6px; right: 10px; font-size: 13px; color: var(--sub); }
+  .item .fav { position: absolute; top: 6px; left: 8px; font-size: 13px; }
+  .item.buy .price { display: block; margin-top: 4px; font-weight: 700; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button { flex: 1; padding: 9px; font-size: 15px; background: var(--bar-bg); box-shadow: none; }
+  .tabs button.sel { background: var(--pink); }
+  .sheet-note { text-align: center; color: var(--sub); font-size: 14px; margin: 0 0 12px; }
+  .empty-box { text-align: center; color: var(--sub); padding: 18px 0 20px; }
+
   /* ---- モーダル ---- */
   .modal { position: fixed; inset: 0; background: rgba(90, 74, 94, .35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .modal.show { display: flex; }
@@ -199,6 +218,7 @@
       <div style="text-align:right">
         <div class="hearts" id="g-hearts" aria-label="なつき度"></div>
         <div class="days">なつき度</div>
+        <div class="coins">🪙 <b id="g-coins">0</b></div>
       </div>
     </div>
 
@@ -219,6 +239,7 @@
     </div>
 
     <div class="bottom">
+      <button class="btn-small" id="btn-shop">🏪 おみせ</button>
       <button class="btn-small" id="btn-settings">⚙️ せってい</button>
       <button class="btn-small" id="btn-reset">↺ リセット</button>
     </div>
@@ -241,6 +262,26 @@
     nagi: { img: 'chara_nagi.png', label: 'ねこみみの子', desc: '黒い猫耳・長めの黒髪', defName: 'なぎ', defGobi: 'なぎ' },
     buta: { img: 'chara_buta.png', label: 'メガネのぶた', desc: 'まるいメガネ', defName: '', defGobi: '' },
   };
+
+  // もちもの（ごはん・おやつ）
+  // hunger=おなか回復 / mood=きげん回復 / price=おみせの値段
+  const ITEMS = {
+    onigiri: { kind: 'feed',  icon: '🍙', name: 'おにぎり',     hunger: 30, mood: 0,  price: 10 },
+    pan:     { kind: 'feed',  icon: '🥐', name: 'クロワッサン', hunger: 20, mood: 3,  price: 8 },
+    sakana:  { kind: 'feed',  icon: '🐟', name: 'やきざかな',   hunger: 35, mood: 3,  price: 18 },
+    burger:  { kind: 'feed',  icon: '🍔', name: 'ハンバーガー', hunger: 45, mood: 5,  price: 22 },
+    curry:   { kind: 'feed',  icon: '🍛', name: 'カレー',       hunger: 50, mood: 5,  price: 28 },
+    cookie:  { kind: 'snack', icon: '🍪', name: 'クッキー',     hunger: 5,  mood: 15, price: 8 },
+    ice:     { kind: 'snack', icon: '🍦', name: 'アイス',       hunger: 5,  mood: 20, price: 12 },
+    pudding: { kind: 'snack', icon: '🍮', name: 'プリン',       hunger: 8,  mood: 22, price: 15 },
+    cake:    { kind: 'snack', icon: '🍰', name: 'ケーキ',       hunger: 10, mood: 30, price: 30 },
+  };
+  // キャラごとの大好物（あげると なつき度が多めに上がる）
+  const FAVORITES = { nagi: ['sakana', 'pudding'], buta: ['burger', 'cake'] };
+  const START_INV = { onigiri: 3, pan: 2, cookie: 2, pudding: 1 };
+  const START_COINS = 50;
+  const CARE_COINS = 3;        // お世話1回でもらえるコイン
+  const DAILY_COINS = 50;      // 1日1回のおこづかい
 
   // 1分あたりの変化量
   const DECAY = { hunger: 0.8, mood: 0.6, energy: 0.4, clean: 0.4 };
@@ -272,6 +313,11 @@
       mid:  ['もぐもぐ… おいしい{g}', 'ごはん ありがと{g}！'],
       high: ['おいしい〜！ だいすき{g}！', 'いっしょに たべると もっと おいしい{g}♪', 'しあわせ〜{g}'],
       full: ['もう おなかいっぱい{g}…'],
+    },
+    fav: {
+      low:  ['…これは すき{g}', '…べつに よろこんでない{g}'],
+      mid:  ['これ だいすき{g}！', 'やったー！ だいこうぶつ{g}！'],
+      high: ['だいこうぶつ〜！ わかってる{g}♡', 'うれしすぎる{g}！ ありがと〜！'],
     },
     snack: {
       low:  ['…まあ、もらっておく{g}'],
@@ -330,6 +376,9 @@
       lastTick: t,
       lastCare: t,
       zeroMinutes: 0,
+      inv: { ...START_INV },
+      coins: START_COINS,
+      lastAllowance: dayKey(),
       log: [],
     };
   }
@@ -344,8 +393,23 @@
       if (!raw) return null;
       const s = JSON.parse(raw);
       if (!CHARAS[s.chara]) return null;
+      // 前のバージョンのセーブデータに もちもの・コインを たす
+      if (!s.inv) s.inv = { ...START_INV };
+      if (typeof s.coins !== 'number') s.coins = START_COINS;
+      if (!s.lastAllowance) s.lastAllowance = dayKey();
       return s;
     } catch (e) { return null; }
+  }
+
+  function dayKey(t = new Date()) { return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; }
+  // 日付がかわったら おこづかい
+  function checkAllowance() {
+    const k = dayKey();
+    if (S.lastAllowance === k) return false;
+    S.lastAllowance = k;
+    S.coins += DAILY_COINS;
+    addLog(`おこづかい ${DAILY_COINS}コインを もらった`);
+    return true;
   }
 
   const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
@@ -415,9 +479,10 @@
   function care(amount) {
     S.affection = clamp(S.affection + amount);
     S.lastCare = now();
+    S.coins += CARE_COINS;
   }
 
-  function act(id) {
+  function act(id, itemId) {
     advance();
     if (S.sleeping && id !== 'sleep') { say(line('asleep')); return; }
 
@@ -427,17 +492,20 @@
 
     switch (id) {
       case 'feed':
-        if (S.hunger >= 95) { msg = line('feed', 'full'); break; }
-        S.hunger = clamp(S.hunger + 35);
-        care(2); setTempPose('eat');
-        msg = line('feed'); addLog('ごはんを たべた');
+      case 'snack': {
+        const it = ITEMS[itemId];
+        if (!it || !(S.inv[itemId] > 0)) return;
+        if (id === 'feed' && S.hunger >= 95) { msg = line('feed', 'full'); break; }
+        S.inv[itemId]--;
+        S.hunger = clamp(S.hunger + it.hunger);
+        S.mood = clamp(S.mood + it.mood);
+        const fav = FAVORITES[S.chara].includes(itemId);
+        care(fav ? 5 : 2); setTempPose(fav ? 'happy' : 'eat');
+        if (fav) setTimeout(() => { if (!S.sleeping) { tempPose = { pose: 'eat', until: now() + 1500 }; render(); } }, 600);
+        msg = fav ? line('fav') : line(id);
+        addLog(`${it.name}を ${id === 'feed' ? 'たべた' : 'もらった'}${fav ? '（だいこうぶつ！）' : ''}`);
         break;
-      case 'snack':
-        S.hunger = clamp(S.hunger + 10);
-        S.mood = clamp(S.mood + 20);
-        care(2); setTempPose('eat');
-        msg = line('snack'); addLog('おやつを たべた');
-        break;
+      }
       case 'play':
         if (S.energy < 10) { msg = line('play', 'tired'); setTempPose('sad'); break; }
         S.mood = clamp(S.mood + 25);
@@ -521,6 +589,7 @@
       `<span class="${i < filled ? '' : 'off'}">💗</span>`).join('');
     $('g-hearts').title = `なつき度 ${Math.round(S.affection)}`;
 
+    $('g-coins').textContent = S.coins;
     setSprite($('g-sprite'), S.chara, currentPose());
     $('room').classList.toggle('night', S.sleeping);
 
@@ -638,8 +707,61 @@
   $('g-actions').innerHTML = ACTIONS.map((a) =>
     `<button type="button" data-act="${a.id}"><span class="ic">${a.icon}</span>${a.label}</button>`).join('');
   $('g-actions').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (b && !b.disabled) act(b.dataset.act);
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const id = b.dataset.act;
+    if (id === 'feed' || id === 'snack') openItemPicker(id); else act(id);
   });
+
+  // ---- もちものから えらんで わたす ----
+  function itemCard(itemId, extra) {
+    const it = ITEMS[itemId];
+    const fav = FAVORITES[S.chara].includes(itemId);
+    const eff = [it.hunger ? `おなか+${it.hunger}` : '', it.mood ? `きげん+${it.mood}` : ''].filter(Boolean).join(' ');
+    return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : ''}${extra}`;
+  }
+  function openItemPicker(kind) {
+    const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && S.inv[k] > 0);
+    const title = kind === 'feed' ? 'どの ごはんを あげる？' : 'どの おやつを あげる？';
+    const body = owned.length
+      ? `<p class="sheet-note">💗は だいこうぶつ</p>
+         <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${S.inv[k]}</span>`)}</button>`).join('')}</div>`
+      : `<div class="empty-box">${kind === 'feed' ? 'ごはん' : 'おやつ'}を もっていないよ。<br>おみせで かってこよう！</div>`;
+    openModal(`<h2>${title}</h2>${body}
+      <div class="row-btns"><button type="button" id="pk-close">やめる</button>
+      <button type="button" class="btn-main" id="pk-shop">🏪 おみせへ</button></div>`);
+    $('pk-close').onclick = closeModal;
+    $('pk-shop').onclick = () => openShop(kind);
+    $('modal-card').querySelectorAll('[data-item]').forEach((b) => {
+      b.onclick = () => { closeModal(); act(kind, b.dataset.item); };
+    });
+  }
+
+  // ---- おみせ ----
+  function openShop(kind = 'feed') {
+    const list = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind);
+    openModal(`<h2>🏪 おみせ</h2>
+      <div class="tabs"><button type="button" data-tab="feed" class="${kind === 'feed' ? 'sel' : ''}">ごはん</button>
+        <button type="button" data-tab="snack" class="${kind === 'snack' ? 'sel' : ''}">おやつ</button></div>
+      <p class="sheet-note">🪙 <b>${S.coins}</b> コイン（お世話で ふえるよ）</p>
+      <div class="items">${list.map((k) => {
+        const it = ITEMS[k];
+        return `<button type="button" class="item buy" data-buy="${k}" ${S.coins < it.price ? 'disabled' : ''}>
+          ${itemCard(k, `<span class="price">🪙 ${it.price}</span><small>もってる ${S.inv[k] || 0}こ</small>`)}</button>`;
+      }).join('')}</div>
+      <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
+    $('shop-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => openShop(b.dataset.tab); });
+    $('modal-card').querySelectorAll('[data-buy]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.buy, it = ITEMS[k];
+        if (S.coins < it.price) return;
+        S.coins -= it.price;
+        S.inv[k] = (S.inv[k] || 0) + 1;
+        save(); render(); openShop(kind);
+      };
+    });
+  }
+  $('btn-shop').addEventListener('click', () => openShop('feed'));
 
   $('btn-settings').addEventListener('click', () => {
     openModal(`<h2>せってい</h2>${nameFormHTML('set', S.name, S.gobi)}
@@ -673,10 +795,12 @@
     showScreen('scr-game');
     const awayMin = (now() - S.lastTick) / 60000;
     advance();
+    const gotAllowance = !first && checkAllowance();
     save(); render();
     if (first) say(withGobi('よろしくね{g}！'));
     else if (S.sleeping) say(line('asleep'));
     else if (isNeglected()) say(line('angry'));
+    else if (gotAllowance) say(withGobi(`おこづかい もらった{g}！ 🪙${DAILY_COINS}`));
     else if (awayMin >= 5) say(line('back'));
     checkImage(S.chara);
 
@@ -686,7 +810,7 @@
       if (!S) return;
       advance(); render();
       sec++;
-      if (sec % 10 === 0) save();
+      if (sec % 10 === 0) { if (checkAllowance()) render(); save(); }
       if (sec % 25 === 0 && !$('bubble').classList.contains('show')) idleTalk();
     }, 1000);
   }
