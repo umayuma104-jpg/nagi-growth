@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナギ育成</title>
+<style>
+  :root {
+    --bg: #f4efe6; --panel: #fffaf2; --ink: #3a3226; --sub: #8a7d6a;
+    --accent: #e98a5b; --good: #6cb27a; --warn: #e3b341; --bad: #d9614c;
+    --bar-bg: #ece3d3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", system-ui, sans-serif;
+    display: flex; justify-content: center; min-height: 100vh;
+  }
+  .app { width: 100%; max-width: 440px; padding: 16px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  .meta { color: var(--sub); font-size: 13px; text-align: right; }
+  .stage {
+    position: relative; margin: 12px 0; height: 240px; border-radius: 20px;
+    background: linear-gradient(#cfe8f3, #eaf5ec 70%, #cfe3b8 70%);
+    overflow: hidden; transition: background .8s;
+  }
+  .stage.night { background: linear-gradient(#25304d, #3b4a6b 70%, #4c5a45 70%); }
+  #pet { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); transition: transform .3s; }
+  #pet.bounce { animation: bounce .5s ease 2; }
+  #pet.idle { animation: idle 2.4s ease-in-out infinite; }
+  @keyframes idle { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 40% { transform: translateX(-50%) translateY(-24px); } }
+  .bubble {
+    position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    background: #fff; padding: 6px 12px; border-radius: 14px; font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.1); white-space: nowrap; opacity: 0; transition: opacity .3s;
+  }
+  .bubble.show { opacity: 1; }
+  .poop { position: absolute; bottom: 26px; font-size: 22px; }
+  .panel { background: var(--panel); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .row { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; font-size: 14px; margin: 6px 0; }
+  .bar { height: 10px; border-radius: 5px; background: var(--bar-bg); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 5px; transition: width .4s, background .4s; }
+  .num { text-align: right; color: var(--sub); font-size: 12px; }
+  .params { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; font-size: 13px; }
+  .params b { display: block; font-size: 18px; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  button {
+    font: inherit; font-size: 15px; padding: 12px 4px; border: none; border-radius: 14px;
+    background: #fff; color: var(--ink); box-shadow: 0 2px 0 #e2d6c2; cursor: pointer;
+  }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button:disabled { opacity: .4; cursor: default; }
+  button .ic { display: block; font-size: 22px; }
+  .log { font-size: 13px; color: var(--sub); min-height: 60px; }
+  .log p { margin: 2px 0; }
+  .footer { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); }
+  .footer button { font-size: 12px; padding: 6px 10px; box-shadow: none; background: transparent; text-decoration: underline; color: var(--sub); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.show { display: flex; }
+  .modal .card { background: var(--panel); border-radius: 20px; padding: 20px; max-width: 360px; width: 100%; text-align: center; }
+  .modal h2 { margin-top: 0; }
+  input[type=text] { font: inherit; padding: 10px; border-radius: 10px; border: 1px solid #ddd; width: 100%; margin: 8px 0 12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="name">ナギ</h1>
+    <div class="meta"><span id="stageName"></span><br><span id="age"></span></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="bubble" id="bubble"></div>
+    <div id="poops"></div>
+    <svg id="pet" class="idle" width="140" height="140" viewBox="0 0 140 140"></svg>
+  </div>
+
+  <div class="panel" id="statusPanel"></div>
+
+  <div class="panel">
+    <div class="params">
+      <div>ちから<b id="p-str">0</b></div>
+      <div>かしこさ<b id="p-int">0</b></div>
+      <div>やさしさ<b id="p-kind">0</b></div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions"></div>
+
+  <div class="panel log" id="log" style="margin-top:12px"></div>
+
+  <div class="footer">
+    <span>1日 = 現実の6分</span>
+    <button id="resetBtn">さいしょから</button>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="card" id="modalCard"></div></div>
+
+<script>
+(() => {
+  // ===== 設定 =====
+  const TICK_MS = 1000;            // 1ティック = 1秒
+  const DAY_TICKS = 360;           // 360ティック = 1日（6分）
+  const SAVE_KEY = 'nagi-growth-v1';
+
+  const STAGES = [
+    { id: 'egg',   name: 'たまご',   until: 0.15 },
+    { id: 'baby',  name: 'ベビー',   until: 2 },
+    { id: 'child', name: 'こども',   until: 5 },
+    { id: 'teen',  name: 'わかもの', until: 9 },
+    { id: 'adult', name: 'おとな',   until: Infinity },
+  ];
+
+  // おとなの姿（育て方で分岐）
+  const ADULT_FORMS = {
+    strong: { name: 'いわナギ',   color: '#d9875a', desc: 'たくましく育った！' },
+    smart:  { name: 'ほしナギ',   color: '#6f86d6', desc: 'ものしりに育った！' },
+    kind:   { name: 'はなナギ',   color: '#e48fb3', desc: 'みんなに好かれる子に育った！' },
+    balance:{ name: 'にじナギ',   color: '#7cc29a', desc: 'バランスよく育った！' },
+    lazy:   { name: 'ごろナギ',   color: '#b9a98f', desc: 'のんびり屋に育った…' },
+  };
+
+  const STATUS = [
+    { key: 'hunger', label: 'おなか' },
+    { key: 'mood',   label: 'きげん' },
+    { key: 'energy', label: 'げんき' },
+    { key: 'clean',  label: 'きれい' },
+  ];
+
+  const ACTIONS = [
+    { id: 'feed',  icon: '🍙', label: 'ごはん' },
+    { id: 'snack', icon: '🍰', label: 'おやつ' },
+    { id: 'play',  icon: '⚽', label: 'あそぶ' },
+    { id: 'train', icon: '💪', label: 'きたえる' },
+    { id: 'study', icon: '📖', label: 'べんきょう' },
+    { id: 'pet',   icon: '🤲', label: 'なでる' },
+    { id: 'bath',  icon: '🛁', label: 'おふろ' },
+    { id: 'clean', icon: '🧹', label: 'そうじ' },
+    { id: 'sleep', icon: '🌙', label: 'ねる' },
+  ];
+
+  // ===== 状態 =====
+  const fresh = (name) => ({
+    name: name || 'ナギ',
+    ticks: 0,
+    hunger: 80, mood: 80, energy: 90, clean: 100,
+    str: 0, int: 0, kind: 0,
+    poops: 0, sleeping: false, sick: false, dead: false,
+    neglect: 0,       // ケア不足の累積
+    form: null,
+    lastSaved: Date.now(),
+    log: [],
+  });
+
+  let S = load();
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const s = JSON.parse(raw);
+        // 離れていた時間を最大1日ぶんだけ進める
+        const away = Math.min(DAY_TICKS, Math.floor((Date.now() - s.lastSaved) / TICK_MS));
+        for (let i = 0; i < away && !s.dead; i++) step(s, true);
+        if (away > 30) s.log.unshift(`るすのあいだに ${Math.round(away / 60)} 分たった`);
+        return s;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function save() {
+    if (!S) return;
+    S.lastSaved = Date.now();
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  const clamp = (v) => Math.max(0, Math.min(100, v));
+  const days = (s) => s.ticks / DAY_TICKS;
+  const stageOf = (s) => STAGES.find(st => days(s) < st.until);
+
+  // ===== 時間経過 =====
+  function step(s, silent) {
+    if (s.dead) return;
+    const prevStage = stageOf(s).id;
+    s.ticks++;
+    const st = stageOf(s).id;
+    if (st === 'egg') return;
+
+    if (s.sleeping) {
+      s.energy = clamp(s.energy + 0.6);
+      s.hunger = clamp(s.hunger - 0.08);
+      if (s.energy >= 100) { s.sleeping = false; if (!silent) say('おはよう！'); addLog(s, 'めがさめた'); }
+    } else {
+      s.hunger = clamp(s.hunger - 0.18);
+      s.mood   = clamp(s.mood - 0.12 - s.poops * 0.05);
+      s.energy = clamp(s.energy - 0.1);
+      s.clean  = clamp(s.clean - 0.08 - s.poops * 0.06);
+      if (Math.random() < 0.004 && s.poops < 4) { s.poops++; }
+    }
+
+    const low = [s.hunger, s.mood, s.energy, s.clean].filter(v => v < 20).length;
+    if (low) s.neglect += low * 0.02;
+    if (!s.sick && (s.clean < 15 || s.poops >= 3) && Math.random() < 0.01) {
+      s.sick = true; addLog(s, 'びょうきになった…おふろとそうじを！');
+    }
+    if (s.sick) s.mood = clamp(s.mood - 0.1);
+    if (s.hunger <= 0 && s.sick && s.neglect > 30) {
+      s.dead = true; addLog(s, `${s.name}は とおくへ いってしまった…`);
+    }
+
+    if (st !== prevStage) evolve(s, st, silent);
+  }
+
+  function evolve(s, st, silent) {
+    if (st === 'adult') s.form = decideForm(s);
+    const stage = STAGES.find(x => x.id === st);
+    const label = st === 'adult' ? ADULT_FORMS[s.form].name : stage.name;
+    addLog(s, `✨ ${label} に せいちょうした！`);
+    if (!silent) showModal(`<h2>✨ せいちょう！</h2>
+      <p>${s.name} は <b>${label}</b> になった！</p>
+      ${st === 'adult' ? `<p>${ADULT_FORMS[s.form].desc}</p>` : ''}
+      <button onclick="closeModal()">やったね</button>`);
+  }
+
+  function decideForm(s) {
+    const total = s.str + s.int + s.kind;
+    if (total < 60 || s.neglect > 40) return 'lazy';
+    const max = Math.max(s.str, s.int, s.kind), min = Math.min(s.str, s.int, s.kind);
+    if (max - min < total * 0.12) return 'balance';
+    if (max === s.str) return 'strong';
+    if (max === s.int) return 'smart';
+    return 'kind';
+  }
+
+  // ===== 行動 =====
+  function act(id) {
+    if (!S || S.dead) return;
+    const st = stageOf(S).id;
+    if (st === 'egg') { say('…（まだ たまごだ）'); return; }
+    if (S.sleeping && id !== 'sleep') { say('Zzz…'); return; }
+    const s = S;
+    const tired = s.energy < 15 && ['play', 'train', 'study'].includes(id);
+    if (tired) { say('つかれたよ…'); return; }
+
+    switch (id) {
+      case 'feed':
+        if (s.hunger > 90) { say('もうおなかいっぱい'); s.mood = clamp(s.mood - 5); break; }
+        s.hunger = clamp(s.hunger + 30); say('もぐもぐ'); addLog(s, 'ごはんをたべた'); break;
+      case 'snack':
+        s.hunger = clamp(s.hunger + 10); s.mood = clamp(s.mood + 15); s.clean = clamp(s.clean - 5);
+        say('あまーい！'); addLog(s, 'おやつをたべた'); break;
+      case 'play':
+        s.mood = clamp(s.mood + 25); s.energy = clamp(s.energy - 12); s.hunger = clamp(s.hunger - 6);
+        s.kind += 1; s.str += 1; say('たのしい！'); addLog(s, 'いっしょにあそんだ'); break;
+      case 'train':
+        s.str += 4 + (s.mood > 60 ? 2 : 0); s.energy = clamp(s.energy - 18); s.hunger = clamp(s.hunger - 10);
+        s.mood = clamp(s.mood - 8); s.clean = clamp(s.clean - 8);
+        say('えいっ！'); addLog(s, 'トレーニングした（ちから↑）'); break;
+      case 'study':
+        s.int += 4 + (s.mood > 60 ? 2 : 0); s.energy = clamp(s.energy - 14); s.mood = clamp(s.mood - 10);
+        say('ふむふむ'); addLog(s, 'べんきょうした（かしこさ↑）'); break;
+      case 'pet':
+        s.mood = clamp(s.mood + 8); s.kind += 2; say('えへへ'); addLog(s, 'なでた（やさしさ↑）'); break;
+      case 'bath':
+        s.clean = 100; if (s.sick && s.poops === 0) { s.sick = false; addLog(s, 'げんきになった！'); }
+        say('さっぱり！'); addLog(s, 'おふろにはいった'); break;
+      case 'clean':
+        if (!s.poops) { say('きれいだよ'); break; }
+        s.poops = 0; s.mood = clamp(s.mood + 5);
+        if (s.sick && s.clean > 50) { s.sick = false; addLog(s, 'げんきになった！'); }
+        addLog(s, 'そうじした'); break;
+      case 'sleep':
+        s.sleeping = !s.sleeping; say(s.sleeping ? 'おやすみ…' : 'まだねむい…');
+        addLog(s, s.sleeping ? 'ねむった' : 'おこした'); break;
+    }
+    const pet = document.getElementById('pet');
+    pet.classList.remove('idle', 'bounce'); void pet.offsetWidth; pet.classList.add('bounce');
+    setTimeout(() => { pet.classList.remove('bounce'); pet.classList.add('idle'); }, 1000);
+    render(); save();
+  }
+
+  function addLog(s, msg) {
+    const d = Math.floor(days(s)) + 1;
+    s.log.unshift(`${d}日目: ${msg}`);
+    s.log = s.log.slice(0, 4);
+  }
+
+  let bubbleTimer;
+  function say(msg) {
+    const b = document.getElementById('bubble');
+    b.textContent = msg; b.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => b.classList.remove('show'), 1600);
+  }
+
+  // ===== 描画 =====
+  function petSVG(s) {
+    const st = stageOf(s).id;
+    if (st === 'egg') {
+      const crack = days(s) > 0.08 ? '<path d="M50 70 l8 8 l6 -10 l8 10 l8 -8" stroke="#8a7d6a" stroke-width="3" fill="none"/>' : '';
+      return `<ellipse cx="70" cy="80" rx="38" ry="48" fill="#fff6e0" stroke="#e0cfa8" stroke-width="3"/>
+        <circle cx="58" cy="62" r="6" fill="#f2c27b"/><circle cx="84" cy="92" r="8" fill="#f2c27b"/><circle cx="62" cy="104" r="4" fill="#f2c27b"/>${crack}`;
+    }
+    const scale = { baby: 0.55, child: 0.72, teen: 0.86, adult: 1 }[st];
+    const color = st === 'adult' ? ADULT_FORMS[s.form].color : '#8fd0c8';
+    const r = 52 * scale, cy = 140 - r - 6;
+    const eyeY = cy - r * 0.15, ex = r * 0.38;
+    let eyes;
+    if (s.sleeping) eyes = `<path d="M${70-ex-6} ${eyeY} q6 5 12 0 M${70+ex-6} ${eyeY} q6 5 12 0" stroke="#3a3226" stroke-width="3" fill="none"/>`;
+    else if (s.dead) eyes = `<path d="M${70-ex-5} ${eyeY-5} l10 10 m0 -10 l-10 10 M${70+ex-5} ${eyeY-5} l10 10 m0 -10 l-10 10" stroke="#3a3226" stroke-width="3"/>`;
+    else eyes = `<circle cx="${70-ex}" cy="${eyeY}" r="${4+scale*2}" fill="#3a3226"/><circle cx="${70+ex}" cy="${eyeY}" r="${4+scale*2}" fill="#3a3226"/>
+      <circle cx="${70-ex+1.5}" cy="${eyeY-2}" r="1.6" fill="#fff"/><circle cx="${70+ex+1.5}" cy="${eyeY-2}" r="1.6" fill="#fff"/>`;
+    const happy = s.mood > 50 && !s.sick;
+    const mouth = happy
+      ? `<path d="M${70-8*scale} ${cy+r*0.2} q${8*scale} ${10*scale} ${16*scale} 0" stroke="#3a3226" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${70-8*scale} ${cy+r*0.3} q${8*scale} ${-8*scale} ${16*scale} 0" stroke="#3a3226" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    // 形態ごとの飾り
+    let deco = '';
+    if (st === 'adult') {
+      const top = cy - r;
+      deco = {
+        strong: `<path d="M50 ${top+8} l8 -16 l6 12 l6 -14 l6 14 l6 -12 l8 16 z" fill="#a85f3a"/>`,
+        smart:  `<path d="M70 ${top-18} l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-11 6 l3 -11 l-8 -7 l11 -1 z" fill="#f4d35e"/>`,
+        kind:   `<circle cx="70" cy="${top-4}" r="8" fill="#fff3a0"/>${[0,72,144,216,288].map(a=>`<circle cx="${70+12*Math.cos(a*Math.PI/180)}" cy="${top-4+12*Math.sin(a*Math.PI/180)}" r="7" fill="#f7b6cf"/>`).join('')}`,
+        balance:`<path d="M44 ${top+6} a26 26 0 0 1 52 0" stroke="#f08a8a" stroke-width="4" fill="none"/><path d="M49 ${top+6} a21 21 0 0 1 42 0" stroke="#f4d35e" stroke-width="4" fill="none"/><path d="M54 ${top+6} a16 16 0 0 1 32 0" stroke="#7fb2e5" stroke-width="4" fill="none"/>`,
+        lazy:   `<path d="M58 ${top+2} q12 -14 24 0" stroke="#8a7d6a" stroke-width="3" fill="none"/>`,
+      }[s.form];
+    } else {
+      deco = `<path d="M70 ${cy-r+2} q6 -14 14 -10" stroke="${color}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    }
+    const sickMark = s.sick ? `<text x="${70+r*0.8}" y="${cy-r*0.6}" font-size="20">💧</text>` : '';
+    const zzz = s.sleeping ? `<text x="${70+r*0.7}" y="${cy-r*0.7}" font-size="18" fill="#fff">Z z</text>` : '';
+    return `${deco}
+      <ellipse cx="70" cy="${cy}" rx="${r*1.05}" ry="${r}" fill="${color}" ${s.dead ? 'opacity=".5"' : ''}/>
+      <ellipse cx="70" cy="${cy+r*0.35}" rx="${r*0.6}" ry="${r*0.45}" fill="#fff" opacity=".45"/>
+      <circle cx="${70-ex-8}" cy="${eyeY+12}" r="5" fill="#f6a5a5" opacity=".6"/>
+      <circle cx="${70+ex+8}" cy="${eyeY+12}" r="5" fill="#f6a5a5" opacity=".6"/>
+      ${eyes}${mouth}${sickMark}${zzz}`;
+  }
+
+  function barColor(v) { return v > 50 ? 'var(--good)' : v > 20 ? 'var(--warn)' : 'var(--bad)'; }
+
+  function render() {
+    if (!S) return;
+    const st = stageOf(S);
+    document.getElementById('name').textContent = S.name;
+    document.getElementById('stageName').textContent = st.id === 'adult' ? ADULT_FORMS[S.form].name : st.name;
+    document.getElementById('age').textContent = `${Math.floor(days(S)) + 1}日目`;
+    document.getElementById('stage').classList.toggle('night', S.sleeping);
+    document.getElementById('pet').innerHTML = petSVG(S);
+    document.getElementById('poops').innerHTML =
+      Array.from({ length: S.poops }, (_, i) => `<span class="poop" style="left:${20 + i * 34}px">💩</span>`).join('');
+    document.getElementById('statusPanel').innerHTML = STATUS.map(({ key, label }) => {
+      const v = Math.round(S[key]);
+      return `<div class="row"><span>${label}</span><div class="bar"><i style="width:${v}%;background:${barColor(v)}"></i></div><span class="num">${v}</span></div>`;
+    }).join('');
+    document.getElementById('p-str').textContent = S.str;
+    document.getElementById('p-int').textContent = S.int;
+    document.getElementById('p-kind').textContent = S.kind;
+    const disabled = st.id === 'egg' || S.dead;
+    document.querySelectorAll('#actions button').forEach(b => {
+      b.disabled = disabled || (S.sleeping && b.dataset.id !== 'sleep');
+    });
+    document.getElementById('log').innerHTML = S.log.map(l => `<p>${l}</p>`).join('');
+    if (S.dead && !document.getElementById('modal').classList.contains('show') && !S._deadShown) {
+      S._deadShown = true;
+      showModal(`<h2>おわかれ</h2><p>${S.name} は とおくへ いってしまった…<br>${Math.floor(days(S)) + 1}日 いっしょだった。</p>
+        <button onclick="newGame()">あたらしいたまご</button>`);
+    }
+  }
+
+  // ===== UI =====
+  document.getElementById('actions').innerHTML = ACTIONS.map(a =>
+    `<button data-id="${a.id}"><span class="ic">${a.icon}</span>${a.label}</button>`).join('');
+  document.getElementById('actions').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (b) act(b.dataset.id);
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    showModal(`<h2>さいしょから？</h2><p>いまの子とは おわかれになります。</p>
+      <button onclick="newGame()">はい</button> <button onclick="closeModal()">やめる</button>`);
+  });
+
+  function showModal(html) {
+    document.getElementById('modalCard').innerHTML = html;
+    document.getElementById('modal').classList.add('show');
+  }
+  window.closeModal = () => document.getElementById('modal').classList.remove('show');
+  window.newGame = () => {
+    showModal(`<h2>たまごを みつけた！</h2><p>なまえを つけてあげよう</p>
+      <input type="text" id="nameInput" maxlength="8" value="ナギ">
+      <button id="startBtn">そだてる</button>`);
+    document.getElementById('startBtn').onclick = () => {
+      const n = document.getElementById('nameInput').value.trim();
+      S = fresh(n); addLog(S, 'たまごをひろった'); closeModal(); save(); render();
+    };
+  };
+
+  setInterval(() => {
+    if (!S) return;
+    step(S, false);
+    render();
+    if (S.ticks % 10 === 0) save();
+  }, TICK_MS);
+  window.addEventListener('beforeunload', save);
+
+  if (S) render(); else newGame();
+})();
+</script>
+</body>
+</html>
