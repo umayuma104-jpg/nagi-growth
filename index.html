@@ -152,6 +152,18 @@
   .bottom { display: flex; gap: 10px; }
   .bottom button { flex: 1; }
 
+  /* ---- キャラきりかえタブ ---- */
+  .pet-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .pet-tab {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+    border-radius: 999px; font-size: 14px; background: #fff; position: relative;
+  }
+  .pet-tab .sprite { width: 36px; height: 36px; border-radius: 50%; background-color: #fff; flex: none; -webkit-mask-image: none; mask-image: none; }
+  .pet-tab span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pet-tab.sel { background: var(--pink); }
+  .pet-tab.add { color: var(--sub); justify-content: center; background: var(--bar-bg); box-shadow: none; padding: 6px 12px; }
+  .pet-tab .alert { position: absolute; top: -4px; right: 2px; font-size: 14px; }
+
   /* ---- もちもの・おみせ ---- */
   .coins { font-size: 13px; color: var(--sub); margin-top: 2px; white-space: nowrap; }
   .coins b { color: var(--ink); }
@@ -210,6 +222,7 @@
 
   <!-- ③ ゲーム -->
   <section class="screen" id="scr-game">
+    <div class="pet-tabs" id="pet-tabs"></div>
     <div class="topbar">
       <div style="min-width:0">
         <h1 id="g-name"></h1>
@@ -253,7 +266,8 @@
   'use strict';
 
   // ================= 設定 =================
-  const SAVE_KEY = 'ikusei-save-v2';
+  const SAVE_KEY = 'ikusei-save-v3';
+  const OLD_SAVE_KEY = 'ikusei-save-v2';
   const NAME_MAX = 8;
   const GOBI_MAX = 4;
   const GOBI_CHOICES = ['なぎ', 'うめ', 'はなくそ'];
@@ -282,6 +296,16 @@
   const START_COINS = 50;
   const CARE_COINS = 3;        // お世話1回でもらえるコイン
   const DAILY_COINS = 50;      // 1日1回のおこづかい
+
+  // キャラごとの とくちょう
+  // buta（梅津）は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
+  // しかも きれいさが ふつうの4倍の速さで へる。本人は気にしていないので、
+  // きれいさが低くても 悲しまないし、なつき度も下がらない。
+  const TRAITS = {
+    nagi: { cleanDecay: 1, bathGain: 100, ignoreClean: false },
+    buta: { cleanDecay: 4, bathGain: 3,   ignoreClean: true },
+  };
+  const trait = (p = S) => TRAITS[p.chara];
 
   // 1分あたりの変化量
   const DECAY = { hunger: 0.8, mood: 0.6, energy: 0.4, clean: 0.4 };
@@ -335,6 +359,8 @@
       mid:  ['えへへ{g}', 'くすぐったい{g}'],
       high: ['もっと なでて〜{g}♡', 'だいすき{g}！', 'ごろごろ〜{g}'],
     },
+    bathStinky: { any: ['もう でた{g}！', 'からすの ぎょうずい{g}！', 'おゆ あつい{g}… でる！', 'シャンプー いらない{g}'] },
+    stinky: { any: ['くさくない{g}！', 'ぜんぜん におわない{g}', 'このにおいが いい{g}'] },
     bath: {
       low:  ['…さっぱりした{g}'],
       mid:  ['ぽかぽか きもちいい{g}', 'ぴかぴかに なった{g}！'],
@@ -360,12 +386,13 @@
   };
 
   // ================= 状態 =================
-  let S = null;           // セーブデータ
+  let G = null;           // セーブデータ全体 { pets, cur, inv, coins, lastAllowance }
+  let S = null;           // いま見ている子（G.pets[G.cur]）
   let tempPose = null;    // 一時的な表情 { pose, until }
   let pick = null;        // 選択中のキャラ
   const now = () => Date.now();
 
-  function newSave(chara, name, gobi) {
+  function newPet(chara, name, gobi) {
     const t = now();
     return {
       chara, name, gobi,
@@ -376,38 +403,54 @@
       lastTick: t,
       lastCare: t,
       zeroMinutes: 0,
-      inv: { ...START_INV },
-      coins: START_COINS,
-      lastAllowance: dayKey(),
       log: [],
     };
   }
+  function newGame() {
+    return { pets: {}, cur: null, inv: { ...START_INV }, coins: START_COINS, lastAllowance: dayKey() };
+  }
 
   function save() {
-    if (!S) return;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+    if (!G) return;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {}
   }
   function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
-      if (!CHARAS[s.chara]) return null;
-      // 前のバージョンのセーブデータに もちもの・コインを たす
-      if (!s.inv) s.inv = { ...START_INV };
-      if (typeof s.coins !== 'number') s.coins = START_COINS;
-      if (!s.lastAllowance) s.lastAllowance = dayKey();
-      return s;
-    } catch (e) { return null; }
+      if (raw) {
+        const g = JSON.parse(raw);
+        Object.keys(g.pets || {}).forEach((k) => { if (!CHARAS[k]) delete g.pets[k]; });
+        if (!g.pets || !Object.keys(g.pets).length) return null;
+        if (!g.pets[g.cur]) g.cur = Object.keys(g.pets)[0];
+        return g;
+      }
+      // 1人だけ育てていたころの セーブデータを ひきつぐ
+      const old = localStorage.getItem(OLD_SAVE_KEY);
+      if (old) {
+        const s = JSON.parse(old);
+        if (!CHARAS[s.chara]) return null;
+        const g = newGame();
+        if (s.inv) g.inv = s.inv;
+        if (typeof s.coins === 'number') g.coins = s.coins;
+        if (s.lastAllowance) g.lastAllowance = s.lastAllowance;
+        delete s.inv; delete s.coins; delete s.lastAllowance;
+        g.pets[s.chara] = s; g.cur = s.chara;
+        return g;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function selectPet(chara) {
+    G.cur = chara; S = G.pets[chara]; tempPose = null;
   }
 
   function dayKey(t = new Date()) { return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; }
   // 日付がかわったら おこづかい
   function checkAllowance() {
     const k = dayKey();
-    if (S.lastAllowance === k) return false;
-    S.lastAllowance = k;
-    S.coins += DAILY_COINS;
+    if (G.lastAllowance === k) return false;
+    G.lastAllowance = k;
+    G.coins += DAILY_COINS;
     addLog(`おこづかい ${DAILY_COINS}コインを もらった`);
     return true;
   }
@@ -430,8 +473,12 @@
   // ================= 時間経過 =================
   // 前回から経った時間ぶん（閉じていた間もふくめて）ステータスを進める
   function advance() {
+    Object.values(G.pets).forEach(advancePet);
+  }
+  function advancePet(S) {
     const elapsedMin = (now() - S.lastTick) / 60000;
     if (elapsedMin <= 0) return;
+    const tr = trait(S);
     let left = elapsedMin;
     while (left > 0) {
       const dt = Math.min(1, left);   // 1分きざみで計算（ねる→起きる、0に張りつく時間を正しく扱う）
@@ -439,14 +486,14 @@
       if (S.sleeping) {
         S.energy = clamp(S.energy + SLEEP.energy * dt);
         S.hunger = clamp(S.hunger - SLEEP.hunger * dt);
-        if (S.energy >= 100) { S.sleeping = false; addLog('ひとりで めをさました'); }
+        if (S.energy >= 100) { S.sleeping = false; addLog('ひとりで めをさました', S); }
       } else {
         S.hunger = clamp(S.hunger - DECAY.hunger * dt);
         S.mood   = clamp(S.mood   - DECAY.mood   * dt);
         S.energy = clamp(S.energy - DECAY.energy * dt);
-        S.clean  = clamp(S.clean  - DECAY.clean  * dt);
+        S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt);
       }
-      const anyZero = STATS.some(({ key }) => S[key] <= 0);
+      const anyZero = STATS.some(({ key }) => S[key] <= 0 && !(key === 'clean' && tr.ignoreClean));
       if (anyZero) {
         S.zeroMinutes += dt;
         while (S.zeroMinutes >= ZERO_LOSS_EVERY) {
@@ -460,14 +507,17 @@
     S.lastTick = now();
   }
 
-  const isNeglected = () => !S.sleeping && (now() - S.lastCare) / 60000 >= NEGLECT_MIN;
+  const isNeglected = (p = S) => !p.sleeping && (now() - p.lastCare) / 60000 >= NEGLECT_MIN;
+  // 気にしている ひくいステータス（梅津の きれいさは のぞく）
+  const lowStats = (p = S) => STATS.filter(({ key }) => p[key] <= 30 && !(key === 'clean' && trait(p).ignoreClean));
+  const needsCare = (p) => p.sleeping ? false : (isNeglected(p) || lowStats(p).length > 0);
 
   // ================= 表情 =================
   function currentPose() {
     if (S.sleeping) return 'sleep';
     if (tempPose && tempPose.until > now()) return tempPose.pose;
     if (isNeglected()) return 'angry';
-    if (STATS.some(({ key }) => S[key] <= 30)) return 'sad';
+    if (lowStats().length) return 'sad';
     return 'normal';
   }
   function setTempPose(pose, ms = 2000) {
@@ -479,7 +529,7 @@
   function care(amount) {
     S.affection = clamp(S.affection + amount);
     S.lastCare = now();
-    S.coins += CARE_COINS;
+    G.coins += CARE_COINS;
   }
 
   function act(id, itemId) {
@@ -494,9 +544,9 @@
       case 'feed':
       case 'snack': {
         const it = ITEMS[itemId];
-        if (!it || !(S.inv[itemId] > 0)) return;
+        if (!it || !(G.inv[itemId] > 0)) return;
         if (id === 'feed' && S.hunger >= 95) { msg = line('feed', 'full'); break; }
-        S.inv[itemId]--;
+        G.inv[itemId]--;
         S.hunger = clamp(S.hunger + it.hunger);
         S.mood = clamp(S.mood + it.mood);
         const fav = FAVORITES[S.chara].includes(itemId);
@@ -525,11 +575,19 @@
           msg = line('pet'); addLog('なでなでした');
         }
         break;
-      case 'bath':
-        S.clean = 100;
-        care(2); setTempPose('happy');
-        msg = line('bath'); addLog('おふろに はいった');
+      case 'bath': {
+        const gain = trait().bathGain;
+        S.clean = clamp(S.clean + gain);
+        if (gain < 100) {
+          // すぐ上がってしまう
+          care(1); setTempPose('normal');
+          msg = line('bathStinky'); addLog(`おふろに入ったけど すぐ でてきた（きれいさ+${gain}）`);
+        } else {
+          care(2); setTempPose('happy');
+          msg = line('bath'); addLog('おふろに はいった');
+        }
         break;
+      }
       case 'sleep':
         if (S.sleeping) {
           S.sleeping = false;
@@ -550,11 +608,11 @@
     save(); render();
   }
 
-  function addLog(text) {
+  function addLog(text, p = S) {
     const d = new Date();
     const time = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    S.log.unshift({ time, text });
-    S.log = S.log.slice(0, 6);
+    p.log.unshift({ time, text });
+    p.log = p.log.slice(0, 6);
   }
 
   // ================= 表示 =================
@@ -589,7 +647,8 @@
       `<span class="${i < filled ? '' : 'off'}">💗</span>`).join('');
     $('g-hearts').title = `なつき度 ${Math.round(S.affection)}`;
 
-    $('g-coins').textContent = S.coins;
+    $('g-coins').textContent = G.coins;
+    renderTabs();
     setSprite($('g-sprite'), S.chara, currentPose());
     $('room').classList.toggle('night', S.sleeping);
 
@@ -613,6 +672,24 @@
       ? S.log.map((l) => `<li><time>${l.time}</time><span>${escapeHTML(l.text)}</span></li>`).join('')
       : '<li class="empty">まだ きろくは ないよ</li>';
   }
+
+  function renderTabs() {
+    $('pet-tabs').innerHTML = Object.keys(CHARAS).map((k) => {
+      const p = G.pets[k];
+      if (!p) return `<button type="button" class="pet-tab add" data-add="${k}">＋ ${CHARAS[k].label}を むかえる</button>`;
+      const pose = p.sleeping ? 'sleep' : isNeglected(p) ? 'angry' : lowStats(p).length ? 'sad' : 'normal';
+      return `<button type="button" class="pet-tab ${k === G.cur ? 'sel' : ''}" data-pet="${k}">
+        <span class="sprite chara-${k} pose-${pose}"></span><span class="nm">${escapeHTML(p.name)}</span>
+        ${k !== G.cur && needsCare(p) ? '<span class="alert" title="おせわが ひつよう">❗</span>' : ''}</button>`;
+    }).join('');
+  }
+  $('pet-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.add) { openNaming(b.dataset.add); return; }
+    if (b.dataset.pet === G.cur) return;
+    selectPet(b.dataset.pet);
+    save(); render(); greet(false);
+  });
 
   function escapeHTML(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -685,19 +762,22 @@
 
   // ② 名前と語尾
   let readStartForm = null;
-  $('btn-to-name').addEventListener('click', () => {
-    if (!pick) return;
+  $('btn-to-name').addEventListener('click', () => { if (pick) openNaming(pick); });
+  function openNaming(chara) {
+    pick = chara;
     const c = CHARAS[pick];
     setSprite($('name-sprite'), pick, 'happy');
     $('name-form').innerHTML = nameFormHTML('start', c.defName, c.defGobi);
     readStartForm = bindNameForm('start');
     showScreen('scr-name');
-  });
-  $('btn-back').addEventListener('click', () => showScreen('scr-select'));
+  }
+  $('btn-back').addEventListener('click', () => { if (S) showScreen('scr-game'); else showScreen('scr-select'); });
   $('btn-start').addEventListener('click', () => {
     const { name, gobi } = readStartForm();
     if (!name) { $('start-name').focus(); $('start-name').placeholder = 'なまえを いれてね！'; return; }
-    S = newSave(pick, name, gobi);
+    if (!G) G = newGame();
+    G.pets[pick] = newPet(pick, name, gobi);
+    selectPet(pick);
     addLog('いっしょに くらしはじめた');
     save();
     startGame(true);
@@ -720,11 +800,11 @@
     return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : ''}${extra}`;
   }
   function openItemPicker(kind) {
-    const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && S.inv[k] > 0);
+    const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && G.inv[k] > 0);
     const title = kind === 'feed' ? 'どの ごはんを あげる？' : 'どの おやつを あげる？';
     const body = owned.length
       ? `<p class="sheet-note">💗は だいこうぶつ</p>
-         <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${S.inv[k]}</span>`)}</button>`).join('')}</div>`
+         <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${G.inv[k]}</span>`)}</button>`).join('')}</div>`
       : `<div class="empty-box">${kind === 'feed' ? 'ごはん' : 'おやつ'}を もっていないよ。<br>おみせで かってこよう！</div>`;
     openModal(`<h2>${title}</h2>${body}
       <div class="row-btns"><button type="button" id="pk-close">やめる</button>
@@ -742,11 +822,11 @@
     openModal(`<h2>🏪 おみせ</h2>
       <div class="tabs"><button type="button" data-tab="feed" class="${kind === 'feed' ? 'sel' : ''}">ごはん</button>
         <button type="button" data-tab="snack" class="${kind === 'snack' ? 'sel' : ''}">おやつ</button></div>
-      <p class="sheet-note">🪙 <b>${S.coins}</b> コイン（お世話で ふえるよ）</p>
+      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン（お世話で ふえるよ）</p>
       <div class="items">${list.map((k) => {
         const it = ITEMS[k];
-        return `<button type="button" class="item buy" data-buy="${k}" ${S.coins < it.price ? 'disabled' : ''}>
-          ${itemCard(k, `<span class="price">🪙 ${it.price}</span><small>もってる ${S.inv[k] || 0}こ</small>`)}</button>`;
+        return `<button type="button" class="item buy" data-buy="${k}" ${G.coins < it.price ? 'disabled' : ''}>
+          ${itemCard(k, `<span class="price">🪙 ${it.price}</span><small>もってる ${G.inv[k] || 0}こ</small>`)}</button>`;
       }).join('')}</div>
       <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
     $('shop-close').onclick = closeModal;
@@ -754,9 +834,9 @@
     $('modal-card').querySelectorAll('[data-buy]').forEach((b) => {
       b.onclick = () => {
         const k = b.dataset.buy, it = ITEMS[k];
-        if (S.coins < it.price) return;
-        S.coins -= it.price;
-        S.inv[k] = (S.inv[k] || 0) + 1;
+        if (G.coins < it.price) return;
+        G.coins -= it.price;
+        G.inv[k] = (G.inv[k] || 0) + 1;
         save(); render(); openShop(kind);
       };
     });
@@ -780,13 +860,13 @@
   });
 
   $('btn-reset').addEventListener('click', () => {
-    openModal(`<h2>リセットする？</h2><p>いまの子との きろくは<br>ぜんぶ きえてしまうよ</p>
+    openModal(`<h2>リセットする？</h2><p>みんなの きろく・もちもの・コインが<br>ぜんぶ きえてしまうよ</p>
       <div class="row-btns"><button type="button" id="rs-no">やめる</button>
       <button type="button" class="btn-main" id="rs-yes">リセット</button></div>`);
     $('rs-no').onclick = closeModal;
     $('rs-yes').onclick = () => {
-      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
-      S = null; closeModal(); initSelect();
+      try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(OLD_SAVE_KEY); } catch (e) {}
+      G = null; S = null; closeModal(); initSelect();
     };
   });
 
@@ -798,16 +878,13 @@
     const gotAllowance = !first && checkAllowance();
     save(); render();
     if (first) say(withGobi('よろしくね{g}！'));
-    else if (S.sleeping) say(line('asleep'));
-    else if (isNeglected()) say(line('angry'));
-    else if (gotAllowance) say(withGobi(`おこづかい もらった{g}！ 🪙${DAILY_COINS}`));
-    else if (awayMin >= 5) say(line('back'));
-    checkImage(S.chara);
+    else if (gotAllowance && !S.sleeping) say(withGobi(`おこづかい もらった{g}！ 🪙${DAILY_COINS}`));
+    else greet(awayMin >= 5);
 
     clearInterval(idleTimer);
     let sec = 0;
     idleTimer = setInterval(() => {
-      if (!S) return;
+      if (!G || !S) return;
       advance(); render();
       sec++;
       if (sec % 10 === 0) { if (checkAllowance()) render(); save(); }
@@ -815,12 +892,22 @@
     }, 1000);
   }
 
+  // 画面をひらいた・きりかえたときの ひとこと
+  function greet(back) {
+    checkImage(S.chara);
+    if (S.sleeping) say(line('asleep'));
+    else if (isNeglected()) say(line('angry'));
+    else if (back) say(line('back'));
+    else idleTalk();
+  }
+
   // ときどき ひとりごと
   function idleTalk() {
     if (S.sleeping) { say(line('asleep')); return; }
     if (isNeglected()) { say(line('angry')); return; }
-    const lows = STATS.filter(({ key }) => S[key] <= 30);
+    const lows = lowStats();
     if (lows.length) { say(line('idle', pickOne(lows).key)); return; }
+    if (trait().ignoreClean && S.clean <= 30 && Math.random() < 0.5) { say(line('stinky')); return; }
     say(line('idle'));
   }
 
@@ -835,15 +922,15 @@
     img.src = CHARAS[chara].img;
   }
 
-  window.addEventListener('beforeunload', () => { if (S) { advance(); save(); } });
+  window.addEventListener('beforeunload', () => { if (G) { advance(); save(); } });
   document.addEventListener('visibilitychange', () => {
-    if (!S) return;
+    if (!G) return;
     if (document.hidden) { advance(); save(); } else { advance(); render(); }
   });
 
   // ================= はじまり =================
-  S = load();
-  if (S) startGame(false); else initSelect();
+  G = load();
+  if (G) { selectPet(G.cur); startGame(false); } else initSelect();
 })();
 </script>
 </body>
