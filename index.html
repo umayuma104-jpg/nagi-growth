@@ -230,7 +230,7 @@
       </div>
       <div style="text-align:right">
         <div class="hearts" id="g-hearts" aria-label="なつき度"></div>
-        <div class="days">なつき度</div>
+        <div class="days" id="g-aff">なつき度</div>
         <div class="coins">🪙 <b id="g-coins">0</b></div>
       </div>
     </div>
@@ -273,7 +273,7 @@
   const GOBI_CHOICES = ['なぎ', 'うめ', 'はなくそ'];
 
   const CHARAS = {
-    nagi: { img: 'chara_nagi.png', label: 'ねこみみの子', desc: '黒い猫耳・長めの黒髪', defName: 'なぎ', defGobi: 'なぎ' },
+    nagi: { img: 'chara_nagi.png', label: 'ねこみみの子', desc: '黒い猫耳・長めの黒髪', defName: '', defGobi: '' },
     buta: { img: 'chara_buta.png', label: 'メガネのぶた', desc: 'まるいメガネ', defName: '', defGobi: '' },
   };
 
@@ -295,6 +295,10 @@
   const START_INV = { onigiri: 3, pan: 2, cookie: 2, pudding: 1 };
   const START_COINS = 50;
   const CARE_COINS = 3;        // お世話1回でもらえるコイン
+  const COIN_ACTS_PER_DAY = 20; // コインがもらえるのは 1日20回まで（みんなで合計）
+  // なつき度：2日しっかり お世話すると 0→100 になるくらい
+  const AFF_PER_DAY = 50;      // 1人あたり 1日に上がる なつき度の上限
+  const AFF_COOLDOWN_MIN = 10; // 同じお世話で なつき度が上がるのは 10分に1回
   const DAILY_COINS = 50;      // 1日1回のおこづかい
 
   // キャラごとの とくちょう
@@ -302,8 +306,8 @@
   // しかも きれいさが ふつうの4倍の速さで へる。本人は気にしていないので、
   // きれいさが低くても 悲しまないし、なつき度も下がらない。
   const TRAITS = {
-    nagi: { cleanDecay: 1, bathGain: 100, ignoreClean: false },
-    buta: { cleanDecay: 4, bathGain: 3,   ignoreClean: true },
+    nagi: { cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false },
+    buta: { cleanDecay: 4, bathGain: 3,   cleanMax: 30,  ignoreClean: true },   // きれいさは30より上がらない
   };
   const trait = (p = S) => TRAITS[p.chara];
 
@@ -396,8 +400,8 @@
     const t = now();
     return {
       chara, name, gobi,
-      hunger: 80, mood: 80, energy: 80, clean: 80,
-      affection: 20,
+      hunger: 80, mood: 80, energy: 80, clean: Math.min(80, TRAITS[chara].cleanMax),
+      affection: 0,
       sleeping: false,
       startedAt: t,
       lastTick: t,
@@ -484,6 +488,7 @@
       const dt = Math.min(1, left);   // 1分きざみで計算（ねる→起きる、0に張りつく時間を正しく扱う）
       left -= dt;
       if (S.sleeping) {
+        S.clean = Math.min(S.clean, tr.cleanMax);
         S.energy = clamp(S.energy + SLEEP.energy * dt);
         S.hunger = clamp(S.hunger - SLEEP.hunger * dt);
         if (S.energy >= 100) { S.sleeping = false; addLog('ひとりで めをさました', S); }
@@ -491,7 +496,7 @@
         S.hunger = clamp(S.hunger - DECAY.hunger * dt);
         S.mood   = clamp(S.mood   - DECAY.mood   * dt);
         S.energy = clamp(S.energy - DECAY.energy * dt);
-        S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt);
+        S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt, 0, tr.cleanMax);
       }
       const anyZero = STATS.some(({ key }) => S[key] <= 0 && !(key === 'clean' && tr.ignoreClean));
       if (anyZero) {
@@ -526,10 +531,30 @@
   }
 
   // ================= 行動 =================
-  function care(amount) {
-    S.affection = clamp(S.affection + amount);
+  // その日の カウンター（日付がかわったら 0にもどる）
+  function todayOf(obj) {
+    const k = dayKey();
+    if (!obj.today || obj.today.key !== k) obj.today = { key: k, coinActs: 0, aff: 0, lastAff: {} };
+    return obj.today;
+  }
+  const coinActsLeft = () => Math.max(0, COIN_ACTS_PER_DAY - todayOf(G).coinActs);
+
+  // お世話したときの なつき度・コイン
+  // type ごとに10分に1回、1日 AFF_PER_DAY まで なつき度が上がる
+  function care(amount, type, coins = true) {
     S.lastCare = now();
-    G.coins += CARE_COINS;
+    const t = todayOf(S);
+    const last = t.lastAff[type] || 0;
+    if (amount > 0 && t.aff < AFF_PER_DAY && now() - last >= AFF_COOLDOWN_MIN * 60000) {
+      const add = Math.min(amount, AFF_PER_DAY - t.aff);
+      S.affection = clamp(S.affection + add);
+      t.aff += add;
+      t.lastAff[type] = now();
+    }
+    if (coins) {
+      const g = todayOf(G);
+      if (g.coinActs < COIN_ACTS_PER_DAY) { g.coinActs++; G.coins += CARE_COINS; }
+    }
   }
 
   function act(id, itemId) {
@@ -550,7 +575,7 @@
         S.hunger = clamp(S.hunger + it.hunger);
         S.mood = clamp(S.mood + it.mood);
         const fav = FAVORITES[S.chara].includes(itemId);
-        care(fav ? 5 : 2); setTempPose(fav ? 'happy' : 'eat');
+        care(fav ? 4 : 2, 'food'); setTempPose(fav ? 'happy' : 'eat');
         if (fav) setTimeout(() => { if (!S.sleeping) { tempPose = { pose: 'eat', until: now() + 1500 }; render(); } }, 600);
         msg = fav ? line('fav') : line(id);
         addLog(`${it.name}を ${id === 'feed' ? 'たべた' : 'もらった'}${fav ? '（だいこうぶつ！）' : ''}`);
@@ -560,30 +585,29 @@
         if (S.energy < 10) { msg = line('play', 'tired'); setTempPose('sad'); break; }
         S.mood = clamp(S.mood + 25);
         S.energy = clamp(S.energy - 10);
-        care(3); setTempPose('happy');
+        care(3, 'play'); setTempPose('happy');
         msg = line('play'); addLog('いっしょに あそんだ');
         break;
       case 'pet':
         if (affTier() === 'low') {
-          S.affection = clamp(S.affection + 2);   // 怒るけど少しずつ心をひらく
-          S.lastCare = now();
+          care(2, 'pet');   // 怒るけど少しずつ心をひらく
           setTempPose('angry');
           msg = line('pet'); addLog('なでたら おこられた');
         } else {
           S.mood = clamp(S.mood + 8);
-          care(6); setTempPose('happy');
+          care(4, 'pet'); setTempPose('happy');
           msg = line('pet'); addLog('なでなでした');
         }
         break;
       case 'bath': {
-        const gain = trait().bathGain;
-        S.clean = clamp(S.clean + gain);
-        if (gain < 100) {
+        const gain = Math.max(0, Math.min(trait().bathGain, trait().cleanMax - S.clean));
+        S.clean = clamp(S.clean + gain, 0, trait().cleanMax);
+        if (trait().bathGain < 100) {
           // すぐ上がってしまう
-          care(1); setTempPose('normal');
-          msg = line('bathStinky'); addLog(`おふろに入ったけど すぐ でてきた（きれいさ+${gain}）`);
+          care(1, 'bath'); setTempPose('normal');
+          msg = line('bathStinky'); addLog(`おふろに入ったけど すぐ でてきた（きれいさ+${Math.round(gain)}）`);
         } else {
-          care(2); setTempPose('happy');
+          care(2, 'bath'); setTempPose('happy');
           msg = line('bath'); addLog('おふろに はいった');
         }
         break;
@@ -595,7 +619,7 @@
           addLog('おこした');
         } else {
           S.sleeping = true; tempPose = null;
-          care(1);
+          care(1, 'sleep', false);
           msg = line('sleep'); addLog('ねむった');
         }
         break;
@@ -646,6 +670,7 @@
     $('g-hearts').innerHTML = Array.from({ length: 5 }, (_, i) =>
       `<span class="${i < filled ? '' : 'off'}">💗</span>`).join('');
     $('g-hearts').title = `なつき度 ${Math.round(S.affection)}`;
+    $('g-aff').textContent = `なつき度 ${Math.floor(S.affection)}/100`;
 
     $('g-coins').textContent = G.coins;
     renderTabs();
@@ -822,7 +847,7 @@
     openModal(`<h2>🏪 おみせ</h2>
       <div class="tabs"><button type="button" data-tab="feed" class="${kind === 'feed' ? 'sel' : ''}">ごはん</button>
         <button type="button" data-tab="snack" class="${kind === 'snack' ? 'sel' : ''}">おやつ</button></div>
-      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン（お世話で ふえるよ）</p>
+      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン<br>お世話で もらえるのは きょう あと${coinActsLeft()}回（1日${COIN_ACTS_PER_DAY}回まで）</p>
       <div class="items">${list.map((k) => {
         const it = ITEMS[k];
         return `<button type="button" class="item buy" data-buy="${k}" ${G.coins < it.price ? 'disabled' : ''}>
