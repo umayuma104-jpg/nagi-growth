@@ -67,7 +67,7 @@
 <body>
 <div class="app">
   <header>
-    <h1 id="name">ナギ</h1>
+    <h1 id="name">なぎ</h1>
     <div class="meta"><span id="stageName"></span><br><span id="age"></span></div>
   </header>
 
@@ -92,7 +92,7 @@
   <div class="panel log" id="log" style="margin-top:12px"></div>
 
   <div class="footer">
-    <span>1日 = 現実の6分</span>
+    <span>ふ化まで1時間 ／ 1日 = 現実の6分</span>
     <button id="resetBtn">さいしょから</button>
   </div>
 </div>
@@ -105,10 +105,11 @@
   const TICK_MS = 1000;            // 1ティック = 1秒
   const DAY_TICKS = 360;           // 360ティック = 1日（6分）
   const SAVE_KEY = 'nagi-growth-v1';
+  const HATCH_TICKS = 3600;        // たまごは1時間でふ化
+  const PET_NAME = 'なぎ';
 
   const STAGES = [
-    { id: 'egg',   name: 'たまご',   until: 0.15 },
-    { id: 'baby',  name: 'ベビー',   until: 2 },
+        { id: 'baby',  name: 'ベビー',   until: 2 },
     { id: 'child', name: 'こども',   until: 5 },
     { id: 'teen',  name: 'わかもの', until: 9 },
     { id: 'adult', name: 'おとな',   until: Infinity },
@@ -143,8 +144,8 @@
   ];
 
   // ===== 状態 =====
-  const fresh = (name) => ({
-    name: name || 'ナギ',
+  const fresh = () => ({
+    name: PET_NAME,
     ticks: 0,
     hunger: 80, mood: 80, energy: 90, clean: 100,
     str: 0, int: 0, kind: 0,
@@ -155,20 +156,24 @@
     log: [],
   });
 
-  let S = load();
+  let S = null;
 
   function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        // 離れていた時間を最大1日ぶんだけ進める
-        const away = Math.min(DAY_TICKS, Math.floor((Date.now() - s.lastSaved) / TICK_MS));
+        s.name = PET_NAME;
+        // 閉じていたあいだの時間もすべて進める
+        const away = Math.max(0, Math.floor((Date.now() - s.lastSaved) / TICK_MS));
+        const before = stageOf(s).id;
         for (let i = 0; i < away && !s.dead; i++) step(s, true);
-        if (away > 30) s.log.unshift(`るすのあいだに ${Math.round(away / 60)} 分たった`);
+        if (away > 30) s.log.unshift(`るすのあいだに ${formatAway(away)} たった`);
+        s.log = s.log.slice(0, 4);
+        if (stageOf(s).id !== before && !s.dead) s.pendingEvolve = true;
         return s;
       }
-    } catch (e) {}
+    } catch (e) { console.error(e); }
     return null;
   }
   function save() {
@@ -178,8 +183,16 @@
   }
 
   const clamp = (v) => Math.max(0, Math.min(100, v));
-  const days = (s) => s.ticks / DAY_TICKS;
-  const stageOf = (s) => STAGES.find(st => days(s) < st.until);
+  const days = (s) => Math.max(0, s.ticks - HATCH_TICKS) / DAY_TICKS;   // ふ化してからの日数
+  const EGG = { id: 'egg', name: 'たまご' };
+  const stageOf = (s) => s.ticks < HATCH_TICKS ? EGG : STAGES.find(st => days(s) < st.until);
+  function formatAway(sec) {
+    const m = Math.round(sec / 60);
+    if (m < 60) return `${m}分`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}時間${m % 60 ? (m % 60) + '分' : ''}`;
+    return `${Math.floor(h / 24)}日${h % 24 ? (h % 24) + '時間' : ''}`;
+  }
 
   // ===== 時間経過 =====
   function step(s, silent) {
@@ -216,7 +229,7 @@
 
   function evolve(s, st, silent) {
     if (st === 'adult') s.form = decideForm(s);
-    const stage = STAGES.find(x => x.id === st);
+    const stage = STAGES.find(x => x.id === st) || EGG;
     const label = st === 'adult' ? ADULT_FORMS[s.form].name : stage.name;
     addLog(s, `✨ ${label} に せいちょうした！`);
     if (!silent) showModal(`<h2>✨ せいちょう！</h2>
@@ -300,7 +313,7 @@
   function petSVG(s) {
     const st = stageOf(s).id;
     if (st === 'egg') {
-      const crack = days(s) > 0.08 ? '<path d="M50 70 l8 8 l6 -10 l8 10 l8 -8" stroke="#8a7d6a" stroke-width="3" fill="none"/>' : '';
+      const crack = HATCH_TICKS - s.ticks < 600 ? '<path d="M50 70 l8 8 l6 -10 l8 10 l8 -8" stroke="#8a7d6a" stroke-width="3" fill="none"/>' : '';
       return `<ellipse cx="70" cy="80" rx="38" ry="48" fill="#fff6e0" stroke="#e0cfa8" stroke-width="3"/>
         <circle cx="58" cy="62" r="6" fill="#f2c27b"/><circle cx="84" cy="92" r="8" fill="#f2c27b"/><circle cx="62" cy="104" r="4" fill="#f2c27b"/>${crack}`;
     }
@@ -348,7 +361,9 @@
     const st = stageOf(S);
     document.getElementById('name').textContent = S.name;
     document.getElementById('stageName').textContent = st.id === 'adult' ? ADULT_FORMS[S.form].name : st.name;
-    document.getElementById('age').textContent = `${Math.floor(days(S)) + 1}日目`;
+    document.getElementById('age').textContent = st.id === 'egg'
+      ? `ふ化まで あと${Math.ceil((HATCH_TICKS - S.ticks) / 60)}分`
+      : `${Math.floor(days(S)) + 1}日目`;
     document.getElementById('stage').classList.toggle('night', S.sleeping);
     document.getElementById('pet').innerHTML = petSVG(S);
     document.getElementById('poops').innerHTML =
@@ -365,6 +380,12 @@
       b.disabled = disabled || (S.sleeping && b.dataset.id !== 'sleep');
     });
     document.getElementById('log').innerHTML = S.log.map(l => `<p>${l}</p>`).join('');
+    if (S.pendingEvolve) {
+      S.pendingEvolve = false;
+      const label = st.id === 'adult' ? ADULT_FORMS[S.form].name : st.name;
+      showModal(`<h2>✨ せいちょう！</h2><p>るすのあいだに ${S.name} は <b>${label}</b> になっていた！</p>
+        ${st.id === 'adult' ? `<p>${ADULT_FORMS[S.form].desc}</p>` : ''}<button onclick="closeModal()">やったね</button>`);
+    }
     if (S.dead && !document.getElementById('modal').classList.contains('show') && !S._deadShown) {
       S._deadShown = true;
       showModal(`<h2>おわかれ</h2><p>${S.name} は とおくへ いってしまった…<br>${Math.floor(days(S)) + 1}日 いっしょだった。</p>
@@ -389,12 +410,10 @@
   }
   window.closeModal = () => document.getElementById('modal').classList.remove('show');
   window.newGame = () => {
-    showModal(`<h2>たまごを みつけた！</h2><p>なまえを つけてあげよう</p>
-      <input type="text" id="nameInput" maxlength="8" value="ナギ">
+    showModal(`<h2>たまごを みつけた！</h2><p>${PET_NAME} の たまごだ。<br>1時間で うまれるよ</p>
       <button id="startBtn">そだてる</button>`);
     document.getElementById('startBtn').onclick = () => {
-      const n = document.getElementById('nameInput').value.trim();
-      S = fresh(n); addLog(S, 'たまごをひろった'); closeModal(); save(); render();
+      S = fresh(); addLog(S, 'たまごをひろった'); closeModal(); save(); render();
     };
   };
 
@@ -406,6 +425,7 @@
   }, TICK_MS);
   window.addEventListener('beforeunload', save);
 
+  S = load();
   if (S) render(); else newGame();
 })();
 </script>
