@@ -62,8 +62,8 @@
     background-size: 319% 200%;
     background-position: 50% 0%;
     /* 左右のはしをふんわり消す（となりのマスの絵がはみ出しているため） */
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, transparent 7%, #000 17%, #000 83%, transparent 93%, transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, transparent 7%, #000 17%, #000 83%, transparent 93%, transparent 100%);
   }
   .sprite.chara-neko { background-image: url("chara_neko.png"); }
   .sprite.chara-buta { background-image: url("chara_buta.png"); }
@@ -115,7 +115,25 @@
   .room.tod-night { background: #eff0fb; }
   .room.asleep { background: #ebe8f8; }
   .tod-badge { position: absolute; left: 12px; bottom: 10px; font-size: 12px; color: var(--sub); background: rgba(255,255,255,.8); border-radius: 999px; padding: 3px 10px; z-index: 2; }
-  .acc { position: absolute; font-size: 46px; line-height: 1; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0,0,0,.15)); }
+  .bond[hidden], .out-panel[hidden], .sick-badge[hidden], .season-badge[hidden] { display: none; }
+  .season-badge { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: var(--sub); background: rgba(255,255,255,.8); border-radius: 999px; padding: 3px 10px; z-index: 2; }
+  .sick-badge { position: absolute; right: 12px; top: 62px; font-size: 13px; background: #ffe3e3; color: #c0566a; border-radius: 999px; padding: 3px 10px; z-index: 2; }
+  .out-panel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: var(--sub); font-size: 15px; z-index: 1; }
+  .out-panel .ic { font-size: 64px; line-height: 1.1; }
+  .out-panel b { color: var(--ink); font-size: 17px; }
+  .bond { background: #fff; border-radius: 16px; padding: 8px 14px; margin: -4px 0 12px; box-shadow: var(--shadow); font-size: 13px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .bond .bar { height: 10px; }
+  .bond small { color: var(--sub); white-space: nowrap; }
+  .memo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .memo button { aspect-ratio: 1; border-radius: 14px; font-size: 30px; padding: 0; background: var(--lav); box-shadow: var(--shadow); }
+  .memo button.open { background: #fff; }
+  .memo button.done { background: var(--mint); box-shadow: none; }
+  #pong-cv { width: 100%; max-width: 300px; aspect-ratio: 300 / 420; display: block; margin: 0 auto 10px; border-radius: 18px; touch-action: none; background: #8fd3b6; }
+  .diary { list-style: none; margin: 0 0 12px; padding: 0; max-height: 58vh; overflow-y: auto; text-align: left; }
+  .diary li { background: #fffaf0; border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.7; }
+  .diary h3 { margin: 0 0 4px; font-size: 14px; color: var(--sub); }
+  .photo-img { width: 100%; border-radius: 16px; display: block; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .tag { display: inline-block; font-size: 11px; background: var(--yellow); border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
   .toast {
     position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -140%);
     background: #fff; border-radius: 999px; padding: 10px 18px; box-shadow: 0 4px 14px rgba(160, 110, 140, .25);
@@ -183,6 +201,9 @@
   .actions [data-act=pet]   { background: var(--pink); }
   .actions [data-act=bath]  { background: var(--blue); }
   .actions [data-act=sleep] { background: var(--lav); }
+  .actions [data-act=outing] { background: #d9f0c9; }
+  .actions [data-act=med]   { background: #ffe3e3; }
+  .actions [data-act=photo] { background: #e3ecff; }
 
   .log h2 { font-size: 15px; margin-bottom: 6px; }
   .log ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
@@ -191,7 +212,8 @@
   .log time { color: var(--sub); flex: none; }
   .log .empty { color: var(--sub); }
 
-  .bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bottom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .bottom button { padding: 10px 4px; font-size: 13px; }
   .bottom button { white-space: nowrap; }
 
   /* ---- キャラきりかえタブ ---- */
@@ -220,7 +242,7 @@
   .item .fav { position: absolute; top: 6px; left: 8px; font-size: 13px; }
   .item.buy .price { display: block; margin-top: 4px; font-weight: 700; }
   .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-  .tabs button { flex: 1; padding: 9px; font-size: 15px; background: var(--bar-bg); box-shadow: none; }
+  .tabs button { flex: 1; padding: 9px 2px; font-size: 13px; white-space: nowrap; min-width: 0; background: var(--bar-bg); box-shadow: none; }
   .tabs button.sel { background: var(--pink); }
   .sheet-note { text-align: center; color: var(--sub); font-size: 14px; margin: 0 0 12px; }
   .empty-box { text-align: center; color: var(--sub); padding: 18px 0 20px; }
@@ -265,6 +287,7 @@
   <!-- ③ ゲーム -->
   <section class="screen" id="scr-game">
     <div class="pet-tabs" id="pet-tabs"></div>
+    <div class="bond" id="bond" hidden></div>
     <div class="topbar">
       <div style="min-width:0">
         <h1 id="g-name"></h1>
@@ -280,8 +303,11 @@
     <div class="room" id="room">
       <div class="bubble" id="bubble"></div>
       <div class="zzz" id="zzz">Z z z</div>
-      <div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"><span class="acc" id="g-acc" hidden></span></div>
+      <div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"></div>
+      <div class="out-panel" id="out-panel" hidden></div>
+      <div class="sick-badge" id="sick-badge" hidden>🤒 びょうき</div>
       <div class="tod-badge" id="tod-badge"></div>
+      <div class="season-badge" id="season-badge" hidden></div>
       <div class="noimg" id="noimg"></div>
     </div>
 
@@ -296,6 +322,7 @@
 
     <div class="bottom">
       <button class="btn-small" id="btn-shop">🏪 おみせ</button>
+      <button class="btn-small" id="btn-diary">📔 にっき</button>
       <button class="btn-small" id="btn-ach">🏆 じっせき</button>
       <button class="btn-small" id="btn-settings">⚙️ せってい</button>
       <button class="btn-small" id="btn-reset">↺ リセット</button>
@@ -338,6 +365,13 @@
     cola:     { kind: 'snack', icon: '🥤', name: 'コーラ',         hunger: 0,  mood: 20, price: 10 },
     chips:    { kind: 'snack', icon: '🥔', name: 'ポテチ',         hunger: 8,  mood: 15, price: 10 },
     cake:     { kind: 'snack', icon: '🍰', name: 'ケーキ',         hunger: 10, mood: 30, price: 30 },
+    kusuri:   { kind: 'med',   icon: '💊', name: 'かぜぐすり',     hunger: 0,  mood: 0,  price: 30 },
+    // 季節限定（その時期だけ おみせに ならぶ）
+    chicken:  { kind: 'feed',  icon: '🍗', name: 'ローストチキン', hunger: 45, mood: 10, price: 25, season: 'christmas' },
+    noel:     { kind: 'snack', icon: '🎂', name: 'ブッシュドノエル', hunger: 10, mood: 30, price: 25, season: 'christmas' },
+    mochi:    { kind: 'feed',  icon: '🍡', name: 'おもち',         hunger: 35, mood: 5,  price: 15, season: 'newyear' },
+    choco:    { kind: 'snack', icon: '🍫', name: 'チョコ',         hunger: 5,  mood: 25, price: 12, season: 'valentine' },
+    pumpkin:  { kind: 'snack', icon: '🎃', name: 'かぼちゃプリン', hunger: 8,  mood: 22, price: 15, season: 'halloween' },
   };
   const START_INV = { onigiri: 3, melonpan: 1, cookie: 2, cola: 1 };
   const START_COINS = 50;
@@ -348,21 +382,49 @@
   const AFF_COOLDOWN_MIN = 10; // 同じお世話で なつき度が上がるのは 10分に1回
   const DAILY_COINS = 50;      // 1日1回のおこづかい
 
-  // きせかえ（買ったものは みんなで つかえる）
-  const ACCS = {
-    flower: { icon: '🌸', name: 'おはな',       price: 30 },
-    ribbon: { icon: '🎀', name: 'リボン',       price: 40 },
-    cap:    { icon: '🧢', name: 'ぼうし',       price: 50 },
-    hat:    { icon: '🎩', name: 'シルクハット', price: 70 },
-    crown:  { icon: '👑', name: 'おうかん',     price: 120 },
-  };
-  // ポーズごとの 頭の位置（キャラの枠に対する %）
-  const HEAD = {
-    normal: [50, 9, 0], happy: [52, 9, 0], sad: [45, 14, -8],
-    angry: [48, 9, 0], eat: [52, 9, 5], sleep: [24, 27, -25],
-  };
+  // きせかえ（全身）
+  // 1まいの 絵に 3列×2段で 6ポーズ（キャラの 画像と おなじ ならび・おなじ 大きさ）。
+  // 絵が できたら index.html と おなじ フォルダに おいて、ここに 1行 たすと おみせに ならぶ。
+  // れい： { id: 'seifuku', chara: 'neko', name: 'せいふく', price: 80, img: 'outfit_neko_seifuku.png' },
+  const OUTFITS = [
+  ];
+  const outfitOf = (p) => OUTFITS.find((o) => o.id === p.outfit && o.chara === p.chara) || null;
 
-  // ミニゲーム：コインがもらえるのは 1日5回まで（お世話のコインとは べつ）
+  // おでかけ先
+  const PLACES = {
+    park:    { icon: '🌳', name: 'こうえん',       min: 30, coins: [2, 6],  items: [] },
+    school:  { icon: '🏫', name: 'がっこう',       min: 45, coins: [0, 3],  items: [] },
+    library: { icon: '📚', name: 'としょかん',     min: 40, coins: [0, 4],  items: [] },
+    arcade:  { icon: '🕹️', name: 'ゲームセンター', min: 40, coins: [3, 12], items: [] },
+    conbini: { icon: '🏪', name: 'コンビニ',       min: 20, coins: [0, 0],  items: ['cola', 'chocopie', 'chips', 'melonpan', 'onigiri'] },
+  };
+  const OUTS_PER_DAY = 3;   // 1人 1日3回まで
+
+  // 季節・行事（上に あるほど 優先）
+  const SEASONS = [
+    { id: 'christmas', icon: '🎄', name: 'クリスマス',   ranges: [[[12, 24], [12, 25]]] },
+    { id: 'newyear',   icon: '🎍', name: 'おしょうがつ', ranges: [[[1, 1], [1, 3]]] },
+    { id: 'valentine', icon: '🍫', name: 'バレンタイン', ranges: [[[2, 14], [2, 14]]] },
+    { id: 'halloween', icon: '🎃', name: 'ハロウィン',   ranges: [[[10, 31], [10, 31]]] },
+    { id: 'test',      icon: '📝', name: 'テストきかん', ranges: [[[2, 20], [2, 28]], [[7, 1], [7, 10]], [[11, 20], [11, 30]]] },
+    { id: 'summer',    icon: '🌻', name: 'なつやすみ',   ranges: [[[7, 20], [8, 31]]] },
+    { id: 'winter',    icon: '⛄', name: 'ふゆ',         ranges: [[[12, 1], [2, 28]]] },
+  ];
+  function seasonOf(d = new Date()) {
+    const v = (d.getMonth() + 1) * 100 + d.getDate();
+    return SEASONS.find((se) => se.ranges.some(([[fm, fd], [tm, td]]) => {
+      const f = fm * 100 + fd, t = tm * 100 + td;
+      return f <= t ? v >= f && v <= t : v >= f || v <= t;
+    })) || null;
+  }
+  const OTOSHIDAMA = 100;
+
+  // ふたりの仲（0〜100）
+  const BOND_PER_DAY = 12;
+  const BOND_COOLDOWN_MIN = 20;
+  const bondTier = () => (G.bond < 30 ? 'low' : G.bond < 60 ? 'mid' : 'high');
+
+    // ミニゲーム：コインがもらえるのは 1日5回まで（お世話のコインとは べつ）
   const GAME_COIN_PLAYS = 5;
 
   // 時間帯
@@ -388,8 +450,15 @@
     { id: 'talk10',  icon: '💬', name: 'なかよし かいわ',      desc: 'ふたりの かいわを 10回 きく',   ok: (g) => g.stats.talk >= 10 },
     { id: 'aff50',   icon: '🤝', name: 'なかよし',             desc: 'だれかの なつき度が 50',        ok: (g) => Object.values(g.pets).some((p) => p.affection >= 50) },
     { id: 'aff100',  icon: '🏅', name: 'だいしんゆう',         desc: 'だれかの なつき度が 100',       ok: (g) => Object.values(g.pets).some((p) => p.affection >= 100) },
-    { id: 'dress',   icon: '🎀', name: 'おしゃれさん',         desc: 'はじめて きせかえする',         ok: (g) => g.stats.dress >= 1 },
-    { id: 'crown',   icon: '👑', name: 'おうさま',             desc: 'おうかんを かう',               ok: (g) => g.accOwned.includes('crown') },
+    { id: 'dress',   icon: '👗', name: 'おしゃれさん',         desc: 'はじめて きがえる',             ok: (g) => g.stats.dress >= 1 },
+    { id: 'out5',    icon: '🚶', name: 'おでかけ ずき',        desc: '5回 おでかけする',              ok: (g) => g.stats.out >= 5 },
+    { id: 'puzzle',  icon: '🧩', name: 'パズルめいじん',       desc: 'パズルを 10手で クリア',        ok: (g) => g.stats.puzzleBest > 0 && g.stats.puzzleBest <= 10 },
+    { id: 'pong10',  icon: '🏓', name: 'ラリーが つづく',      desc: '卓球で 10ラリー',               ok: (g) => g.stats.pongBest >= 10 },
+    { id: 'cure',    icon: '💊', name: 'おいしゃさん',         desc: 'びょうきを なおす',             ok: (g) => g.stats.cured >= 1 },
+    { id: 'bond50',  icon: '👫', name: 'すこし なかよく',      desc: 'ふたりの仲が 50',               ok: (g) => g.bond >= 50 },
+    { id: 'diary7',  icon: '📔', name: 'にっき 1週間',         desc: '7日ぶんの にっきが たまる',     ok: (g) => Object.values(g.pets).some((p) => Object.keys(p.diary || {}).length >= 7) },
+    { id: 'season',  icon: '🎄', name: 'ぎょうじを たのしむ',  desc: 'きせつの ぎょうじを いっしょに すごす', ok: (g) => g.stats.season >= 1 },
+    { id: 'photo',   icon: '📷', name: 'はい チーズ',          desc: 'しゃしんを とる',               ok: (g) => g.stats.photo >= 1 },
     { id: 'days3',   icon: '📅', name: 'みっかぼうずじゃない', desc: '3日め まで いっしょに くらす',  ok: (g) => Object.values(g.pets).some((p) => now() - p.startedAt >= 2 * 86400000) },
     { id: 'bday',    icon: '🎂', name: 'おめでとう',           desc: 'たんじょうびを いっしょに すごす', ok: (g) => g.stats.bday >= 1 },
     { id: 'night',   icon: '🦉', name: 'よふかし',             desc: 'よるの 0時〜4時に お世話する',  ok: (g) => g.stats.lateCare >= 1 },
@@ -397,7 +466,7 @@
 
   // ふたりの かいわ（[話す子, セリフ] の ならび。{g}=話す子の語尾、{o}=相手の名前）
   // ふたりは あまり なかよくない クラスメイト（猫の子は 豚の子を きらっている）
-  const TALKS = [
+  const TALKS = { low: [
     [['neko', '…なんか におう{g}'], ['buta', '今 ぼくの 話 してたよね{g}？']],
     [['buta', 'えっとぉ、{o}、卓球 しない{g}？'], ['neko', 'え、やだ{g}']],
     [['buta', 'えっとぉ、この前の TRPG で ぼくの キャラが すごくて{g}…'], ['neko', '……（本を よんでいる）{g}']],
@@ -409,7 +478,20 @@
     [['buta', 'ふごっ'], ['neko', '……{g}']],
     [['neko', '{o}、おふろ ちゃんと 入りました{g}？'], ['buta', 'は？ 入ったけど{g}。不快だから やめてくれる？']],
     [['buta', 'えっとぉ、きのう 卓球で 勝った{g}'], ['neko', '…あいて 初心者でしたよね{g}'], ['buta', '今 ぼくの 話 してたよね{g}？ してたよね']],
-  ];
+  ], mid: [
+    [['buta', 'えっとぉ、{o}、卓球 しない{g}？'], ['neko', '…すこしだけなら{g}']],
+    [['neko', '{o}、その TRPG って どういうの です{g}？'], ['buta', 'あ〜〜!! きいて くれる{g}？ えっとぉ、まず…']],
+    [['buta', 'お金 ほしい{g}'], ['neko', '…いつも それですね{g}']],
+    [['neko', '…におい、まえより ましです{g}'], ['buta', '今 ぼくの 話 してたよね{g}？']],
+    [['buta', 'えっとぉ、{o}って 絵 うまいの{g}？'], ['neko', '…ふつうです{g}']],
+    [['neko', '{o}、また ねぐせ ついてます{g}'], ['buta', 'えっとぉ、これは わざと{g}']],
+  ], high: [
+    [['neko', '{o}、こんど パズル やります{g}？'], ['buta', 'えっとぉ、ぼく パズル よわいけど いい{g}？']],
+    [['buta', '{o}、テスト まえに 勉強 おしえて{g}'], ['neko', '…しかたないですね{g}']],
+    [['neko', '{o}の いびき、もう なれました{g}'], ['buta', 'え、ぼく いびき かいてる{g}？']],
+    [['buta', 'えっとぉ、{o}、メロンパン あげる{g}'], ['neko', '…ありがとうございます{g}']],
+    [['neko', '…{o}と いるのは、まあ わるくないです{g}'], ['buta', 'あ〜〜!! いま なんて 言った{g}？'], ['neko', 'え、やだ。もう 言わない{g}']],
+  ] };
 
   // キャラごとの とくちょう
   // 豚の子は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
@@ -418,7 +500,7 @@
   const TRAITS = {
     neko: {
       cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false,
-      fav: ['melonpan', 'chocopie'], dislike: ['sashimi', 'karaage', 'burger'],
+      fav: ['melonpan', 'chocopie', 'noel', 'choco'], dislike: ['sashimi', 'karaage', 'burger', 'chicken'],
       dislikeMode: 'reluctant',   // にがてな ものは しぶしぶ たべる
       snackBonus: 1.3,            // おかし好き
       petPose: 'normal',          // なでられるのは 好きだけど 態度に 出さない
@@ -427,13 +509,15 @@
       badWake: false,             // 寝起きは いい
       autoSleep: false,
       morningEnergy: 0.8, nightEnergy: 1.6,   // 朝型
-      play: { icon: '🧩', name: 'パズル', log: 'いっしょに パズルを した' },
+      play: { icon: '🎨', name: 'おえかき', log: 'いっしょに おえかきした' },
+      favGame: 'puzzle',
+      places: { library: 20, park: 10, school: 5, conbini: 5, arcade: -10 },
       callPlayer: (n) => (n ? `${n}さん` : 'あなた'),
       bday: [12, 23],
     },
     buta: {
       cleanDecay: 4, bathGain: 3, cleanMax: 30, ignoreClean: true,
-      fav: ['cola', 'karaage', 'chips', 'burger'], dislike: ['salad', 'okayu'],
+      fav: ['cola', 'karaage', 'chips', 'burger', 'chicken'], dislike: ['salad', 'okayu'],
       dislikeMode: 'refuse',      // にがてな ものは 怒って たべない
       snackBonus: 1,
       petPose: 'happy',           // なでられるのが すき
@@ -442,7 +526,9 @@
       badWake: true,              // 寝起きが わるい
       autoSleep: true,            // よく ねる
       morningEnergy: 1.6, nightEnergy: 0.8,   // 夜型
-      play: { icon: '🏓', name: '卓球', log: 'いっしょに 卓球を した' },
+      play: { icon: '🎲', name: 'TRPG', log: 'いっしょに TRPGを した' },
+      favGame: 'pong',
+      places: { arcade: 20, conbini: 15, park: 5, library: -5, school: -10 },
       callPlayer: (n) => (n || 'きみ'),         // よびすて
       bday: [8, 6],
     },
@@ -476,6 +562,9 @@
     { id: 'pet',   icon: '🤲', label: 'なでる' },
     { id: 'bath',  icon: '🛁', label: 'おふろ' },
     { id: 'sleep', icon: '🌙', label: 'ねる' },
+    { id: 'outing', icon: '🚶', label: 'おでかけ' },
+    { id: 'med',   icon: '💊', label: 'くすり' },
+    { id: 'photo', icon: '📷', label: 'しゃしん' },
   ];
 
   // セリフ：{g}=語尾（なければ さいごに つく）、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
@@ -505,9 +594,39 @@
       },
       play: {
         low:  ['…まあ、いいです{g}', '…すこしだけなら{g}'],
-        mid:  ['…パズル、とけました{g}', '…これ、けっこう むずかしい{g}'],
-        high: ['この パズル むずかしいですよ{g}。…{p}も やってみます？', 'ふふ。たのしい{g}'],
+        mid:  ['…絵、かけました{g}', '…これ、なに かいてるか わかります{g}？'],
+        high: ['{p}も なにか かいてみます{g}？', 'ふふ。たのしい{g}'],
         tired:['え、やだ。つかれました{g}'],
+        sick: ['…いまは むりです{g}。だるいので'],
+      },
+      sick:    { any: ['…からだが だるいです{g}', '……ちょっと ねつ あるかも{g}'] },
+      cured:   { any: ['…なおりました{g}。…ありがとうございます'] },
+      notSick: { any: ['…どこも わるくないです{g}'] },
+      outGo:   { any: ['…いってきます{g}'] },
+      outNo:   { any: ['…いまは いきたくないです{g}'] },
+      outBack: {
+        park:    ['こうえん、しずかで よかったです{g}'],
+        school:  ['…図書室で 勉強してきました{g}'],
+        library: ['図書館、よかったです{g}。本、かりてきました'],
+        arcade:  ['…うるさかったです{g}。もう いきたくない'],
+        conbini: ['…おかし、かってきました{g}'],
+      },
+      together: {
+        low:  ['…え、やだ。…すこしだけなら{g}'],
+        mid:  ['…まあ、いいですけど{g}'],
+        high: ['…{o}と なら、いいですよ{g}'],
+      },
+      puzzleEnd: { any: ['…とけました{g}', 'パズルは とくいです{g}'] },
+      pongEnd:   { any: ['…卓球は にがてです{g}', '…もう いいです{g}'] },
+      photo:     { any: ['…とるんですか{g}。…どうぞ'] },
+      season: {
+        christmas: ['…クリスマスですね{g}。ケーキ、ありますか'],
+        newyear:   ['あけまして おめでとうございます{g}'],
+        valentine: ['…チョコ？ べつに ないです{g}'],
+        halloween: ['…おばけの かっこうの ひと、こわいです{g}'],
+        test:      ['テストきかんです{g}。…すきな 教科は だいじょうぶ'],
+        summer:    ['…あついです{g}。図書館 いきたい'],
+        winter:    ['…さむいです{g}'],
       },
       pet: {
         low:  ['え、やだ{g}', '…さわらないでください{g}'],
@@ -575,10 +694,40 @@
         high: ['あ〜〜!! おかし{g}。ちょうど ほしかった'],
       },
       play: {
-        low:  ['えっとぉ… 卓球なら まあ やっても いい{g}'],
-        mid:  ['卓球、ぼく つよいから{g}', 'えっとぉ、サーブ 見てて{g}'],
-        high: ['{p}、ぼくに 勝てると 思ってる{g}？', 'つぎ TRPG やろう{g}。ぼくが GMね'],
+        low:  ['えっとぉ… TRPGなら まあ やっても いい{g}'],
+        mid:  ['えっとぉ、ぼくの キャラ つよいから{g}', 'ダイス ふって{g}。…あ〜〜!! クリティカル'],
+        high: ['{p}、つぎの セッション いつ{g}？', 'えっとぉ、ぼくが GMね{g}'],
         tired:['えっとぉ、つかれた{g}。もう むり'],
+        sick: ['えっとぉ、いまは むり{g}。ぐあい わるい'],
+      },
+      sick:    { any: ['えっとぉ、ぐあい わるい{g}… ぶつぶつ', 'ねつ ある{g}。…たぶん'] },
+      cured:   { any: ['えっとぉ、なおった{g}。まあ ぼく つよいから'] },
+      notSick: { any: ['は？ げんきだけど{g}'] },
+      outGo:   { any: ['えっとぉ、いってくる{g}'] },
+      outNo:   { any: ['えっとぉ、いまは めんどい{g}'] },
+      outBack: {
+        park:    ['えっとぉ、こうえん{g}。…ねてた'],
+        school:  ['……がっこう、むり{g}。勉強 わかんない'],
+        library: ['えっとぉ、ねてた{g}。図書館 しずかすぎ'],
+        arcade:  ['あ〜〜!! ゲーセン{g}。コイン ふやしてきた'],
+        conbini: ['えっとぉ、かってきた{g}。あ〜〜!!'],
+      },
+      together: {
+        low:  ['えっとぉ、ぼくと あそべて よかったね{g}'],
+        mid:  ['えっとぉ、{o}、卓球 やる{g}？'],
+        high: ['あ〜〜!! {o}、つぎ なにする{g}？'],
+      },
+      puzzleEnd: { any: ['えっとぉ、パズルとか べつに いらないし{g}'] },
+      pongEnd:   { any: ['ほらね{g}。卓球は ぼく つよいから', 'えっとぉ、いまのは 本気 出してない{g}'] },
+      photo:     { any: ['えっとぉ、ぼく かっこよく とって{g}'] },
+      season: {
+        christmas: ['えっとぉ、チキン{g}。チキン ある？'],
+        newyear:   ['えっとぉ、お年玉 ちょうだい{g}'],
+        valentine: ['…チョコ もらえなかった{g}。べつに いいし。ぶつぶつ'],
+        halloween: ['えっとぉ、おかし くれないと いたずら する{g}'],
+        test:      ['えっとぉ、テスト{g}。…むり'],
+        summer:    ['あつい{g}。コーラ のみたい'],
+        winter:    ['さむい{g}。…ねる'],
       },
       pet: {
         low:  ['不快だから やめてくれる{g}？', 'は？ なに{g}'],
@@ -654,9 +803,17 @@
   }
   // 足りない項目を うめる（古いセーブデータ用）
   function normalize(g) {
-    g.stats = Object.assign({ feed: 0, fav: 0, play: 0, jankenWin: 0, catchBest: 0, butaBath: 0, talk: 0, dress: 0, lateCare: 0, bday: 0 }, g.stats || {});
+    g.stats = Object.assign({ feed: 0, fav: 0, play: 0, jankenWin: 0, catchBest: 0, butaBath: 0, talk: 0, dress: 0, lateCare: 0, bday: 0,
+      out: 0, puzzleBest: 0, pongBest: 0, cured: 0, season: 0, photo: 0, together: 0 }, g.stats || {});
     g.ach = g.ach || {};
-    g.accOwned = g.accOwned || [];
+    // むかしの アクセサリーは 買った ねだんで コインに もどす
+    const OLD_ACC = { flower: 30, ribbon: 40, cap: 50, hat: 70, crown: 120 };
+    (g.accOwned || []).forEach((k) => { g.coins += OLD_ACC[k] || 0; });
+    delete g.accOwned;
+    g.outfitOwned = g.outfitOwned || [];
+    g.bond = typeof g.bond === 'number' ? g.bond : 5;
+    g.sound = g.sound !== false;
+    g.seasonSeen = g.seasonSeen || {};
     g.notify = !!g.notify;
     g.player = g.player || '';
     g.bday = g.bday || {};
@@ -665,7 +822,11 @@
       if (!ITEMS[k]) { g.coins += (g.inv[k] || 0) * 8; delete g.inv[k]; }
     });
     Object.values(g.pets).forEach((p) => {
-      if (!('acc' in p)) p.acc = null;
+      delete p.acc;
+      if (!('outfit' in p)) p.outfit = null;
+      p.diary = p.diary || {};
+      p.sick = !!p.sick;
+      p.outing = p.outing || null;
       p.milestones = p.milestones || { 50: p.affection >= 50, 100: p.affection >= 100 };
     });
     return g;
@@ -757,19 +918,30 @@
     while (left > 0) {
       const dt = Math.min(1, left);   // 1分きざみで計算（ねる→起きる、0に張りつく時間を正しく扱う）
       left -= dt;
-      if (S.sleeping) {
+      const sickMul = S.sick ? 1.3 : 1;
+      if (S.sleeping && !S.outing) {
         S.clean = Math.min(S.clean, tr.cleanMax);
         S.energy = clamp(S.energy + SLEEP.energy * dt);
         S.hunger = clamp(S.hunger - SLEEP.hunger * dt);
         if (S.energy >= 100) { S.sleeping = false; addLog('ひとりで めをさました', S); }
       } else {
-        S.hunger = clamp(S.hunger - DECAY.hunger * dt);
-        S.mood   = clamp(S.mood   - DECAY.mood   * dt);
+        S.hunger = clamp(S.hunger - DECAY.hunger * sickMul * dt);
+        S.mood   = clamp(S.mood   - DECAY.mood   * sickMul * dt);
+        if (S.sick) S.mood = Math.min(S.mood, 60);
         const stepTime = new Date(now() - left * 60000);
         const tod = timeOfDay(stepTime).id;
-        S.energy = clamp(S.energy - DECAY.energy * (tod === 'night' ? tr.nightEnergy : tod === 'morning' ? tr.morningEnergy : 1) * dt);
-        if (tr.autoSleep && S.energy <= 15 && now() - (S.wokeAt || 0) > 30 * 60000) { S.sleeping = true; addLog('いつのまにか ねていた（いびき）', S); }
+        S.energy = clamp(S.energy - DECAY.energy * sickMul * (tod === 'night' ? tr.nightEnergy : tod === 'morning' ? tr.morningEnergy : 1) * dt);
+        if (!S.outing && tr.autoSleep && S.energy <= 15 && now() - (S.wokeAt || 0) > 30 * 60000) { S.sleeping = true; addLog('いつのまにか ねていた（いびき）', S); }
         S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt, 0, tr.cleanMax);
+      }
+      // ステータスが とても ひくいと、ときどき びょうきに なる
+      if (!S.sick) {
+        const veryLow = STATS.some(({ key }) => S[key] <= 10 && !(key === 'clean' && tr.ignoreClean));
+        if (veryLow && Math.random() < 0.004 * dt) {
+          S.sick = true;
+          addLog('🤒 びょうきに なった', S);
+          diary(S, 'sick');
+        }
       }
       const anyZero = STATS.some(({ key }) => S[key] <= 0 && !(key === 'clean' && tr.ignoreClean));
       if (anyZero) {
@@ -788,18 +960,21 @@
   const isNeglected = (p = S) => !p.sleeping && (now() - p.lastCare) / 60000 >= NEGLECT_MIN;
   // 気にしている ひくいステータス（豚の子の きれいさは のぞく）
   const lowStats = (p = S) => STATS.filter(({ key }) => p[key] <= 30 && !(key === 'clean' && trait(p).ignoreClean));
-  const needsCare = (p) => p.sleeping ? false : (isNeglected(p) || lowStats(p).length > 0);
+  const needsCare = (p) => p.outing ? false : p.sick || (!p.sleeping && (isNeglected(p) || lowStats(p).length > 0));
+  const isHome = (p) => !p.outing;
 
   // ================= 表情 =================
   function currentPose() {
     if (S.sleeping) return 'sleep';
     if (tempPose && tempPose.until > now()) return tempPose.pose;
+    if (S.sick) return 'sad';
     if (isNeglected()) return trait().neglectPose;
     if (lowStats().length) return 'sad';
     return 'normal';
   }
   function setTempPose(pose, ms = 2000) {
     tempPose = { pose, until: now() + ms };
+    sfx({ eat: 'eat', happy: 'happy', angry: 'angry', sad: 'sad' }[pose]);
     setTimeout(render, ms + 30);
   }
 
@@ -835,6 +1010,7 @@
 
   function act(id, itemId) {
     advance();
+    if (S.outing) return;
     if (S.sleeping && id !== 'sleep') { say(line('asleep')); return; }
 
     // 放置しすぎて怒っているときは、お世話の最初にひとこと
@@ -854,6 +1030,7 @@
             S.mood = clamp(S.mood - 8);
             setTempPose('angry');
             msg = line('refuse'); addLog(`${it.name}を たべなかった（にがて）`);
+            diary(S, 'refuse', it.name);
             break;
           }
           // しぶしぶ たべる
@@ -863,6 +1040,7 @@
           care(1, 'food'); setTempPose('sad');
           if (id === 'feed') G.stats.feed++;
           msg = line('dislike'); addLog(`${it.name}を しぶしぶ たべた`);
+          diary(S, 'dislike', it.name);
           break;
         }
         G.inv[itemId]--;
@@ -874,11 +1052,14 @@
         msg = fav ? line('fav') : line(id);
         if (id === 'feed') G.stats.feed++;
         if (fav) G.stats.fav++;
+        diary(S, fav ? 'fav' : 'food', it.name);
         addLog(`${it.name}を ${id === 'feed' ? 'たべた' : 'もらった'}${fav ? '（だいこうぶつ！）' : ''}`);
         break;
       }
       case 'play':
+        if (S.sick) { msg = line('play', 'sick'); setTempPose('sad'); break; }
         if (S.energy < 10) { msg = line('play', 'tired'); setTempPose('sad'); break; }
+        diary(S, 'games', trait().play.name);
         S.mood = clamp(S.mood + 25);
         S.energy = clamp(S.energy - 10);
         care(3, 'play'); setTempPose('happy');
@@ -894,8 +1075,20 @@
           S.mood = clamp(S.mood + 8);
           care(4, 'pet'); setTempPose(trait().petPose);
           msg = line('pet'); addLog('なでなでした');
+          diary(S, 'pet');
         }
         break;
+      case 'med': {
+        if (!S.sick) { msg = line('notSick'); break; }
+        if (!(G.inv.kusuri > 0)) return;
+        G.inv.kusuri--;
+        S.sick = false;
+        care(2, 'med'); setTempPose('happy');
+        G.stats.cured++;
+        msg = line('cured'); addLog('💊 くすりで びょうきが なおった');
+        diary(S, 'cured');
+        break;
+      }
       case 'bath': {
         const gain = Math.max(0, Math.min(trait().bathGain, trait().cleanMax - S.clean));
         S.clean = clamp(S.clean + gain, 0, trait().cleanMax);
@@ -904,9 +1097,11 @@
           care(1, 'bath'); setTempPose('normal');
           if (S.chara === 'buta') G.stats.butaBath++;
           msg = line('bathStinky'); addLog(`おふろに入ったけど すぐ でてきた（きれいさ+${Math.round(gain)}）`);
+          diary(S, 'bath');
         } else {
           care(2, 'bath'); setTempPose('happy');
           msg = line('bath'); addLog('おふろに はいった');
+          diary(S, 'bath');
         }
         break;
       }
@@ -919,6 +1114,7 @@
             S.mood = clamp(S.mood - 10);
             setTempPose('angry', 2500);
             addLog('おこしたら きげんが わるくなった');
+            diary(S, 'woke');
           } else addLog('おこした');
         } else {
           S.sleeping = true; tempPose = null;
@@ -964,6 +1160,7 @@
       if (!G.ach[a.id] && a.ok(G)) {
         G.ach[a.id] = Date.now();
         G.coins += ACH_COINS;
+        sfx('coin');
         toast(`🏆 じっせき「${a.name}」 +${ACH_COINS}コイン`);
       }
     });
@@ -998,39 +1195,176 @@
     if ((t.gamePlays || 0) >= GAME_COIN_PLAYS || coins <= 0) return 0;
     t.gamePlays = (t.gamePlays || 0) + 1;
     G.coins += coins;
+    sfx('coin');
     return coins;
   }
   // あそんだ あとの きげん・げんき（ふつうに あそぶ と おなじ）
-  function afterGame(text) {
-    S.mood = clamp(S.mood + 25);
+  function afterGame(text, game) {
+    const fav = game && trait().favGame === game;
+    S.mood = clamp(S.mood + (fav ? 30 : 15));
+    diary(S, 'games', GAME_NAMES[game] || text);
     S.energy = clamp(S.energy - 10);
     care(3, 'play');
     G.stats.play++;
     addLog(text);
     checkAch(); save(); render();
   }
+  const GAME_NAMES = { puzzle: 'パズル', pong: '卓球', janken: 'じゃんけん', catch: 'ごはんキャッチ' };
   function openPlayMenu() {
+    if (S.sick) { say(line('play', 'sick')); setTempPose('sad'); render(); return; }
     if (S.energy < 10) { say(line('play', 'tired')); setTempPose('sad'); render(); return; }
+    const fav = trait().favGame;
+    const heart = (g) => (fav === g ? ' 💗' : '');
+    const other = Object.values(G.pets).find((x) => x !== S);
+    const canTogether = other && isHome(other) && !other.sleeping && !other.sick && other.energy >= 10;
     openModal(`<h2>なにして あそぶ？</h2>
       <div class="game-list">
-        <button type="button" data-g="ball"><span class="ic">${trait().play.icon}</span><span>${trait().play.name}<small>${escapeHTML(S.name)}の すきな あそび</small></span></button>
+        <button type="button" data-g="quick"><span class="ic">${trait().play.icon}</span><span>${trait().play.name}<small>${escapeHTML(S.name)}の すきな こと（すぐ おわる）</small></span></button>
+        <button type="button" data-g="puzzle"><span class="ic">🧩</span><span>パズル${heart('puzzle')}<small>おなじ 絵を そろえる。はやいほど コイン（さいだい10）</small></span></button>
+        <button type="button" data-g="pong"><span class="ic">🏓</span><span>卓球${heart('pong')}<small>タイミングよく タップ。2ラリーで 🪙1（さいだい10）</small></span></button>
         <button type="button" data-g="janken"><span class="ic">✊</span><span>じゃんけん<small>かつと 🪙5</small></span></button>
         <button type="button" data-g="catch"><span class="ic">🧺</span><span>ごはんキャッチ<small>20びょうで とった数 ÷2 の コイン（さいだい10）</small></span></button>
+        ${other ? `<button type="button" data-g="together" ${canTogether ? '' : 'disabled'}><span class="ic">👫</span><span>ふたりで あそぶ<small>${canTogether ? 'ふたりの仲が すこし かわるかも' : `${escapeHTML(other.name)}は いま あそべないよ`}</small></span></button>` : ''}
       </div>
-      <p class="sheet-note">ミニゲームの コインは きょう あと${gameCoinsLeft()}回（1日${GAME_COIN_PLAYS}回まで）</p>
+      <p class="sheet-note">💗は ${escapeHTML(S.name)}の すきな ゲーム（きげんが 多めに あがる）<br>ミニゲームの コインは きょう あと${gameCoinsLeft()}回（1日${GAME_COIN_PLAYS}回まで）</p>
       <button type="button" class="btn-sub" id="pm-close">やめる</button>`);
     $('pm-close').onclick = closeModal;
     $('modal-card').querySelectorAll('[data-g]').forEach((b) => {
       b.onclick = () => {
         const g = b.dataset.g;
-        if (g === 'ball') { closeModal(); act('play'); }
+        if (g === 'quick') { closeModal(); act('play'); }
+        else if (g === 'puzzle') openPuzzle();
+        else if (g === 'pong') openPong();
         else if (g === 'janken') openJanken();
+        else if (g === 'together') { closeModal(); playTogether(); }
         else openCatch();
       };
     });
   }
 
-  // ---- じゃんけん ----
+  // ---- パズル（絵合わせ） ----
+  function openPuzzle() {
+    const faces = ['🐱', '🐷', '🍙', '🥧', '📚', '🏓'];
+    const cards = [...faces, ...faces].map((f, i) => ({ f, i, open: false, done: false }));
+    for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+    let picks = [], moves = 0, lock = false, finished = false;
+    openModal(`<h2>🧩 パズル</h2>
+      <div class="catch-info"><span>て数：<b id="pz-moves">0</b></span><span>おなじ 絵を 2まい そろえてね</span></div>
+      <div class="memo" id="pz"></div>
+      <p class="sheet-note" id="pz-note">${trait().favGame === 'puzzle' ? `${escapeHTML(S.name)}の すきな ゲーム` : ''}</p>
+      <button type="button" class="btn-sub" id="pz-close">やめる</button>`);
+    $('pz-close').onclick = closeModal;
+    const draw = () => {
+      $('pz').innerHTML = cards.map((c, k) => `<button type="button" data-k="${k}" class="${c.done ? 'done' : c.open ? 'open' : ''}" aria-label="カード">${c.open || c.done ? c.f : ''}</button>`).join('');
+    };
+    draw();
+    $('pz').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b || lock || finished) return;
+      const c = cards[+b.dataset.k];
+      if (c.open || c.done) return;
+      sfx('pop');
+      c.open = true; picks.push(c); draw();
+      if (picks.length < 2) return;
+      moves++; $('pz-moves').textContent = moves;
+      const [a, d] = picks; picks = [];
+      if (a.f === d.f) { a.done = d.done = true; a.open = d.open = false; sfx('coin'); draw(); }
+      else { lock = true; setTimeout(() => { a.open = d.open = false; lock = false; draw(); }, 650); }
+      if (cards.every((x) => x.done)) {
+        finished = true;
+        G.stats.puzzleBest = G.stats.puzzleBest ? Math.min(G.stats.puzzleBest, moves) : moves;
+        const c2 = gameReward(Math.max(2, Math.min(10, 16 - moves)));
+        $('pz-note').innerHTML = `${moves}手で クリア！ ${c2 ? `🪙+${c2}` : (gameCoinsLeft() ? '' : '（きょうの コインは おしまい）')}<br>「${escapeHTML(line('puzzleEnd'))}」`;
+        $('pz-close').textContent = 'とじる';
+        setTempPose(trait().favGame === 'puzzle' ? 'happy' : 'normal');
+        afterGame(`パズルを ${moves}手で クリアした`, 'puzzle');
+      }
+    };
+  }
+
+  // ---- 卓球（タイミングで うちかえす） ----
+  let pongLoop = null;
+  function openPong() {
+    openModal(`<h2>🏓 卓球</h2>
+      <div class="catch-info"><span>ラリー：<b id="pg-rally">0</b></span><span>${escapeHTML(S.name)}と しょうぶ</span></div>
+      <canvas id="pong-cv" width="300" height="420"></canvas>
+      <p class="sheet-note" id="pg-note">ボールが 下の 白い線に きたら タップ！</p>
+      <button type="button" class="btn-sub" id="pg-close">やめる</button>`);
+    const cv = $('pong-cv'), ctx = cv.getContext('2d');
+    const W = 300, H = 420, ZONE = [H - 92, H - 44];
+    let y = 60, x = W / 2, vy = 3.2, vx = 1.2, rally = 0, over = false, swing = 0, msg = '';
+    const stop = () => { cancelAnimationFrame(pongLoop); over = true; };
+    $('pg-close').onclick = () => { stop(); closeModal(); };
+    const hit = () => {
+      if (over) return;
+      if (vy > 0 && y >= ZONE[0] && y <= ZONE[1]) {
+        vy = -(Math.abs(vy) * 1.07); vx = (Math.random() - 0.5) * 4; rally++;
+        $('pg-rally').textContent = rally; swing = 8; msg = ''; sfx('pop');
+      } else if (vy > 0) { msg = 'はやい！'; swing = 8; }
+    };
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(); });
+    const key = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hit(); } };
+    window.addEventListener('keydown', key);
+    const frame = () => {
+      if (!$('pong-cv')) { stop(); window.removeEventListener('keydown', key); return; }
+      y += vy; x += vx;
+      if (x < 12 || x > W - 12) vx = -vx;
+      if (vy < 0 && y <= 52) { vy = Math.abs(vy); vx = (Math.random() - 0.5) * 3; sfx('pop'); }   // あいてが うちかえす
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#8fd3b6'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.strokeRect(10, 10, W - 20, H - 20);
+      ctx.beginPath(); ctx.moveTo(10, H / 2); ctx.lineTo(W - 10, H / 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(10, ZONE[0], W - 20, ZONE[1] - ZONE[0]);
+      ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(S.chara === 'buta' ? '🐷' : '🐱', W / 2, 30);
+      ctx.fillText('🏓', W / 2, H - 26 - swing); if (swing > 0) swing--;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+      if (msg) { ctx.fillStyle = '#5a4a5e'; ctx.font = '16px sans-serif'; ctx.fillText(msg, W / 2, H / 2 + 24); }
+      if (y > H + 10) {
+        stop(); window.removeEventListener('keydown', key);
+        G.stats.pongBest = Math.max(G.stats.pongBest, rally);
+        const c = gameReward(Math.min(10, Math.floor(rally / 2)));
+        $('pg-note').innerHTML = `${rally}ラリー！ ${c ? `🪙+${c}` : (gameCoinsLeft() ? '' : '（きょうの コインは おしまい）')}<br>「${escapeHTML(line('pongEnd'))}」`;
+        $('pg-close').textContent = 'とじる';
+        setTempPose(trait().favGame === 'pong' ? 'happy' : 'normal');
+        afterGame(`卓球で ${rally}ラリー つづいた`, 'pong');
+        return;
+      }
+      pongLoop = requestAnimationFrame(frame);
+    };
+    pongLoop = requestAnimationFrame(frame);
+  }
+
+  // ---- ふたりで あそぶ ----
+  function playTogether() {
+    const other = Object.values(G.pets).find((x) => x !== S);
+    if (!other) return;
+    [S, other].forEach((p) => {
+      p.mood = clamp(p.mood + 10);
+      p.energy = clamp(p.energy - 8);
+      p.lastCare = now();
+      diary(p, 'together');
+    });
+    care(2, 'together');
+    G.stats.together++;
+    const t = todayOf(G);
+    t.bond = t.bond || 0;
+    if (t.bond < BOND_PER_DAY && now() - (G.lastBondAt || 0) >= BOND_COOLDOWN_MIN * 60000) {
+      const add = Math.min(3, BOND_PER_DAY - t.bond);
+      G.bond = clamp(G.bond + add); t.bond += add; G.lastBondAt = now();
+    }
+    addLog(`${other.name}と いっしょに あそんだ`);
+    addLog(`${S.name}と いっしょに あそんだ`, other);
+    const tier = bondTier();
+    const a = fmt(pickOne(LINES[S.chara].together[tier]), S);
+    const b = fmt(pickOne(LINES[other.chara].together[tier]), other);
+    setTempPose(tier === 'low' && S.chara === 'neko' ? 'normal' : 'happy');
+    showBubble(`${S.name}「${a}」`, 2800);
+    setTimeout(() => showBubble(`${other.name}「${b}」`, 2800), 3000);
+    checkAch(); save(); render();
+  }
+
+    // ---- じゃんけん ----
   const HANDS = [{ ic: '✊', nm: 'グー' }, { ic: '✌️', nm: 'チョキ' }, { ic: '✋', nm: 'パー' }];
   function openJanken() {
     openModal(`<h2>✊ じゃんけん</h2>
@@ -1055,11 +1389,11 @@
         const c = gameReward(5);
         text = `かった！ ${c ? `🪙+${c}` : '（きょうの コインは おしまい）'}<br>「${escapeHTML(line('jkWin'))}」`;
         setTempPose('sad');
-        afterGame('じゃんけんで かった');
+        afterGame('じゃんけんで かった', 'janken');
       } else {
         text = `まけた…<br>「${escapeHTML(line('jkLose'))}」`;
         setTempPose('happy');
-        afterGame('じゃんけんで まけた');
+        afterGame('じゃんけんで まけた', 'janken');
       }
       $('jk-result').innerHTML = text;
       $('jk-hands').innerHTML = `<button type="button" id="jk-again" style="font-size:16px">もういっかい</button>`;
@@ -1118,7 +1452,7 @@
         $('ct-note').innerHTML = `おしまい！ ${score}こ とれた ${c ? `🪙+${c}` : (gameCoinsLeft() ? '' : '（きょうの コインは おしまい）')}<br>「${escapeHTML(line('catchEnd'))}」`;
         $('ct-close').textContent = 'とじる';
         setTempPose('happy');
-        afterGame(`ごはんキャッチで ${score}こ とった`);
+        afterGame(`ごはんキャッチで ${score}こ とった`, 'catch');
         return;
       }
       catchLoop = requestAnimationFrame(frame);
@@ -1131,8 +1465,8 @@
   function pairTalk() {
     const ids = Object.keys(G.pets);
     if (ids.length < 2 || talking) return false;
-    if (ids.some((k) => G.pets[k].sleeping)) return false;
-    const talk = pickOne(TALKS);
+    if (ids.some((k) => G.pets[k].sleeping || G.pets[k].outing)) return false;
+    const talk = pickOne(TALKS[bondTier()]);
     talking = true;
     G.stats.talk++;
     talk.forEach(([who, text], i) => {
@@ -1153,7 +1487,7 @@
 
   // ================= できごと（虫・かみなり・おばけ） =================
   function randomEvent() {
-    if (S.sleeping) return false;
+    if (S.sleeping || S.outing) return false;
     const h = new Date().getHours(), night = h >= 19 || h < 5;
     const list = [['bug', '🐛']];
     if (night) list.push(['thunder', '⚡'], ['ghost', '👻']);
@@ -1164,9 +1498,296 @@
       S.mood = clamp(S.mood - 5);
       setTempPose('sad', 3000);
       addLog(kind === 'bug' ? '虫が でて こわがった' : kind === 'thunder' ? 'かみなりに びっくりした' : 'なにかの 音に こわがった');
+      diary(S, 'scared', kind);
     }
     render();
     return true;
+  }
+
+  // ================= にっき =================
+  // その日の できごとを あつめておき、見るときに キャラの 口調で 文に する
+  function diary(p, field, val) {
+    if (!p.diary) p.diary = {};
+    const k = dayKey();
+    const d = p.diary[k] || (p.diary[k] = {});
+    if (val !== undefined) (d[field] = d[field] || []).push(val);
+    else d[field] = (d[field] || 0) + 1;
+    const keys = Object.keys(p.diary);
+    if (keys.length > 30) keys.sort((a, b) => dayNum(a) - dayNum(b)).slice(0, keys.length - 30).forEach((x) => delete p.diary[x]);
+  }
+  const dayNum = (k) => { const [y, m, d] = k.split('-').map(Number); return y * 10000 + m * 100 + d; };
+  const uniq = (a) => [...new Set(a || [])];
+  const fill = (t, p) => {
+    const other = Object.values(G.pets).find((x) => x !== p);
+    return t.replace(/\{p\}/g, TRAITS[p.chara].callPlayer(G.player)).replace(/\{o\}/g, other ? `${other.name}さん` : '');
+  };
+  function diaryText(p, d) {
+    const L = [];
+    const tier = p.affection < 30 ? 'low' : p.affection < 70 ? 'mid' : 'high';
+    const bt = G.bond < 30 ? 'low' : G.bond < 60 ? 'mid' : 'high';
+    const list = (a) => uniq(a).join('と');
+    if (p.chara === 'neko') {
+      if (d.bday) L.push('きょうは 私の たんじょうび。{p}が いわってくれた。…うれしかった、かも。');
+      if (d.season) L.push(`きょうは ${uniq(d.season).join('、')}。`);
+      if (d.fav) L.push(`${list(d.fav)}を もらった。…すきなやつ。`);
+      if (d.dislike) L.push(`${list(d.dislike)}が でた。にがて。…たべたけど。`);
+      if (d.food && !d.fav) L.push(`ごはんは ${uniq(d.food).join('、')}。`);
+      if (d.games) L.push(`${list(d.games)}を した。${uniq(d.games).includes('パズル') ? 'パズルは とくい。' : ''}`);
+      if (d.out) L.push(`${list(d.out)}に いった。${uniq(d.out).includes('としょかん') ? '本を かりた。' : ''}${uniq(d.out).includes('ゲームセンター') ? 'うるさかった。' : ''}`);
+      if (d.bath) L.push('おふろで ゆっくり した。');
+      if (d.pet) L.push(tier === 'high' ? 'なでられた。…べつに いやじゃない。' : 'なでられた。…べつに。');
+      if (d.sick) L.push(`からだが だるかった。${d.cured ? 'くすりで なおった。' : ''}`);
+      else if (d.cured) L.push('くすりを のんだ。なおった。');
+      if (d.scared) L.push(uniq(d.scared).includes('bug') ? '虫が でた。最悪。' : 'かみなりとか、もう いや。');
+      if (d.together) L.push(`{o}と あそんだ。${{ low: '…つかれた。', mid: 'まあ、いいけど。', high: '…わるくなかった。' }[bt]}`);
+      if (!L.length) L.push('とくに なにも なかった。本を よんでいた。');
+      L.push({ low: '……おわり。', mid: 'まあまあの 一日。', high: '{p}が いて、わるくない 一日でした。' }[tier]);
+    } else {
+      if (d.bday) L.push('きょうは ぼくの たんじょうび。あ〜〜!! プレゼントは お金が よかった。');
+      if (d.season) L.push(`えっとぉ、きょうは ${uniq(d.season).join('、')}。`);
+      if (d.fav) L.push(`${list(d.fav)}を たべた。これは わかってる。`);
+      if (d.refuse) L.push(`${list(d.refuse)}が でた。は？ たべない。`);
+      if (d.food && !d.fav) L.push(`ごはんは ${uniq(d.food).join('、')}。まあまあ。`);
+      if (d.games) L.push(`${list(d.games)}を した。${uniq(d.games).includes('卓球') ? 'もちろん ぼくが 勝った。たぶん。' : ''}`);
+      if (d.out) L.push(`${list(d.out)}に いった。${uniq(d.out).includes('がっこう') ? 'がっこうは むり。' : ''}${uniq(d.out).includes('ゲームセンター') ? 'ゲーセンは さいこう。' : ''}`);
+      if (d.bath) L.push('おふろ。すぐ でた。べつに くさくないし。');
+      if (d.pet) L.push('なでられた。まあ わるくない。');
+      if (d.woke) L.push('ねてたのに おこされた。不快。');
+      if (d.sick) L.push(`ぐあいが わるかった。ぶつぶつ。${d.cured ? 'でも なおった。ぼく つよいから。' : ''}`);
+      else if (d.cured) L.push('くすり のんだ。なおった。');
+      if (d.together) L.push(`{o}と あそんだ。${{ low: '{o}、ぼくの 話 きいてない。', mid: 'まあまあ。', high: 'あ〜〜!! また やる。' }[bt]}`);
+      if (!L.length) L.push('えっとぉ、とくに なにも なかった。ねてた。');
+      L.push({ low: 'ぶつぶつ。おわり。', mid: 'えっとぉ、まあ そんな 感じ。', high: '{p}は わかってる。…いまの なし。' }[tier]);
+    }
+    return fill(L.join(''), p);
+  }
+  function openDiary() {
+    const W = ['日', '月', '火', '水', '木', '金', '土'];
+    const keys = Object.keys(S.diary || {}).sort((a, b) => dayNum(b) - dayNum(a)).slice(0, 14);
+    const items = keys.map((k) => {
+      const [y, m, d] = k.split('-').map(Number);
+      const w = W[new Date(y, m - 1, d).getDay()];
+      return `<li><h3>${m}月${d}日（${w}）</h3>${escapeHTML(diaryText(S, S.diary[k]))}</li>`;
+    }).join('');
+    openModal(`<h2>📔 ${escapeHTML(S.name)}の にっき</h2>
+      ${items ? `<ul class="diary">${items}</ul>` : '<div class="empty-box">まだ にっきは ないよ。<br>お世話を すると かいてくれるよ</div>'}
+      <button type="button" class="btn-sub" id="dy-close">とじる</button>`);
+    $('dy-close').onclick = closeModal;
+  }
+
+  // ================= おでかけ =================
+  function openOuting() {
+    if (S.outing) return;
+    if (S.sleeping) { say(line('asleep')); return; }
+    if (S.sick) { say(line('play', 'sick')); return; }
+    if (S.energy < 25) { say(line('outNo')); return; }
+    const t = todayOf(S);
+    const left = OUTS_PER_DAY - (t.outs || 0);
+    if (left <= 0) { say(line('outNo')); toast('おでかけは 1日3回までだよ'); return; }
+    const pref = trait().places;
+    openModal(`<h2>🚶 どこに いく？</h2>
+      <div class="game-list">${Object.entries(PLACES).map(([k, pl]) => `<button type="button" data-pl="${k}"><span class="ic">${pl.icon}</span>
+        <span>${pl.name}${pref[k] >= 15 ? ' 💗' : pref[k] < 0 ? ' 💦' : ''}<small>${pl.min}分くらい</small></span></button>`).join('')}</div>
+      <p class="sheet-note">💗は すきな ばしょ、💦は にがてな ばしょ<br>${escapeHTML(S.name)}の おでかけは きょう あと${left}回</p>
+      <button type="button" class="btn-sub" id="ot-close">やめる</button>`);
+    $('ot-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-pl]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.pl, pl = PLACES[k];
+        t.outs = (t.outs || 0) + 1;
+        S.outing = { place: k, until: now() + pl.min * 60000 };
+        S.energy = clamp(S.energy - 10);
+        S.lastCare = now();
+        tempPose = null;
+        addLog(`${pl.icon} ${pl.name}に でかけた`);
+        closeModal();
+        showBubble(`「${line('outGo')}」`, 2500);
+        save(); render();
+      };
+    });
+  }
+  function checkOutings() {
+    Object.values(G.pets).forEach((p) => { if (p.outing && now() >= p.outing.until) finishOuting(p); });
+  }
+  function finishOuting(p) {
+    const k = p.outing.place, pl = PLACES[k];
+    const pref = TRAITS[p.chara].places[k] || 0;
+    p.outing = null;
+    p.mood = clamp(p.mood + pref);
+    p.energy = clamp(p.energy - 10);
+    const [lo, hi] = pl.coins;
+    let coins = lo + Math.floor(Math.random() * (hi - lo + 1));
+    if (k === 'arcade' && pref < 0) coins = Math.floor(coins / 2);
+    G.coins += coins;
+    let item = null;
+    if (pl.items.length) {
+      const favs = pl.items.filter((x) => TRAITS[p.chara].fav.includes(x));
+      item = pickOne(favs.length ? favs : pl.items);
+      G.inv[item] = (G.inv[item] || 0) + 1;
+    }
+    G.stats.out++;
+    const gift = [coins ? `🪙${coins}` : '', item ? `${ITEMS[item].icon}${ITEMS[item].name}` : ''].filter(Boolean).join(' ');
+    addLog(`${pl.name}から かえってきた${gift ? `（おみやげ ${gift}）` : ''}`, p);
+    diary(p, 'out', pl.name);
+    const text = fmt(pickOne(LINES[p.chara].outBack[k]), p);
+    if (p === S && !$('modal').classList.contains('show')) {
+      openModal(`<div class="milestone"><h2>🏠 ただいま</h2>
+        <div class="sprite chara-${p.chara} pose-${pref >= 0 ? 'happy' : 'normal'}" ${outfitStyle(p)}></div>
+        <p>「${escapeHTML(text)}」</p>
+        <p style="color:var(--sub);font-size:13px">${pl.icon} ${pl.name}から かえってきた${gift ? `<br>おみやげ：${gift}` : ''}</p>
+        <button type="button" class="btn-main" id="ob-ok">おかえり</button></div>`);
+      $('ob-ok').onclick = closeModal;
+      if (coins) sfx('coin');
+    } else {
+      toast(`${pl.icon} ${p.name}が ${pl.name}から かえってきた`);
+    }
+    checkAch(); save(); render();
+  }
+
+  // ================= 季節・行事 =================
+  function checkSeason() {
+    const se = seasonOf();
+    if (!se) return;
+    const d = new Date(), k = `${se.id}-${dayKey()}`;
+    if (G.seasonSeen[k]) return;
+    G.seasonSeen[k] = true;
+    // ふるい きろくは けす
+    Object.keys(G.seasonSeen).forEach((x) => { if (!x.endsWith(dayKey())) delete G.seasonSeen[x]; });
+    if (se.id !== 'winter' && se.id !== 'summer') {
+      G.stats.season++;
+      Object.values(G.pets).forEach((p) => diary(p, 'season', se.name));
+      toast(`${se.icon} きょうは ${se.name}！`);
+    }
+    if (se.id === 'newyear') {
+      const y = `otoshidama-${d.getFullYear()}`;
+      if (!G.seasonSeen[y] && !(G.otoshidama === d.getFullYear())) {
+        G.otoshidama = d.getFullYear();
+        G.coins += OTOSHIDAMA;
+        toast(`🧧 お年玉 ${OTOSHIDAMA}コイン もらった`);
+        sfx('coin');
+      }
+    }
+  }
+
+  // ================= 効果音 =================
+  let actx = null;
+  function sfx(type) {
+    if (!type || !G || !G.sound) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime;
+      const tone = (f, st, d, wave = 'sine', vol = 0.07) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = wave; o.frequency.setValueAtTime(f, t + st);
+        g.gain.setValueAtTime(vol, t + st); g.gain.exponentialRampToValueAtTime(0.0001, t + st + d);
+        o.connect(g); g.connect(actx.destination); o.start(t + st); o.stop(t + st + d + 0.02);
+      };
+      ({
+        tap:   () => tone(660, 0, 0.05, 'triangle', 0.04),
+        pop:   () => tone(880, 0, 0.05),
+        eat:   () => { tone(300, 0, 0.07, 'square', 0.03); tone(260, 0.13, 0.07, 'square', 0.03); tone(300, 0.26, 0.07, 'square', 0.03); },
+        happy: () => [523, 659, 784].forEach((f, i) => tone(f, i * 0.09, 0.16)),
+        sad:   () => [440, 370, 311].forEach((f, i) => tone(f, i * 0.12, 0.2, 'triangle')),
+        angry: () => tone(140, 0, 0.25, 'sawtooth', 0.04),
+        coin:  () => { tone(988, 0, 0.08, 'square', 0.04); tone(1319, 0.08, 0.25, 'square', 0.04); },
+        snore: () => { tone(90, 0, 0.5, 'sawtooth', 0.025); tone(70, 0.6, 0.5, 'sawtooth', 0.025); },
+        shutter: () => { tone(2000, 0, 0.03, 'square', 0.04); tone(1200, 0.05, 0.05, 'square', 0.04); },
+      }[type] || (() => {}))();
+    } catch (e) {}
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('button')) sfx('tap'); }, true);
+
+  // ================= しゃしん =================
+  function openPhoto() {
+    if (S.outing) return;
+    const cv = document.createElement('canvas');
+    cv.width = 600; cv.height = 760;
+    const c = cv.getContext('2d');
+    const tod = timeOfDay(), se = seasonOf();
+    const pose = currentPose();
+    const text = line('photo');
+    const bg = { morning: '#fffdf3', day: '#ffffff', evening: '#fff3ea', night: '#eff0fb' }[tod.id];
+    const of = outfitOf(S);
+    const img = new Image();
+    const fail = (why) => openModal(`<h2>📷 しゃしん</h2><div class="empty-box">${why}</div><button type="button" class="btn-sub" id="ph-close">とじる</button>`) || ($('ph-close').onclick = closeModal);
+    img.onerror = () => { $('ph-close') ? null : fail('キャラの 画像が よみこめなかったよ'); if ($('ph-close')) $('ph-close').onclick = closeModal; };
+    img.onload = () => {
+      c.fillStyle = '#f9c6d3'; c.fillRect(0, 0, 600, 760);
+      c.fillStyle = bg; roundRect(c, 24, 24, 552, 600, 28); c.fill();
+      const col = { sleep: 0, normal: 1, happy: 2, sad: 0, angry: 1, eat: 2 }[pose];
+      const row = ['sad', 'angry', 'eat'].includes(pose) ? 1 : 0;
+      const cw = img.naturalWidth / 3, ch = img.naturalHeight / 2;
+      const sx = col * cw + cw * 0.1, sw = cw * 0.8;
+      c.save(); roundRect(c, 24, 24, 552, 600, 28); c.clip();
+      c.drawImage(img, sx, row * ch, sw, ch, 60, 70, 480, 480 * ch / sw);
+      c.restore();
+      c.fillStyle = '#fff'; roundRect(c, 44, 40, 512, 64, 32); c.fill();
+      c.fillStyle = '#5a4a5e'; c.font = '24px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(`「${text}」`.slice(0, 26), 300, 72);
+      c.font = 'bold 34px sans-serif'; c.fillText(S.name, 300, 670);
+      const d = new Date();
+      c.font = '20px sans-serif'; c.fillStyle = '#a393a6';
+      c.fillText(`${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}  ${tod.icon}${se ? ` ${se.icon}${se.name}` : ''}`, 300, 715);
+      let url;
+      try { url = cv.toDataURL('image/png'); } catch (e) { fail('この ひらきかたでは しゃしんが つくれないよ。<br>ホーム画面版（GitHub Pages）で ためしてね'); return; }
+      G.stats.photo++;
+      sfx('shutter');
+      say(text);
+      openModal(`<h2>📷 しゃしん</h2>
+        <img class="photo-img" src="${url}" alt="${escapeHTML(S.name)}の しゃしん">
+        <p class="sheet-note">画像を ながおし（右クリック）で ほぞんできるよ</p>
+        <div class="row-btns"><button type="button" id="ph-close">とじる</button>
+        <button type="button" class="btn-main" id="ph-save">ほぞん</button></div>`);
+      $('ph-close').onclick = closeModal;
+      $('ph-save').onclick = () => {
+        const a = document.createElement('a');
+        a.href = url; a.download = `sodateru-${Date.now()}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      checkAch(); save();
+    };
+    img.src = of ? of.img : CHARAS[S.chara].img;
+  }
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  // ================= きせかえ（全身） =================
+  const outfitStyle = (p) => { const o = outfitOf(p); return o ? `style="background-image:url('${o.img}')"` : ''; };
+  function openOutfits() {
+    const list = OUTFITS.filter((o) => o.chara === S.chara);
+    const cur = S.outfit;
+    openModal(`<h2>🏪 おみせ</h2>${shopTabs('acc')}
+      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン　${escapeHTML(S.name)}の ふく</p>
+      ${list.length ? `<div class="items">
+        <button type="button" class="item buy" data-of=""><span class="ic">👕</span>いつもの ふく<span class="price">${cur ? 'きがえる' : 'きている'}</span></button>
+        ${list.map((o) => {
+          const own = G.outfitOwned.includes(o.id), on = cur === o.id;
+          return `<button type="button" class="item buy" data-of="${o.id}" ${!own && G.coins < o.price ? 'disabled' : ''}>
+            <span class="sprite chara-${o.chara} pose-normal" style="display:block;width:80px;height:80px;margin:0 auto;background-image:url('${o.img}')"></span>
+            ${escapeHTML(o.name)}<span class="price">${!own ? `🪙 ${o.price}` : on ? 'きている' : 'きがえる'}</span></button>`;
+        }).join('')}</div>`
+      : `<div class="empty-box">まだ ふくは ないよ。<br>じゅんびちゅう…</div>`}
+      <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
+    $('shop-close').onclick = closeModal;
+    bindShopTabs();
+    $('modal-card').querySelectorAll('[data-of]').forEach((b) => {
+      b.onclick = () => {
+        const id = b.dataset.of;
+        const o = OUTFITS.find((x) => x.id === id);
+        if (o && !G.outfitOwned.includes(id)) {
+          if (G.coins < o.price) return;
+          G.coins -= o.price; G.outfitOwned.push(id); sfx('coin');
+        } else {
+          S.outfit = id || null;
+          if (id) { G.stats.dress++; addLog(`${o.name}に きがえた`); }
+          say(line('dress')); setTempPose('happy');
+        }
+        checkAch(); save(); render(); openOutfits();
+      };
+    });
   }
 
   // ================= たんじょうび =================
@@ -1179,6 +1800,7 @@
       G.bday[key] = true;
       p.affection = clamp(p.affection + 5);
       G.stats.bday++;
+      diary(p, 'bday');
       addLog('🎂 たんじょうびを いわった', p);
       if (p === S) {
         openModal(`<div class="milestone"><h2>🎂 たんじょうび</h2>
@@ -1201,12 +1823,16 @@
   // ================= 表示 =================
   const $ = (id) => document.getElementById(id);
   let bubbleTimer;
-  function say(text) {
+  function showBubble(text, ms = 3200) {
     const b = $('bubble');
-    b.textContent = `「${text}」`;
+    b.textContent = text;
     b.classList.add('show');
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => b.classList.remove('show'), 3200);
+    bubbleTimer = setTimeout(() => b.classList.remove('show'), ms);
+  }
+  function say(text) {
+    if (!text) return;
+    showBubble(`「${text}」`);
   }
   function hop() {
     const sp = $('g-sprite');
@@ -1215,9 +1841,11 @@
     setTimeout(() => { sp.classList.remove('hop', 'run'); sp.classList.add('float'); }, move === 'run' ? 1550 : 950);
   }
 
-  function setSprite(el, chara, pose) {
+  function setSprite(el, chara, pose, p) {
     el.className = el.className.replace(/\b(chara|pose)-\w+/g, '').trim();
     el.classList.add('sprite', `chara-${chara}`, `pose-${pose}`);
+    const o = p ? outfitOf(p) : null;
+    el.style.backgroundImage = o ? `url("${o.img}")` : '';
   }
 
   function render() {
@@ -1235,7 +1863,25 @@
     $('g-coins').textContent = G.coins;
     renderTabs();
     const pose = currentPose();
-    setSprite($('g-sprite'), S.chara, pose);
+    setSprite($('g-sprite'), S.chara, pose, S);
+    $('g-sprite').style.visibility = S.outing ? 'hidden' : '';
+    const op = $('out-panel');
+    if (S.outing) {
+      const pl = PLACES[S.outing.place];
+      const left = Math.max(1, Math.ceil((S.outing.until - now()) / 60000));
+      op.hidden = false;
+      op.innerHTML = `<span class="ic">${pl.icon}</span><b>${escapeHTML(S.name)}は ${pl.name}に おでかけちゅう</b><span>あと ${left}分くらいで かえってくるよ</span>`;
+    } else op.hidden = true;
+    $('sick-badge').hidden = !S.sick || !!S.outing;
+    const se = seasonOf();
+    $('season-badge').hidden = !se;
+    if (se) $('season-badge').textContent = `${se.icon} ${se.name}`;
+    const bond = $('bond');
+    if (Object.keys(G.pets).length >= 2) {
+      bond.hidden = false;
+      bond.innerHTML = `<span>ふたりの仲</span><div class="bar"><i style="width:${G.bond}%;background:#c9b6ec"></i></div>
+        <small>${Math.floor(G.bond)}/100（${{ low: 'わるい', mid: 'ふつう', high: 'まあまあ いい' }[bondTier()]}）</small>`;
+    } else bond.hidden = true;
     const tod = timeOfDay();
     const room = $('room');
     room.classList.toggle('asleep', S.sleeping);
@@ -1243,14 +1889,6 @@
     ['morning', 'day', 'evening', 'night'].forEach((k) => room.classList.toggle(`tod-${k}`, tod.id === k));
     const d = new Date();
     $('tod-badge').textContent = `${tod.icon} ${tod.name} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const acc = $('g-acc');
-    if (S.acc && ACCS[S.acc]) {
-      const [x, y, rot] = HEAD[pose];
-      acc.hidden = false; acc.textContent = ACCS[S.acc].icon;
-      acc.style.left = x + '%'; acc.style.top = y + '%';
-      acc.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
-    } else acc.hidden = true;
-
     $('g-stats').innerHTML = STATS.map(({ key, label, color }) => {
       const v = Math.round(S[key]);
       return `<div class="stat ${v <= 30 ? 'low' : ''}"><span>${label}</span>
@@ -1262,8 +1900,9 @@
       const id = b.dataset.act;
       if (id === 'sleep') {
         b.innerHTML = S.sleeping ? '<span class="ic">☀️</span>おこす' : '<span class="ic">🌙</span>ねる';
+        b.disabled = !!S.outing;
       } else {
-        b.disabled = S.sleeping;
+        b.disabled = S.sleeping || !!S.outing;
       }
     });
 
@@ -1276,10 +1915,10 @@
     $('pet-tabs').innerHTML = Object.keys(CHARAS).map((k) => {
       const p = G.pets[k];
       if (!p) return `<button type="button" class="pet-tab add" data-add="${k}">＋ ${CHARAS[k].label}を むかえる</button>`;
-      const pose = p.sleeping ? 'sleep' : isNeglected(p) ? TRAITS[k].neglectPose : lowStats(p).length ? 'sad' : 'normal';
+      const pose = p.sleeping ? 'sleep' : p.sick ? 'sad' : isNeglected(p) ? TRAITS[k].neglectPose : lowStats(p).length ? 'sad' : 'normal';
       return `<button type="button" class="pet-tab ${k === G.cur ? 'sel' : ''}" data-pet="${k}">
-        <span class="sprite chara-${k} pose-${pose}"></span><span class="nm">${escapeHTML(p.name)}</span>
-        ${k !== G.cur && needsCare(p) ? '<span class="alert" title="おせわが ひつよう">❗</span>' : ''}</button>`;
+        <span class="sprite chara-${k} pose-${pose}" ${outfitStyle(p)}></span><span class="nm">${escapeHTML(p.name)}</span>
+        ${p.outing ? `<span class="alert" title="おでかけちゅう">${PLACES[p.outing.place].icon}</span>` : k !== G.cur && needsCare(p) ? `<span class="alert" title="おせわが ひつよう">${p.sick ? '🤒' : '❗'}</span>` : ''}</button>`;
     }).join('');
   }
   $('pet-tabs').addEventListener('click', (e) => {
@@ -1396,7 +2035,10 @@
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const id = b.dataset.act;
     if (id === 'feed' || id === 'snack') openItemPicker(id);
+    else if (id === 'med') { if (!S.sick) { act('med'); } else openItemPicker('med'); }
     else if (id === 'play') openPlayMenu();
+    else if (id === 'outing') openOuting();
+    else if (id === 'photo') openPhoto();
     else act(id);
   });
 
@@ -1404,16 +2046,16 @@
   function itemCard(itemId, extra) {
     const it = ITEMS[itemId];
     const fav = trait().fav.includes(itemId), bad = trait().dislike.includes(itemId);
-    const eff = [it.hunger ? `おなか+${it.hunger}` : '', it.mood ? `きげん+${it.mood}` : ''].filter(Boolean).join(' ');
+    const eff = it.kind === 'med' ? 'びょうきが なおる' : [it.hunger ? `おなか+${it.hunger}` : '', it.mood ? `きげん+${it.mood}` : ''].filter(Boolean).join(' ');
     return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : bad ? '<span class="fav" title="にがて">💦</span>' : ''}${extra}`;
   }
   function openItemPicker(kind) {
     const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && G.inv[k] > 0);
-    const title = kind === 'feed' ? 'どの ごはんを あげる？' : 'どの おやつを あげる？';
+    const title = { feed: 'どの ごはんを あげる？', snack: 'どの おやつを あげる？', med: 'くすりを あげる？' }[kind];
     const body = owned.length
       ? `<p class="sheet-note">💗は だいこうぶつ、💦は にがて</p>
          <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${G.inv[k]}</span>`)}</button>`).join('')}</div>`
-      : `<div class="empty-box">${kind === 'feed' ? 'ごはん' : 'おやつ'}を もっていないよ。<br>おみせで かってこよう！</div>`;
+      : `<div class="empty-box">${{ feed: 'ごはん', snack: 'おやつ', med: 'くすり' }[kind]}を もっていないよ。<br>おみせで かってこよう！</div>`;
     openModal(`<h2>${title}</h2>${body}
       <div class="row-btns"><button type="button" id="pk-close">やめる</button>
       <button type="button" class="btn-main" id="pk-shop">🏪 おみせへ</button></div>`);
@@ -1426,15 +2068,16 @@
 
   // ---- おみせ ----
   function openShop(kind = 'feed') {
-    if (kind === 'acc') { openDress(); return; }
-    const list = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind);
+    if (kind === 'acc') { openOutfits(); return; }
+    const se = seasonOf();
+    const list = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && (!ITEMS[k].season || (se && se.id === ITEMS[k].season)));
     openModal(`<h2>🏪 おみせ</h2>
       ${shopTabs(kind)}
       <p class="sheet-note">🪙 <b>${G.coins}</b> コイン<br>お世話で もらえるのは きょう あと${coinActsLeft()}回（1日${COIN_ACTS_PER_DAY}回まで）</p>
       <div class="items">${list.map((k) => {
         const it = ITEMS[k];
         return `<button type="button" class="item buy" data-buy="${k}" ${G.coins < it.price ? 'disabled' : ''}>
-          ${itemCard(k, `<span class="price">🪙 ${it.price}</span><small>もってる ${G.inv[k] || 0}こ</small>`)}</button>`;
+          ${itemCard(k, `<span class="price">🪙 ${it.price}</span><small>もってる ${G.inv[k] || 0}こ</small>${it.season ? '<span class="tag">きかん限定</span>' : ''}`)}</button>`;
       }).join('')}</div>
       <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
     $('shop-close').onclick = closeModal;
@@ -1445,49 +2088,21 @@
         if (G.coins < it.price) return;
         G.coins -= it.price;
         G.inv[k] = (G.inv[k] || 0) + 1;
+        sfx('coin');
         save(); render(); openShop(kind);
       };
     });
   }
   function shopTabs(kind) {
-    return `<div class="tabs">${[['feed', 'ごはん'], ['snack', 'おやつ'], ['acc', 'きせかえ']].map(([k, n]) =>
+    return `<div class="tabs">${[['feed', 'ごはん'], ['snack', 'おやつ'], ['med', 'どうぐ'], ['acc', 'きせかえ']].map(([k, n]) =>
       `<button type="button" data-tab="${k}" class="${kind === k ? 'sel' : ''}">${n}</button>`).join('')}</div>`;
   }
   function bindShopTabs() {
     $('modal-card').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => openShop(b.dataset.tab); });
   }
-  // きせかえ：買う・つける・はずす
-  function openDress() {
-    openModal(`<h2>🏪 おみせ</h2>${shopTabs('acc')}
-      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン　いちど かえば みんなで つかえるよ</p>
-      <div class="items">${Object.entries(ACCS).map(([k, a]) => {
-        const own = G.accOwned.includes(k), on = S.acc === k;
-        const label = !own ? `🪙 ${a.price}` : on ? 'はずす' : `${escapeHTML(S.name)}に つける`;
-        return `<button type="button" class="item buy" data-acc="${k}" ${!own && G.coins < a.price ? 'disabled' : ''}>
-          <span class="ic">${a.icon}</span>${a.name}<span class="price">${label}</span>${on ? '<small>つけてる</small>' : ''}</button>`;
-      }).join('')}</div>
-      <button type="button" class="btn-sub" id="shop-close">とじる</button>`);
-    $('shop-close').onclick = closeModal;
-    bindShopTabs();
-    $('modal-card').querySelectorAll('[data-acc]').forEach((b) => {
-      b.onclick = () => {
-        const k = b.dataset.acc, a = ACCS[k];
-        if (!G.accOwned.includes(k)) {
-          if (G.coins < a.price) return;
-          G.coins -= a.price; G.accOwned.push(k);
-        } else if (S.acc === k) {
-          S.acc = null;
-        } else {
-          S.acc = k; G.stats.dress++;
-          say(line('dress')); setTempPose('happy');
-          addLog(`${a.name}を つけた`);
-        }
-        checkAch(); save(); render(); openDress();
-      };
-    });
-  }
   $('btn-shop').addEventListener('click', () => openShop('feed'));
   $('btn-ach').addEventListener('click', openAch);
+  $('btn-diary').addEventListener('click', openDiary);
 
   $('btn-settings').addEventListener('click', () => {
     openModal(`<h2>せってい</h2>${playerFieldHTML('set', G.player)}${nameFormHTML('set', S.name, S.gobi)}
@@ -1495,6 +2110,8 @@
       <button type="button" class="btn-main" id="set-ok">けってい</button></div>
       <div class="set-sec"><h3>📝 ${escapeHTML(S.name)}の プロフィール</h3>
         <dl class="profile">${PROFILE[S.chara].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+      <div class="set-sec"><h3>🔊 効果音</h3>
+        <button type="button" class="btn-sub btn-small" id="snd-btn">${G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
       <div class="set-sec"><h3>🔔 おしらせ</h3>
         <p id="nt-state">${notifyStateText()}</p>
         <button type="button" class="btn-sub btn-small" id="nt-btn">${G.notify ? 'おしらせを とめる' : 'おしらせを うけとる'}</button></div>
@@ -1503,6 +2120,7 @@
         ${installPrompt ? '<button type="button" class="btn-sub btn-small" id="inst-btn">ホーム画面に ついかする</button>' : ''}</div>`);
     const read = bindNameForm('set');
     $('nt-btn').onclick = toggleNotify;
+    $('snd-btn').onclick = () => { G.sound = !G.sound; save(); $('snd-btn').textContent = G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; sfx('pop'); };
     if ($('inst-btn')) $('inst-btn').onclick = async () => { installPrompt.prompt(); installPrompt = null; closeModal(); };
     $('set-cancel').onclick = closeModal;
     $('set-ok').onclick = () => {
@@ -1534,6 +2152,8 @@
     advance();
     const gotAllowance = !first && checkAllowance();
     save(); render();
+    checkOutings();
+    checkSeason();
     checkBirthday();
     if (first) say(line('hello'));
     else if (gotAllowance && !S.sleeping) say(`${line('allowance')} 🪙${DAILY_COINS}`);
@@ -1543,9 +2163,9 @@
     let sec = 0;
     idleTimer = setInterval(() => {
       if (!G || !S) return;
-      advance(); render();
+      advance(); checkOutings(); render();
       sec++;
-      if (sec % 10 === 0) { if (checkAllowance()) render(); checkBirthday(); checkAch(); save(); }
+      if (sec % 10 === 0) { if (checkAllowance()) render(); checkSeason(); checkBirthday(); checkAch(); save(); }
       // なつくと 口数が ふえる（なつき度が たかいほど よく はなす）
       const every = S.affection >= 70 ? 15 : S.affection >= 30 ? 25 : 40;
       if (sec % every === 0 && !$('bubble').classList.contains('show') && !talking && !$('modal').classList.contains('show')) {
@@ -1558,6 +2178,8 @@
   // 画面をひらいた・きりかえたときの ひとこと
   function greet(back) {
     checkImage(S.chara);
+    if (S.outing) return;
+    if (S.sick) { say(line('sick')); return; }
     if (S.sleeping) say(line('asleep'));
     else if (isNeglected()) say(line('angry'));
     else if (back) say(line('back'));
@@ -1566,7 +2188,11 @@
 
   // ときどき ひとりごと
   function idleTalk() {
-    if (S.sleeping) { say(line('asleep')); return; }
+    if (S.outing) return;
+    if (S.sleeping) { say(line('asleep')); if (S.chara === 'buta') sfx('snore'); return; }
+    if (S.sick && Math.random() < 0.6) { say(line('sick')); return; }
+    const se = seasonOf();
+    if (se && Math.random() < 0.2) { say(fmt(pickOne(LINES[S.chara].season[se.id]), S)); return; }
     if (isNeglected()) { say(line('angry')); return; }
     const lows = lowStats();
     if (lows.length) { say(Math.random() < 0.3 ? line('sad') : line('idle', pickOne(lows).key)); return; }
