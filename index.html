@@ -150,6 +150,11 @@
   .room .sprite.float { animation: float 2.6s ease-in-out infinite; }
   .room .sprite.hop { animation: hop .45s ease 2; }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .room .sprite.run { animation: run 1.5s ease-in-out; }
+  @keyframes run { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-70px) translateY(-10px); } 45% { transform: translateX(0); } 70% { transform: translateX(70px) translateY(-10px); } }
+  .profile { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 14px; margin: 0; }
+  .profile dt { color: var(--sub); }
+  .profile dd { margin: 0; }
   @keyframes hop { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-20px); } }
   .bubble {
     position: absolute; left: 12px; right: 12px; top: 12px; z-index: 2;
@@ -223,7 +228,7 @@
   /* ---- モーダル ---- */
   .modal { position: fixed; inset: 0; background: rgba(90, 74, 94, .35); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .modal.show { display: flex; }
-  .modal .card { width: 100%; max-width: 380px; margin: 0; }
+  .modal .card { width: 100%; max-width: 380px; margin: 0; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
   .modal h2 { text-align: center; font-size: 20px; margin-bottom: 14px; }
   .modal p { text-align: center; }
   .row-btns { display: flex; gap: 10px; }
@@ -274,7 +279,7 @@
 
     <div class="room" id="room">
       <div class="bubble" id="bubble"></div>
-      <div class="zzz">Z z z</div>
+      <div class="zzz" id="zzz">Z z z</div>
       <div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"><span class="acc" id="g-acc" hidden></span></div>
       <div class="tod-badge" id="tod-badge"></div>
       <div class="noimg" id="noimg"></div>
@@ -319,19 +324,22 @@
   // もちもの（ごはん・おやつ）
   // hunger=おなか回復 / mood=きげん回復 / price=おみせの値段
   const ITEMS = {
-    onigiri: { kind: 'feed',  icon: '🍙', name: 'おにぎり',     hunger: 30, mood: 0,  price: 10 },
-    pan:     { kind: 'feed',  icon: '🥐', name: 'クロワッサン', hunger: 20, mood: 3,  price: 8 },
-    sakana:  { kind: 'feed',  icon: '🐟', name: 'やきざかな',   hunger: 35, mood: 3,  price: 18 },
-    burger:  { kind: 'feed',  icon: '🍔', name: 'ハンバーガー', hunger: 45, mood: 5,  price: 22 },
-    curry:   { kind: 'feed',  icon: '🍛', name: 'カレー',       hunger: 50, mood: 5,  price: 28 },
-    cookie:  { kind: 'snack', icon: '🍪', name: 'クッキー',     hunger: 5,  mood: 15, price: 8 },
-    ice:     { kind: 'snack', icon: '🍦', name: 'アイス',       hunger: 5,  mood: 20, price: 12 },
-    pudding: { kind: 'snack', icon: '🍮', name: 'プリン',       hunger: 8,  mood: 22, price: 15 },
-    cake:    { kind: 'snack', icon: '🍰', name: 'ケーキ',       hunger: 10, mood: 30, price: 30 },
+    onigiri:  { kind: 'feed',  icon: '🍙', name: 'おにぎり',       hunger: 30, mood: 0,  price: 10 },
+    melonpan: { kind: 'feed',  icon: '🍞', name: 'メロンパン',     hunger: 25, mood: 5,  price: 12 },
+    okayu:    { kind: 'feed',  icon: '🍚', name: 'おかゆ',         hunger: 30, mood: 0,  price: 8 },
+    salad:    { kind: 'feed',  icon: '🥗', name: 'サラダ',         hunger: 20, mood: 0,  price: 8 },
+    sashimi:  { kind: 'feed',  icon: '🍣', name: 'おさしみ',       hunger: 35, mood: 3,  price: 25 },
+    karaage:  { kind: 'feed',  icon: '🍗', name: 'からあげ',       hunger: 40, mood: 5,  price: 20 },
+    burger:   { kind: 'feed',  icon: '🍔', name: 'ハンバーガー',   hunger: 45, mood: 5,  price: 22 },
+    curry:    { kind: 'feed',  icon: '🍛', name: 'カレー',         hunger: 50, mood: 5,  price: 28 },
+    chocopie: { kind: 'snack', icon: '🥧', name: '三角チョコパイ', hunger: 10, mood: 22, price: 15 },
+    cookie:   { kind: 'snack', icon: '🍪', name: 'クッキー',       hunger: 5,  mood: 15, price: 8 },
+    pudding:  { kind: 'snack', icon: '🍮', name: 'プリン',         hunger: 8,  mood: 20, price: 15 },
+    cola:     { kind: 'snack', icon: '🥤', name: 'コーラ',         hunger: 0,  mood: 20, price: 10 },
+    chips:    { kind: 'snack', icon: '🥔', name: 'ポテチ',         hunger: 8,  mood: 15, price: 10 },
+    cake:     { kind: 'snack', icon: '🍰', name: 'ケーキ',         hunger: 10, mood: 30, price: 30 },
   };
-  // キャラごとの大好物（あげると なつき度が多めに上がる）
-  const FAVORITES = { neko: ['sakana', 'pudding'], buta: ['burger', 'cake'] };
-  const START_INV = { onigiri: 3, pan: 2, cookie: 2, pudding: 1 };
+  const START_INV = { onigiri: 3, melonpan: 1, cookie: 2, cola: 1 };
   const START_COINS = 50;
   const CARE_COINS = 3;        // お世話1回でもらえるコイン
   const COIN_ACTS_PER_DAY = 20; // コインがもらえるのは 1日20回まで（みんなで合計）
@@ -365,7 +373,6 @@
     if (h >= 16 && h < 19) return { id: 'evening', icon: '🌇', name: 'ゆうがた' };
     return { id: 'night', icon: '🌙', name: 'よる' };
   }
-  const NIGHT_ENERGY = 1.5;   // よるは げんきが 1.5倍はやく へる（ねむくなる）
 
   // じっせき（ごほうび 10コイン）
   const ACH_COINS = 10;
@@ -384,32 +391,70 @@
     { id: 'dress',   icon: '🎀', name: 'おしゃれさん',         desc: 'はじめて きせかえする',         ok: (g) => g.stats.dress >= 1 },
     { id: 'crown',   icon: '👑', name: 'おうさま',             desc: 'おうかんを かう',               ok: (g) => g.accOwned.includes('crown') },
     { id: 'days3',   icon: '📅', name: 'みっかぼうずじゃない', desc: '3日め まで いっしょに くらす',  ok: (g) => Object.values(g.pets).some((p) => now() - p.startedAt >= 2 * 86400000) },
+    { id: 'bday',    icon: '🎂', name: 'おめでとう',           desc: 'たんじょうびを いっしょに すごす', ok: (g) => g.stats.bday >= 1 },
     { id: 'night',   icon: '🦉', name: 'よふかし',             desc: 'よるの 0時〜4時に お世話する',  ok: (g) => g.stats.lateCare >= 1 },
   ];
 
   // ふたりの かいわ（[話す子, セリフ] の ならび。{g}=話す子の語尾、{o}=相手の名前）
+  // ふたりは あまり なかよくない クラスメイト（猫の子は 豚の子を きらっている）
   const TALKS = [
-    [['neko', 'なんか におう{g}…'], ['buta', 'くさくない{g}！']],
-    [['buta', 'おなか すいた{g}'], ['neko', 'さっき たべてた{g}…']],
-    [['neko', '{o}、いっしょに あそぼう{g}'], ['buta', 'いい{g}！ なにする{g}？']],
-    [['buta', 'おふろ はいってきた{g}'], ['neko', '3びょうで でてきてた{g}']],
-    [['neko', '{o}の メガネ かして{g}'], ['buta', 'だめ{g}！ みえなくなる{g}']],
-    [['buta', '{o}の みみ さわっていい{g}？'], ['neko', 'いや{g}！']],
-    [['neko', 'ハンバーガー すき{g}？'], ['buta', 'まいにち たべたい{g}']],
-    [['buta', 'ねこって さかな すき{g}？'], ['neko', 'だいすき{g}！ あげない{g}']],
-    [['neko', 'きょうも いっしょ{g}'], ['buta', 'ずっと いっしょ{g}♪']],
-    [['buta', 'ねむい{g}…'], ['neko', 'さっきも ねてた{g}']],
+    [['neko', '…なんか におう{g}'], ['buta', '今 ぼくの 話 してたよね{g}？']],
+    [['buta', 'えっとぉ、{o}、卓球 しない{g}？'], ['neko', 'え、やだ{g}']],
+    [['buta', 'えっとぉ、この前の TRPG で ぼくの キャラが すごくて{g}…'], ['neko', '……（本を よんでいる）{g}']],
+    [['neko', '{o}、こえ おおきいです{g}'], ['buta', '不快だから やめてくれる{g}？']],
+    [['buta', 'あ〜〜!! {o}、それ 何の 本{g}？'], ['neko', '…ひみつです{g}']],
+    [['buta', 'えっとぉ、ぼく 本気 出したら 勉強も できるから{g}'], ['neko', '…そうですか{g}']],
+    [['buta', 'お金 ほしい{g}。{o}、ちょっと かして'], ['neko', 'え、やだ{g}']],
+    [['neko', '…あるくの おそいです{g}'], ['buta', 'えっとぉ、{o}が はやすぎるんだけど{g}']],
+    [['buta', 'ふごっ'], ['neko', '……{g}']],
+    [['neko', '{o}、おふろ ちゃんと 入りました{g}？'], ['buta', 'は？ 入ったけど{g}。不快だから やめてくれる？']],
+    [['buta', 'えっとぉ、きのう 卓球で 勝った{g}'], ['neko', '…あいて 初心者でしたよね{g}'], ['buta', '今 ぼくの 話 してたよね{g}？ してたよね']],
   ];
 
   // キャラごとの とくちょう
   // 豚の子は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
-  // しかも きれいさが ふつうの4倍の速さで へる。本人は気にしていないので、
+  // しかも きれいさが ふつうの4倍の速さで へる（30より上がらない）。本人は自覚がないので、
   // きれいさが低くても 悲しまないし、なつき度も下がらない。
   const TRAITS = {
-    neko: { cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false },
-    buta: { cleanDecay: 4, bathGain: 3,   cleanMax: 30,  ignoreClean: true },   // きれいさは30より上がらない
+    neko: {
+      cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false,
+      fav: ['melonpan', 'chocopie'], dislike: ['sashimi', 'karaage', 'burger'],
+      dislikeMode: 'reluctant',   // にがてな ものは しぶしぶ たべる
+      snackBonus: 1.3,            // おかし好き
+      petPose: 'normal',          // なでられるのは 好きだけど 態度に 出さない
+      happyMove: 'hop',           // うれしいと わらう
+      neglectPose: 'normal',      // さみしいけど 態度に 出さない
+      badWake: false,             // 寝起きは いい
+      autoSleep: false,
+      morningEnergy: 0.8, nightEnergy: 1.6,   // 朝型
+      play: { icon: '🧩', name: 'パズル', log: 'いっしょに パズルを した' },
+      callPlayer: (n) => (n ? `${n}さん` : 'あなた'),
+      bday: [12, 23],
+    },
+    buta: {
+      cleanDecay: 4, bathGain: 3, cleanMax: 30, ignoreClean: true,
+      fav: ['cola', 'karaage', 'chips', 'burger'], dislike: ['salad', 'okayu'],
+      dislikeMode: 'refuse',      // にがてな ものは 怒って たべない
+      snackBonus: 1,
+      petPose: 'happy',           // なでられるのが すき
+      happyMove: 'run',           // うれしいと 走りまわる
+      neglectPose: 'sad',         // ほっとかれると いじける
+      badWake: true,              // 寝起きが わるい
+      autoSleep: true,            // よく ねる
+      morningEnergy: 1.6, nightEnergy: 0.8,   // 夜型
+      play: { icon: '🏓', name: '卓球', log: 'いっしょに 卓球を した' },
+      callPlayer: (n) => (n || 'きみ'),         // よびすて
+      bday: [8, 6],
+    },
   };
   const trait = (p = S) => TRAITS[p.chara];
+
+  const PROFILE = {
+    neko: [['学年', '高3'], ['たんじょうび', '12月23日'], ['一人称', '私'], ['すきなもの', '三角チョコパイ・メロンパン・おかし'],
+      ['にがてなもの', 'おさしみ・お肉'], ['しゅみ', 'パズルゲーム・お絵かき・読書'], ['こわいもの', '虫・かみなり・おばけ'], ['タイプ', '朝型・歩くのが速い']],
+    buta: [['学年', '高3（1留）'], ['たんじょうび', '8月6日'], ['一人称', 'ぼく'], ['すきなもの', 'コーラ・あぶらっこいもの'],
+      ['にがてなもの', '野菜・うす味のもの'], ['しゅみ', 'TRPG・卓球'], ['こわいもの', 'ばかにされること'], ['タイプ', '夜型・よく寝る（いびきも）']],
+  };
 
   // 1分あたりの変化量
   const DECAY = { hunger: 0.8, mood: 0.6, energy: 0.4, clean: 0.4 };
@@ -433,68 +478,154 @@
     { id: 'sleep', icon: '🌙', label: 'ねる' },
   ];
 
-  // セリフ：{g} の位置に語尾が入る（{g} がなければ最後につく）
-  // low=なつき度ひくい / mid=ふつう / high=たかい
+  // セリフ：{g}=語尾（なければ さいごに つく）、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
+  // low=なつき度ひくい / mid=ふつう / high=たかい（ある ものだけ）
+  // 猫の子：私・たまに敬語・まわりと 距離を おく。テンションは ひくいまま、なつくと 口数が ふえる。
+  // 豚の子：ぼく・タメ口で早口・のんびり よく しゃべる・こえが でかい・テンション ひくめ・「えっとぉ」「あ〜〜!!」。
+  //         なつき度が ひくいと 怒りっぽく、たかいと きげんが いい。プライドが たかい。
+  // どちらも、テンションの たかい ことや ポジティブすぎる ことは 言わない。
   const LINES = {
-    feed: {
-      low:  ['…いただきます{g}', '…べつに うれしくないけど たべる{g}'],
-      mid:  ['もぐもぐ… おいしい{g}', 'ごはん ありがと{g}！'],
-      high: ['おいしい〜！ だいすき{g}！', 'いっしょに たべると もっと おいしい{g}♪', 'しあわせ〜{g}'],
-      full: ['もう おなかいっぱい{g}…'],
+    neko: {
+      feed: {
+        low:  ['…どうも{g}', '…いただきます{g}'],
+        mid:  ['いただきます{g}', '…おいしいです{g}'],
+        high: ['いただきます{g}。…{p}が えらんでくれたの、わるくないです', '…おいしい{g}。ありがとうございます', 'ちょうど おなか すいてました{g}。よく わかりましたね'],
+        full: ['え、やだ。もう はいらないです{g}'],
+      },
+      fav: {
+        low:  ['…これは すき{g}'],
+        mid:  ['…これ、すきなやつ{g}', 'わかってますね{g}'],
+        high: ['…すきなの、おぼえててくれたんですね{g}', 'これ すき{g}。…ふふ'],
+      },
+      dislike: { any: ['…これ にがて{g}。…たべますけど', '……しぶしぶ たべます{g}', '…お肉は ちょっと{g}。…たべますけど'] },
+      snack: {
+        low:  ['…どうも{g}'],
+        mid:  ['おかし すき{g}', '…いただきます{g}'],
+        high: ['おかし すきなの、しってたんですか{g}', 'ふふ。ありがとうございます{g}'],
+      },
+      play: {
+        low:  ['…まあ、いいです{g}', '…すこしだけなら{g}'],
+        mid:  ['…パズル、とけました{g}', '…これ、けっこう むずかしい{g}'],
+        high: ['この パズル むずかしいですよ{g}。…{p}も やってみます？', 'ふふ。たのしい{g}'],
+        tired:['え、やだ。つかれました{g}'],
+      },
+      pet: {
+        low:  ['え、やだ{g}', '…さわらないでください{g}'],
+        mid:  ['……べつに{g}', '…なんですか{g}'],
+        high: ['……べつに いやじゃない{g}', '…もうすこしだけなら いいです{g}'],
+      },
+      bath: {
+        low:  ['…さっぱりした{g}'],
+        mid:  ['おふろ すき{g}', '…きもちいい{g}'],
+        high: ['おふろ、すきなんです{g}。ゆっくり できるので'],
+      },
+      sleep: { any: ['おやすみなさい{g}', '…ねます{g}'] },
+      wake:  { any: ['おはようございます{g}', '…おきました{g}'] },
+      asleep:{ any: ['すー… すー…{g}'] },
+      angry: { any: ['…べつに 待ってないです{g}', '…おそかったですね{g}', '……{g}'] },
+      sad:   { any: ['…べつに だいじょうぶです{g}', '……ひとりに してください{g}'] },
+      idle: {
+        hunger: ['…おなか すきました{g}', 'なにか たべたい{g}'],
+        mood:   ['…ひま{g}', 'なにか 本 ないですか{g}'],
+        energy: ['…ねむい{g}', 'すこし やすみたいです{g}'],
+        clean:  ['おふろ はいりたいです{g}'],
+        low:    ['……{g}', '…なんですか{g}', 'ひとりに してください{g}'],
+        mid:    ['…{p}、なにか ようですか{g}', '絵、かいてました{g}', 'いま 本 よんでます{g}', '歩くの はやいって よく いわれます{g}'],
+        high:   ['{p}、きいてください{g}。きょう よんだ本が おもしろくて', 'パズル、きのう ぜんぶ とけたんです{g}。…けっこう がんばりました',
+                 '{p}と はなすのは いやじゃないです{g}', '…年上の人って いいですよね{g}。…いまの なしです',
+                 'つぎの テスト、たぶん だいじょうぶです{g}。すきな 教科なので', '絵、かいたんです{g}。…見ます？'],
+        morning:['おはようございます{g}。あさは すきです'],
+        night:  ['…もう ねむいです{g}'],
+      },
+      back:    { any: ['…おかえりなさい{g}', '…あ、{p}{g}'] },
+      janken:  { any: ['じゃんけん…ですか{g}。いいですけど'] },
+      jkWin:   { any: ['…まけました{g}', '…もう いっかい{g}'] },
+      jkLose:  { any: ['私の かち{g}', 'ふふ。かちました{g}'] },
+      jkDraw:  { any: ['あいこ{g}'] },
+      catchEnd:{ any: ['…まあまあ{g}', 'けっこう とれましたね{g}'] },
+      dress:   { any: ['…にあいますか{g}', '…べつに いいですけど{g}'] },
+      rename:  { any: ['…わかりました{g}'] },
+      hello:   { any: ['…よろしくおねがいします{g}'] },
+      allowance:{ any: ['おこづかい、もらいました{g}'] },
+      scared: {
+        bug:     ['…むし。むりです{g}。どこかに やってください', '…{p}、むし いる{g}。はやく'],
+        thunder: ['かみなり…{g}。…こわくないです、べつに', '……{p}、まだ そこに いますか{g}'],
+        ghost:   ['…いま なにか いませんでした{g}？', 'え、やだ。おばけとか むりです{g}'],
+      },
+      m50:  { any: ['…{p}とは、わりと はなしやすいです{g}。…それだけです'] },
+      m100: { any: ['{p}のこと、けっこう すきです{g}。…言わせないでください'] },
+      birthday: { any: ['…きょう、私の たんじょうび{g}。…おぼえてたんですか'] },
     },
-    fav: {
-      low:  ['…これは すき{g}', '…べつに よろこんでない{g}'],
-      mid:  ['これ だいすき{g}！', 'やったー！ だいこうぶつ{g}！'],
-      high: ['だいこうぶつ〜！ わかってる{g}♡', 'うれしすぎる{g}！ ありがと〜！'],
+    buta: {
+      feed: {
+        low:  ['えっとぉ… まあ たべるけど{g}', 'これだけ{g}？ ふごっ'],
+        mid:  ['えっとぉ、まあ わるくない{g}', 'もぐもぐ… ふごっ{g}'],
+        high: ['あ〜〜!! これこれ{g}。わかってるじゃん、{p}', 'えっとぉ、もう ひとつ あっても いい{g}', 'まあ ぼくの このみは だいたい こういう感じ{g}'],
+        full: ['えっとぉ、もう はいらない{g}。…いや はいるかも'],
+      },
+      fav: {
+        low:  ['…これは まあ すき{g}'],
+        mid:  ['あ〜〜!! これ{g}', 'えっとぉ、これは あぶらが いいんだよ{g}'],
+        high: ['あ〜〜!! {p}、わかってる{g}。ぼくの こと よく 見てる', 'これこれ{g}。ふごっ'],
+      },
+      refuse: { any: ['は？ 野菜とか いらないんだけど{g}', 'えっとぉ、味 うすくない{g}？ たべない', '不快だから やめてくれる{g}？'] },
+      snack: {
+        low:  ['…まあ もらっとく{g}'],
+        mid:  ['えっとぉ、これ すき{g}', 'ふごっ… わるくない{g}'],
+        high: ['あ〜〜!! おかし{g}。ちょうど ほしかった'],
+      },
+      play: {
+        low:  ['えっとぉ… 卓球なら まあ やっても いい{g}'],
+        mid:  ['卓球、ぼく つよいから{g}', 'えっとぉ、サーブ 見てて{g}'],
+        high: ['{p}、ぼくに 勝てると 思ってる{g}？', 'つぎ TRPG やろう{g}。ぼくが GMね'],
+        tired:['えっとぉ、つかれた{g}。もう むり'],
+      },
+      pet: {
+        low:  ['不快だから やめてくれる{g}？', 'は？ なに{g}'],
+        mid:  ['えっとぉ、まあ いいけど{g}', 'ふごっ{g}'],
+        high: ['あ〜〜… それ いい{g}', 'もっと なでても いい{g}'],
+      },
+      bathStinky: { any: ['えっとぉ、もう でた{g}', 'おゆ あつい{g}。でる', 'べつに くさくないし{g}。でる'] },
+      stinky: { any: ['は？ くさくないけど{g}', '今 ぼくの 話 してたよね{g}？', 'においとか 気にしたこと ない{g}'] },
+      sleep:  { any: ['えっとぉ、ねる{g}', 'ねむい{g}… ふごっ'] },
+      wake:   { any: ['……は？ なに{g}。まだ ねてたんだけど', '不快だから おこさないでくれる{g}？', 'えっとぉ… いま なんじ{g}…'] },
+      asleep: { any: ['ぐごー… ふごっ… ぐごー…'] },
+      autoSleep: { any: ['えっとぉ… ちょっとだけ ねる{g}… ぐごー'] },
+      angry: { any: ['えっとぉ、ずっと ほっとかれてたんだけど{g}。ぶつぶつ…', 'どうせ ぼくなんか いなくても いいんでしょ{g}。ぶつぶつ', '今 ぼくの 話 してた{g}？ してないよね。ぶつぶつ…'] },
+      complain: { any: ['えっとぉ、だいたい いつも おそいんだよ{g}', 'ぼくの こと わすれてたでしょ{g}', 'まあ いいけど{g}。…よくないけど'] },
+      sad:   { any: ['どうせ ぼくなんか{g}… ぶつぶつ', 'えっとぉ… べつに いいし{g}。ぶつぶつ'] },
+      idle: {
+        hunger: ['えっとぉ、おなか すいた{g}。コーラ ある？', 'あぶらっこいもの たべたい{g}'],
+        mood:   ['えっとぉ、ひま{g}。卓球 しよ', 'TRPG やりたい{g}'],
+        energy: ['ねむい{g}… ふごっ', 'えっとぉ、ちょっと ねる{g}'],
+        low:    ['…なに{g}', 'えっとぉ、いま はなしかけないで{g}', '不快だから やめてくれる{g}？'],
+        mid:    ['えっとぉ、きのう 卓球で 勝った{g}。あいて 初心者だけど', 'お金 ほしい{g}。たくさん', 'ふごっ{g}',
+                 'えっとぉ、この前の TRPG の 話 なんだけど{g}…', 'あ〜〜!! そういうこと{g}'],
+        high:   ['あ〜〜!! {p}、きいて{g}。きのう 卓球で 3人に 勝った', 'えっとぉ、ぼく 本気 出したら すごいから{g}',
+                 '…じつは 勉強 できないんだよね{g}。だれにも 言わないで', '{p}は わかってる{g}。ほかの やつとは ちがう',
+                 'えっとぉ、お金 いっぱい あったら {p}にも おごってあげる{g}。…たぶん'],
+        morning:['……あさは むり{g}'],
+        night:  ['よるは ぼくの 時間{g}'],
+      },
+      back:    { any: ['えっとぉ、おそい{g}', 'あ〜〜、{p}{g}'] },
+      janken:  { any: ['えっとぉ、じゃんけん{g}？ ぼく つよいけど'] },
+      jkWin:   { any: ['今のは なし{g}。もう いっかい', 'は？ いまの ずるくない{g}？ ぶつぶつ…'] },
+      jkLose:  { any: ['ほらね{g}。ぼく つよいから', 'あ〜〜!! 勝った{g}'] },
+      jkDraw:  { any: ['えっとぉ、あいこ{g}'] },
+      catchEnd:{ any: ['えっとぉ、まあまあ{g}。ぼく 本気 出してないし'] },
+      dress:   { any: ['えっとぉ… べつに いいけど{g}', 'これ 似合ってる{g}？ まあ 似合うか'] },
+      rename:  { any: ['えっとぉ、まあ いいけど{g}'] },
+      hello:   { any: ['えっとぉ… よろしく{g}'] },
+      allowance:{ any: ['あ〜〜!! お金{g}。もっと ほしい'] },
+      scared: {
+        bug:     ['えっとぉ、むし{g}。べつに 気にしない'],
+        thunder: ['かみなり{g}？ ぐごー…（ねてない）'],
+        ghost:   ['は？ おばけとか いないし{g}'],
+      },
+      m50:  { any: ['えっとぉ、{p}とは まあ はなしてやっても いい{g}'] },
+      m100: { any: ['あ〜〜… {p}は とくべつ{g}。…いまの なし'] },
+      birthday: { any: ['えっとぉ、きょう ぼくの たんじょうび{g}。プレゼントは お金で いい'] },
     },
-    snack: {
-      low:  ['…まあ、もらっておく{g}'],
-      mid:  ['あまくて おいしい{g}！', 'おやつ だいすき{g}！'],
-      high: ['やった〜！ おやつ{g}♪', 'ひとくち あげよっか{g}？'],
-    },
-    play: {
-      low:  ['…しかたないから あそんであげる{g}'],
-      mid:  ['たのしい{g}！', 'もういっかい{g}！'],
-      high: ['きゃ〜！ たのしすぎる{g}！', 'ずっと いっしょに あそびたい{g}♪'],
-      tired:['つかれて うごけない{g}…'],
-    },
-    pet: {
-      low:  ['さわらないで{g}！', 'ふんっ{g}！'],
-      mid:  ['えへへ{g}', 'くすぐったい{g}'],
-      high: ['もっと なでて〜{g}♡', 'だいすき{g}！', 'ごろごろ〜{g}'],
-    },
-    bathStinky: { any: ['もう でた{g}！', 'からすの ぎょうずい{g}！', 'おゆ あつい{g}… でる！', 'シャンプー いらない{g}'] },
-    stinky: { any: ['くさくない{g}！', 'ぜんぜん におわない{g}', 'このにおいが いい{g}'] },
-    bath: {
-      low:  ['…さっぱりした{g}'],
-      mid:  ['ぽかぽか きもちいい{g}', 'ぴかぴかに なった{g}！'],
-      high: ['あわあわ たのしい{g}♪', 'いいにおいに なった{g}？'],
-    },
-    sleep: { any: ['おやすみ{g}…', 'ふわぁ… ねむい{g}'] },
-    wake:  {
-      any:  ['まだ ねむい{g}…', 'うーん… おはよう{g}'],
-      full: ['よくねた！ おはよう{g}！'],
-    },
-    asleep: { any: ['Zzz… むにゃ… {g}…'] },
-    angry: { any: ['ずっと ほうっておかれた{g}！ ぷんぷん！', 'さみしかった{g}！ もう しらない！'] },
-    idle: {
-      hunger: ['おなかすいた〜{g}', 'なにか たべたい{g}…'],
-      mood:   ['つまんない{g}…', 'あそんでほしい{g}…'],
-      energy: ['ねむたい{g}…', 'もう へとへと{g}…'],
-      clean:  ['なんだか ベタベタする{g}…', 'おふろ はいりたい{g}'],
-      low:    ['…なに{g}？', 'べつに{g}'],
-      mid:    ['いい天気{g}', 'ふんふふーん{g}♪', 'なにして あそぶ{g}？'],
-      high:   ['ねえねえ、だいすき{g}！', 'きょうも いっしょで うれしい{g}♪', 'ずっと そばにいて{g}'],
-    },
-    back: { any: ['おかえり{g}！', 'まってた{g}！'] },
-    janken:   { any: ['じゃんけん するの{g}？ まけない{g}！'] },
-    jkWin:    { any: ['まけた{g}… くやしい！', 'つよい{g}！ もういっかい！'] },
-    jkLose:   { any: ['かった{g}！ やった〜！', 'わたしの かち{g}♪'] },
-    jkDraw:   { any: ['あいこ{g}！ もういっかい！'] },
-    catchEnd: { any: ['いっぱい とれた{g}！', 'たのしかった{g}！'] },
-    dress:    { any: ['にあう{g}？', 'かわいい{g}！ ありがと！'] },
-    m50:      { any: ['ねえ… いっしょに いると たのしい{g}。これからも よろしく{g}！'] },
-    m100:     { any: ['せかいで いちばん だいすき{g}！ ずーっと いっしょに いて{g}！'] },
   };
 
   // ================= 状態 =================
@@ -523,10 +654,16 @@
   }
   // 足りない項目を うめる（古いセーブデータ用）
   function normalize(g) {
-    g.stats = Object.assign({ feed: 0, fav: 0, play: 0, jankenWin: 0, catchBest: 0, butaBath: 0, talk: 0, dress: 0, lateCare: 0 }, g.stats || {});
+    g.stats = Object.assign({ feed: 0, fav: 0, play: 0, jankenWin: 0, catchBest: 0, butaBath: 0, talk: 0, dress: 0, lateCare: 0, bday: 0 }, g.stats || {});
     g.ach = g.ach || {};
     g.accOwned = g.accOwned || [];
     g.notify = !!g.notify;
+    g.player = g.player || '';
+    g.bday = g.bday || {};
+    // もう おみせに ない アイテムは コインに かえる
+    Object.keys(g.inv || {}).forEach((k) => {
+      if (!ITEMS[k]) { g.coins += (g.inv[k] || 0) * 8; delete g.inv[k]; }
+    });
     Object.values(g.pets).forEach((p) => {
       if (!('acc' in p)) p.acc = null;
       p.milestones = p.milestones || { 50: p.affection >= 50, 100: p.affection >= 100 };
@@ -589,15 +726,22 @@
   const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const affTier = () => (S.affection < 30 ? 'low' : S.affection < 70 ? 'mid' : 'high');
 
-  // 語尾つきセリフを作る
-  function withGobi(text) {
-    const g = S.gobi || '';
-    return text.includes('{g}') ? text.replace(/\{g\}/g, g) : text + g;
+  // セリフを しあげる：{g}=語尾、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
+  function fmt(text, p = S) {
+    const other = Object.values(G.pets).find((x) => x !== p);
+    const t = text
+      .replace(/\{p\}/g, TRAITS[p.chara].callPlayer(G.player))
+      .replace(/\{o\}/g, other ? `${other.name}さん` : '');
+    const g = p.gobi || '';
+    return t.includes('{g}') ? t.replace(/\{g\}/g, g) : t + g;
   }
-  function line(group, sub) {
-    const g = LINES[group];
-    const list = (sub && g[sub]) || g[affTier()] || g.any;
-    return withGobi(pickOne(list));
+  const withGobi = (text) => fmt(text, S);
+  function line(group, sub, p = S) {
+    const g = LINES[p.chara][group];
+    if (!g) return '';
+    const tier = p.affection < 30 ? 'low' : p.affection < 70 ? 'mid' : 'high';
+    const list = (sub && g[sub]) || g[tier] || g.any || g.mid;
+    return fmt(pickOne(list), p);
   }
 
   // ================= 時間経過 =================
@@ -622,7 +766,9 @@
         S.hunger = clamp(S.hunger - DECAY.hunger * dt);
         S.mood   = clamp(S.mood   - DECAY.mood   * dt);
         const stepTime = new Date(now() - left * 60000);
-        S.energy = clamp(S.energy - DECAY.energy * (timeOfDay(stepTime).id === 'night' ? NIGHT_ENERGY : 1) * dt);
+        const tod = timeOfDay(stepTime).id;
+        S.energy = clamp(S.energy - DECAY.energy * (tod === 'night' ? tr.nightEnergy : tod === 'morning' ? tr.morningEnergy : 1) * dt);
+        if (tr.autoSleep && S.energy <= 15 && now() - (S.wokeAt || 0) > 30 * 60000) { S.sleeping = true; addLog('いつのまにか ねていた（いびき）', S); }
         S.clean  = clamp(S.clean  - DECAY.clean * tr.cleanDecay * dt, 0, tr.cleanMax);
       }
       const anyZero = STATS.some(({ key }) => S[key] <= 0 && !(key === 'clean' && tr.ignoreClean));
@@ -648,7 +794,7 @@
   function currentPose() {
     if (S.sleeping) return 'sleep';
     if (tempPose && tempPose.until > now()) return tempPose.pose;
-    if (isNeglected()) return 'angry';
+    if (isNeglected()) return trait().neglectPose;
     if (lowStats().length) return 'sad';
     return 'normal';
   }
@@ -701,10 +847,28 @@
         const it = ITEMS[itemId];
         if (!it || !(G.inv[itemId] > 0)) return;
         if (id === 'feed' && S.hunger >= 95) { msg = line('feed', 'full'); break; }
+        const tr = trait();
+        if (tr.dislike.includes(itemId)) {
+          if (tr.dislikeMode === 'refuse') {
+            // 怒って たべない（アイテムは へらない）
+            S.mood = clamp(S.mood - 8);
+            setTempPose('angry');
+            msg = line('refuse'); addLog(`${it.name}を たべなかった（にがて）`);
+            break;
+          }
+          // しぶしぶ たべる
+          G.inv[itemId]--;
+          S.hunger = clamp(S.hunger + Math.round(it.hunger * 0.7));
+          S.mood = clamp(S.mood - 5);
+          care(1, 'food'); setTempPose('sad');
+          if (id === 'feed') G.stats.feed++;
+          msg = line('dislike'); addLog(`${it.name}を しぶしぶ たべた`);
+          break;
+        }
         G.inv[itemId]--;
         S.hunger = clamp(S.hunger + it.hunger);
-        S.mood = clamp(S.mood + it.mood);
-        const fav = FAVORITES[S.chara].includes(itemId);
+        S.mood = clamp(S.mood + Math.round(it.mood * (id === 'snack' ? tr.snackBonus : 1)));
+        const fav = tr.fav.includes(itemId);
         care(fav ? 4 : 2, 'food'); setTempPose(fav ? 'happy' : 'eat');
         if (fav) setTimeout(() => { if (!S.sleeping) { tempPose = { pose: 'eat', until: now() + 1500 }; render(); } }, 600);
         msg = fav ? line('fav') : line(id);
@@ -719,7 +883,7 @@
         S.energy = clamp(S.energy - 10);
         care(3, 'play'); setTempPose('happy');
         G.stats.play++;
-        msg = line('play'); addLog('いっしょに あそんだ');
+        msg = line('play'); addLog(trait().play.log);
         break;
       case 'pet':
         if (affTier() === 'low') {
@@ -728,7 +892,7 @@
           msg = line('pet'); addLog('なでたら おこられた');
         } else {
           S.mood = clamp(S.mood + 8);
-          care(4, 'pet'); setTempPose('happy');
+          care(4, 'pet'); setTempPose(trait().petPose);
           msg = line('pet'); addLog('なでなでした');
         }
         break;
@@ -748,9 +912,14 @@
       }
       case 'sleep':
         if (S.sleeping) {
-          S.sleeping = false;
-          msg = line('wake', S.energy >= 90 ? 'full' : null);
-          addLog('おこした');
+          S.sleeping = false; S.wokeAt = now();
+          msg = line('wake');
+          if (trait().badWake) {
+            // 寝起きが わるい
+            S.mood = clamp(S.mood - 10);
+            setTempPose('angry', 2500);
+            addLog('おこしたら きげんが わるくなった');
+          } else addLog('おこした');
         } else {
           S.sleeping = true; tempPose = null;
           care(1, 'sleep', false);
@@ -758,8 +927,9 @@
         }
         break;
     }
-    if (wasAngry && id !== 'sleep') {
-      msg = line('angry') + ' …でも ' + msg;
+    if (wasAngry && id !== 'sleep' && msg) {
+      // 猫の子は そっけなく、豚の子は 文句を いいまくる
+      msg = S.chara === 'buta' ? `${line('angry')} ${line('complain')} …${msg}` : `${line('angry')} ${msg}`;
     }
     say(msg);
     if (id !== 'sleep') hop();
@@ -843,7 +1013,7 @@
     if (S.energy < 10) { say(line('play', 'tired')); setTempPose('sad'); render(); return; }
     openModal(`<h2>なにして あそぶ？</h2>
       <div class="game-list">
-        <button type="button" data-g="ball"><span class="ic">🎾</span><span>ボールあそび<small>いつもの あそび</small></span></button>
+        <button type="button" data-g="ball"><span class="ic">${trait().play.icon}</span><span>${trait().play.name}<small>${escapeHTML(S.name)}の すきな あそび</small></span></button>
         <button type="button" data-g="janken"><span class="ic">✊</span><span>じゃんけん<small>かつと 🪙5</small></span></button>
         <button type="button" data-g="catch"><span class="ic">🧺</span><span>ごはんキャッチ<small>20びょうで とった数 ÷2 の コイン（さいだい10）</small></span></button>
       </div>
@@ -967,10 +1137,9 @@
     G.stats.talk++;
     talk.forEach(([who, text], i) => {
       setTimeout(() => {
-        const p = G.pets[who], other = G.pets[who === 'neko' ? 'buta' : 'neko'];
-        if (!p || !other) return;
-        let t = text.replace(/\{o\}/g, other.name);
-        t = t.includes('{g}') ? t.replace(/\{g\}/g, p.gobi || '') : t + (p.gobi || '');
+        const p = G.pets[who];
+        if (!p) return;
+        const t = fmt(text, p);
         const b = $('bubble');
         b.textContent = `${p.name}「${t}」`;
         b.classList.add('show');
@@ -980,6 +1149,46 @@
       }, i * 3200);
     });
     return true;
+  }
+
+  // ================= できごと（虫・かみなり・おばけ） =================
+  function randomEvent() {
+    if (S.sleeping) return false;
+    const h = new Date().getHours(), night = h >= 19 || h < 5;
+    const list = [['bug', '🐛']];
+    if (night) list.push(['thunder', '⚡'], ['ghost', '👻']);
+    else if (Math.random() < 0.3) list.push(['thunder', '⚡']);
+    const [kind, icon] = pickOne(list);
+    say(`${icon} ${line('scared', kind)}`);
+    if (S.chara === 'neko') {
+      S.mood = clamp(S.mood - 5);
+      setTempPose('sad', 3000);
+      addLog(kind === 'bug' ? '虫が でて こわがった' : kind === 'thunder' ? 'かみなりに びっくりした' : 'なにかの 音に こわがった');
+    }
+    render();
+    return true;
+  }
+
+  // ================= たんじょうび =================
+  function checkBirthday() {
+    const d = new Date();
+    Object.entries(G.pets).forEach(([k, p]) => {
+      const [m, day] = TRAITS[k].bday;
+      const key = `${k}-${d.getFullYear()}`;
+      if (d.getMonth() + 1 !== m || d.getDate() !== day || G.bday[key]) return;
+      G.bday[key] = true;
+      p.affection = clamp(p.affection + 5);
+      G.stats.bday++;
+      addLog('🎂 たんじょうびを いわった', p);
+      if (p === S) {
+        openModal(`<div class="milestone"><h2>🎂 たんじょうび</h2>
+          <div class="sprite chara-${k} pose-happy"></div>
+          <p>「${escapeHTML(line('birthday'))}」</p>
+          <p style="color:var(--sub);font-size:13px">きょうは ${escapeHTML(p.name)}の たんじょうび（なつき度 +5）</p>
+          <button type="button" class="btn-main" id="bd-ok">おめでとう</button></div>`);
+        $('bd-ok').onclick = closeModal;
+      }
+    });
   }
 
   function addLog(text, p = S) {
@@ -1001,8 +1210,9 @@
   }
   function hop() {
     const sp = $('g-sprite');
-    sp.classList.remove('float', 'hop'); void sp.offsetWidth; sp.classList.add('hop');
-    setTimeout(() => { sp.classList.remove('hop'); sp.classList.add('float'); }, 950);
+    const move = tempPose && tempPose.pose === 'happy' && trait().happyMove === 'run' ? 'run' : 'hop';
+    sp.classList.remove('float', 'hop', 'run'); void sp.offsetWidth; sp.classList.add(move);
+    setTimeout(() => { sp.classList.remove('hop', 'run'); sp.classList.add('float'); }, move === 'run' ? 1550 : 950);
   }
 
   function setSprite(el, chara, pose) {
@@ -1029,6 +1239,7 @@
     const tod = timeOfDay();
     const room = $('room');
     room.classList.toggle('asleep', S.sleeping);
+    $('zzz').textContent = S.chara === 'buta' ? 'ぐごー… ふごっ' : 'Z z z';
     ['morning', 'day', 'evening', 'night'].forEach((k) => room.classList.toggle(`tod-${k}`, tod.id === k));
     const d = new Date();
     $('tod-badge').textContent = `${tod.icon} ${tod.name} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -1065,7 +1276,7 @@
     $('pet-tabs').innerHTML = Object.keys(CHARAS).map((k) => {
       const p = G.pets[k];
       if (!p) return `<button type="button" class="pet-tab add" data-add="${k}">＋ ${CHARAS[k].label}を むかえる</button>`;
-      const pose = p.sleeping ? 'sleep' : isNeglected(p) ? 'angry' : lowStats(p).length ? 'sad' : 'normal';
+      const pose = p.sleeping ? 'sleep' : isNeglected(p) ? TRAITS[k].neglectPose : lowStats(p).length ? 'sad' : 'normal';
       return `<button type="button" class="pet-tab ${k === G.cur ? 'sel' : ''}" data-pet="${k}">
         <span class="sprite chara-${k} pose-${pose}"></span><span class="nm">${escapeHTML(p.name)}</span>
         ${k !== G.cur && needsCare(p) ? '<span class="alert" title="おせわが ひつよう">❗</span>' : ''}</button>`;
@@ -1119,6 +1330,15 @@
     });
   }
 
+  // あなたの なまえ（キャラが よぶときに つかう）
+  function playerFieldHTML(prefix, value) {
+    return `<div class="field">
+        <label for="${prefix}-player">あなたの なまえ（${NAME_MAX}文字まで・なしでもOK）</label>
+        <input type="text" id="${prefix}-player" maxlength="${NAME_MAX}" value="${escapeHTML(value)}" placeholder="キャラが よぶときの なまえ" autocomplete="off">
+      </div>`;
+  }
+  const readPlayer = (prefix) => [...$(`${prefix}-player`).value.trim()].slice(0, NAME_MAX).join('');
+
   // ---- モーダル ----
   function openModal(html) { $('modal-card').innerHTML = html; $('modal').classList.add('show'); }
   function closeModal() { $('modal').classList.remove('show'); }
@@ -1150,7 +1370,7 @@
     pick = chara;
     const c = CHARAS[pick];
     setSprite($('name-sprite'), pick, 'happy');
-    $('name-form').innerHTML = nameFormHTML('start', c.defName, '');
+    $('name-form').innerHTML = (G && G.player ? '' : playerFieldHTML('start', '')) + nameFormHTML('start', c.defName, '');
     readStartForm = bindNameForm('start');
     showScreen('scr-name');
   }
@@ -1159,6 +1379,7 @@
     const { name, gobi } = readStartForm();
     if (!name) { $('start-name').focus(); $('start-name').placeholder = 'なまえを いれてね！'; return; }
     if (!G) G = newGame();
+    if ($('start-player')) G.player = readPlayer('start');
     G.pets[pick] = newPet(pick, name, gobi);
     normalize(G);
     selectPet(pick);
@@ -1182,15 +1403,15 @@
   // ---- もちものから えらんで わたす ----
   function itemCard(itemId, extra) {
     const it = ITEMS[itemId];
-    const fav = FAVORITES[S.chara].includes(itemId);
+    const fav = trait().fav.includes(itemId), bad = trait().dislike.includes(itemId);
     const eff = [it.hunger ? `おなか+${it.hunger}` : '', it.mood ? `きげん+${it.mood}` : ''].filter(Boolean).join(' ');
-    return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : ''}${extra}`;
+    return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : bad ? '<span class="fav" title="にがて">💦</span>' : ''}${extra}`;
   }
   function openItemPicker(kind) {
     const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && G.inv[k] > 0);
     const title = kind === 'feed' ? 'どの ごはんを あげる？' : 'どの おやつを あげる？';
     const body = owned.length
-      ? `<p class="sheet-note">💗は だいこうぶつ</p>
+      ? `<p class="sheet-note">💗は だいこうぶつ、💦は にがて</p>
          <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${G.inv[k]}</span>`)}</button>`).join('')}</div>`
       : `<div class="empty-box">${kind === 'feed' ? 'ごはん' : 'おやつ'}を もっていないよ。<br>おみせで かってこよう！</div>`;
     openModal(`<h2>${title}</h2>${body}
@@ -1269,9 +1490,11 @@
   $('btn-ach').addEventListener('click', openAch);
 
   $('btn-settings').addEventListener('click', () => {
-    openModal(`<h2>せってい</h2>${nameFormHTML('set', S.name, S.gobi)}
+    openModal(`<h2>せってい</h2>${playerFieldHTML('set', G.player)}${nameFormHTML('set', S.name, S.gobi)}
       <div class="row-btns"><button type="button" id="set-cancel">やめる</button>
       <button type="button" class="btn-main" id="set-ok">けってい</button></div>
+      <div class="set-sec"><h3>📝 ${escapeHTML(S.name)}の プロフィール</h3>
+        <dl class="profile">${PROFILE[S.chara].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
       <div class="set-sec"><h3>🔔 おしらせ</h3>
         <p id="nt-state">${notifyStateText()}</p>
         <button type="button" class="btn-sub btn-small" id="nt-btn">${G.notify ? 'おしらせを とめる' : 'おしらせを うけとる'}</button></div>
@@ -1286,9 +1509,10 @@
       const { name, gobi } = read();
       if (!name) { $('set-name').focus(); return; }
       S.name = name; S.gobi = gobi;
+      G.player = readPlayer('set');
       addLog('なまえ・ごびを かえた');
       save(); render(); closeModal();
-      say(withGobi('あたらしい よびかた、よろしく{g}！'));
+      say(line('rename'));
     };
   });
 
@@ -1310,8 +1534,9 @@
     advance();
     const gotAllowance = !first && checkAllowance();
     save(); render();
-    if (first) say(withGobi('よろしくね{g}！'));
-    else if (gotAllowance && !S.sleeping) say(withGobi(`おこづかい もらった{g}！ 🪙${DAILY_COINS}`));
+    checkBirthday();
+    if (first) say(line('hello'));
+    else if (gotAllowance && !S.sleeping) say(`${line('allowance')} 🪙${DAILY_COINS}`);
     else greet(awayMin >= 5);
 
     clearInterval(idleTimer);
@@ -1320,8 +1545,11 @@
       if (!G || !S) return;
       advance(); render();
       sec++;
-      if (sec % 10 === 0) { if (checkAllowance()) render(); checkAch(); save(); }
-      if (sec % 25 === 0 && !$('bubble').classList.contains('show') && !talking) {
+      if (sec % 10 === 0) { if (checkAllowance()) render(); checkBirthday(); checkAch(); save(); }
+      // なつくと 口数が ふえる（なつき度が たかいほど よく はなす）
+      const every = S.affection >= 70 ? 15 : S.affection >= 30 ? 25 : 40;
+      if (sec % every === 0 && !$('bubble').classList.contains('show') && !talking && !$('modal').classList.contains('show')) {
+        if (sec % 180 === 0 && Math.random() < 0.3 && randomEvent()) return;
         if (!(sec % 50 === 0 && Math.random() < 0.6 && pairTalk())) idleTalk();
       }
     }, 1000);
@@ -1341,8 +1569,10 @@
     if (S.sleeping) { say(line('asleep')); return; }
     if (isNeglected()) { say(line('angry')); return; }
     const lows = lowStats();
-    if (lows.length) { say(line('idle', pickOne(lows).key)); return; }
-    if (trait().ignoreClean && S.clean <= 30 && Math.random() < 0.5) { say(line('stinky')); return; }
+    if (lows.length) { say(Math.random() < 0.3 ? line('sad') : line('idle', pickOne(lows).key)); return; }
+    if (trait().ignoreClean && S.clean <= 30 && Math.random() < 0.3) { say(line('stinky')); return; }
+    const tod = timeOfDay().id;
+    if ((tod === 'morning' || tod === 'night') && Math.random() < 0.25) { say(line('idle', tod)); return; }
     say(line('idle'));
   }
 
@@ -1391,18 +1621,18 @@
     Object.values(G.pets).forEach((p) => {
       if (p.sleeping) return;
       const tr = TRAITS[p.chara];
-      [['hunger', DECAY.hunger, 'おなか すいた〜{g}'], ['mood', DECAY.mood, 'あそんでほしい{g}…'], ['energy', DECAY.energy, 'ねむたい{g}…']].forEach(([k, rate, msg]) => {
+      [['hunger', DECAY.hunger, 'hunger'], ['mood', DECAY.mood, 'mood'], ['energy', DECAY.energy, 'energy']].forEach(([k, rate, msg]) => {
         const min = (p[k] - 30) / rate;
         if (min > 0 && (!best || min < best.min)) best = { min, p, msg };
       });
       if (!tr.ignoreClean) {
         const min = (p.clean - 30) / (DECAY.clean * tr.cleanDecay);
-        if (min > 0 && (!best || min < best.min)) best = { min, p, msg: 'おふろ はいりたい{g}' };
+        if (min > 0 && (!best || min < best.min)) best = { min, p, msg: 'clean' };
       }
     });
     if (!best) return;
     notifyTimer = setTimeout(() => {
-      const t = best.msg.replace(/\{g\}/g, best.p.gobi || '');
+      const t = line('idle', best.msg, best.p);
       const body = `${best.p.name}「${t}」`;
       try {
         if (swReg) swReg.showNotification('いっしょにそだてる', { body, icon: 'icon-192.png', tag: 'care' });
