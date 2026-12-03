@@ -65,7 +65,7 @@
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
             mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
   }
-  .sprite.chara-nagi { background-image: url("chara_nagi.png"); }
+  .sprite.chara-neko { background-image: url("chara_neko.png"); }
   .sprite.chara-buta { background-image: url("chara_buta.png"); }
   .pose-sleep  { background-position:  1.5%  0%; }
   .pose-normal { background-position: 50%    0%; }
@@ -312,8 +312,8 @@
   const GOBI_MAX = 4;
 
   const CHARAS = {
-    nagi: { img: 'chara_nagi.png', label: 'ねこみみの子', desc: '黒い猫耳・長めの黒髪', defName: '', defGobi: '' },
-    buta: { img: 'chara_buta.png', label: 'メガネのぶた', desc: 'まるいメガネ', defName: '', defGobi: '' },
+    neko: { img: 'chara_neko.png', label: '猫の子', desc: '黒い猫耳・長めの黒髪', defName: '', defGobi: '' },
+    buta: { img: 'chara_buta.png', label: '豚の子', desc: 'まるいメガネ', defName: '', defGobi: '' },
   };
 
   // もちもの（ごはん・おやつ）
@@ -330,7 +330,7 @@
     cake:    { kind: 'snack', icon: '🍰', name: 'ケーキ',       hunger: 10, mood: 30, price: 30 },
   };
   // キャラごとの大好物（あげると なつき度が多めに上がる）
-  const FAVORITES = { nagi: ['sakana', 'pudding'], buta: ['burger', 'cake'] };
+  const FAVORITES = { neko: ['sakana', 'pudding'], buta: ['burger', 'cake'] };
   const START_INV = { onigiri: 3, pan: 2, cookie: 2, pudding: 1 };
   const START_COINS = 50;
   const CARE_COINS = 3;        // お世話1回でもらえるコイン
@@ -376,7 +376,7 @@
     { id: 'play20',  icon: '🎾', name: 'あそびなかま',         desc: '20回 あそぶ',                   ok: (g) => g.stats.play >= 20 },
     { id: 'janken5', icon: '✌️', name: 'じゃんけん つよい',    desc: 'じゃんけんで 5回 かつ',         ok: (g) => g.stats.jankenWin >= 5 },
     { id: 'catch20', icon: '🧺', name: 'キャッチの たつじん',  desc: 'ごはんキャッチで 20てん',       ok: (g) => g.stats.catchBest >= 20 },
-    { id: 'butab10', icon: '🛁', name: 'あきらめない',         desc: 'メガネのぶたを おふろに 10回',  ok: (g) => g.stats.butaBath >= 10 },
+    { id: 'butab10', icon: '🛁', name: 'あきらめない',         desc: '豚の子を おふろに 10回',  ok: (g) => g.stats.butaBath >= 10 },
     { id: 'both',    icon: '👫', name: 'にぎやかな いえ',      desc: 'ふたりと いっしょに くらす',    ok: (g) => Object.keys(g.pets).length >= 2 },
     { id: 'talk10',  icon: '💬', name: 'なかよし かいわ',      desc: 'ふたりの かいわを 10回 きく',   ok: (g) => g.stats.talk >= 10 },
     { id: 'aff50',   icon: '🤝', name: 'なかよし',             desc: 'だれかの なつき度が 50',        ok: (g) => Object.values(g.pets).some((p) => p.affection >= 50) },
@@ -389,24 +389,24 @@
 
   // ふたりの かいわ（[話す子, セリフ] の ならび。{g}=話す子の語尾、{o}=相手の名前）
   const TALKS = [
-    [['nagi', 'なんか におう{g}…'], ['buta', 'くさくない{g}！']],
-    [['buta', 'おなか すいた{g}'], ['nagi', 'さっき たべてた{g}…']],
-    [['nagi', '{o}、いっしょに あそぼう{g}'], ['buta', 'いい{g}！ なにする{g}？']],
-    [['buta', 'おふろ はいってきた{g}'], ['nagi', '3びょうで でてきてた{g}']],
-    [['nagi', '{o}の メガネ かして{g}'], ['buta', 'だめ{g}！ みえなくなる{g}']],
-    [['buta', '{o}の みみ さわっていい{g}？'], ['nagi', 'いや{g}！']],
-    [['nagi', 'ハンバーガー すき{g}？'], ['buta', 'まいにち たべたい{g}']],
-    [['buta', 'ねこって さかな すき{g}？'], ['nagi', 'だいすき{g}！ あげない{g}']],
-    [['nagi', 'きょうも いっしょ{g}'], ['buta', 'ずっと いっしょ{g}♪']],
-    [['buta', 'ねむい{g}…'], ['nagi', 'さっきも ねてた{g}']],
+    [['neko', 'なんか におう{g}…'], ['buta', 'くさくない{g}！']],
+    [['buta', 'おなか すいた{g}'], ['neko', 'さっき たべてた{g}…']],
+    [['neko', '{o}、いっしょに あそぼう{g}'], ['buta', 'いい{g}！ なにする{g}？']],
+    [['buta', 'おふろ はいってきた{g}'], ['neko', '3びょうで でてきてた{g}']],
+    [['neko', '{o}の メガネ かして{g}'], ['buta', 'だめ{g}！ みえなくなる{g}']],
+    [['buta', '{o}の みみ さわっていい{g}？'], ['neko', 'いや{g}！']],
+    [['neko', 'ハンバーガー すき{g}？'], ['buta', 'まいにち たべたい{g}']],
+    [['buta', 'ねこって さかな すき{g}？'], ['neko', 'だいすき{g}！ あげない{g}']],
+    [['neko', 'きょうも いっしょ{g}'], ['buta', 'ずっと いっしょ{g}♪']],
+    [['buta', 'ねむい{g}…'], ['neko', 'さっきも ねてた{g}']],
   ];
 
   // キャラごとの とくちょう
-  // buta（梅津）は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
+  // 豚の子は くさいので、おふろに入っても すぐ上がってしまい きれいさが ほとんど増えない。
   // しかも きれいさが ふつうの4倍の速さで へる。本人は気にしていないので、
   // きれいさが低くても 悲しまないし、なつき度も下がらない。
   const TRAITS = {
-    nagi: { cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false },
+    neko: { cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false },
     buta: { cleanDecay: 4, bathGain: 3,   cleanMax: 30,  ignoreClean: true },   // きれいさは30より上がらない
   };
   const trait = (p = S) => TRAITS[p.chara];
@@ -543,7 +543,12 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const g = JSON.parse(raw);
-        Object.keys(g.pets || {}).forEach((k) => { if (!CHARAS[k]) delete g.pets[k]; });
+        // むかしの バージョンの 猫の子（いまと ちがう キー）を 'neko' に ひきつぐ
+        Object.keys(g.pets || {}).forEach((k) => {
+          if (CHARAS[k]) return;
+          if (!g.pets.neko) { g.pets.neko = g.pets[k]; g.pets.neko.chara = 'neko'; if (g.cur === k) g.cur = 'neko'; }
+          delete g.pets[k];
+        });
         if (!g.pets || !Object.keys(g.pets).length) return null;
         if (!g.pets[g.cur]) g.cur = Object.keys(g.pets)[0];
         return normalize(g);
@@ -552,6 +557,7 @@
       const old = localStorage.getItem(OLD_SAVE_KEY);
       if (old) {
         const s = JSON.parse(old);
+        if (!CHARAS[s.chara]) s.chara = 'neko';   // むかしの 猫の子の キー
         if (!CHARAS[s.chara]) return null;
         const g = newGame();
         if (s.inv) g.inv = s.inv;
@@ -634,7 +640,7 @@
   }
 
   const isNeglected = (p = S) => !p.sleeping && (now() - p.lastCare) / 60000 >= NEGLECT_MIN;
-  // 気にしている ひくいステータス（梅津の きれいさは のぞく）
+  // 気にしている ひくいステータス（豚の子の きれいさは のぞく）
   const lowStats = (p = S) => STATS.filter(({ key }) => p[key] <= 30 && !(key === 'clean' && trait(p).ignoreClean));
   const needsCare = (p) => p.sleeping ? false : (isNeglected(p) || lowStats(p).length > 0);
 
@@ -961,7 +967,7 @@
     G.stats.talk++;
     talk.forEach(([who, text], i) => {
       setTimeout(() => {
-        const p = G.pets[who], other = G.pets[who === 'nagi' ? 'buta' : 'nagi'];
+        const p = G.pets[who], other = G.pets[who === 'neko' ? 'buta' : 'neko'];
         if (!p || !other) return;
         let t = text.replace(/\{o\}/g, other.name);
         t = t.includes('{g}') ? t.replace(/\{g\}/g, p.gobi || '') : t + (p.gobi || '');
