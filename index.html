@@ -248,7 +248,7 @@
   <!-- ② 名前と語尾 -->
   <section class="screen" id="scr-name">
     <h1 class="title">なまえを きめよう</h1>
-    <p class="lead">あとから「せってい」で かえられるよ</p>
+    <p class="lead">ごび（セリフの さいごの ことば）は<br>あとから「せってい」で きめられるよ</p>
     <div class="card">
       <div style="display:flex;justify-content:center;margin-bottom:12px">
         <div class="sprite pose-happy" id="name-sprite" style="width:140px;height:140px;background-color:#fff;border-radius:16px"></div>
@@ -1087,13 +1087,16 @@
   }
 
   // ---- 名前・語尾フォーム（はじめの画面と「せってい」で共通） ----
-  function nameFormHTML(prefix, name, gobi) {
+  // showGobi=false のときは なまえだけ（はじめの画面）
+  function nameFormHTML(prefix, name, gobi, showGobi = true) {
     const sel = GOBI_CHOICES.includes(gobi) ? gobi : null;
-    return `
+    const nameField = `
       <div class="field">
         <label for="${prefix}-name">なまえ（${NAME_MAX}文字まで）</label>
         <input type="text" id="${prefix}-name" maxlength="${NAME_MAX}" value="${escapeHTML(name)}" placeholder="なまえを いれてね" autocomplete="off">
-      </div>
+      </div>`;
+    if (!showGobi) return nameField;
+    return `${nameField}
       <div class="field">
         <label>ごび（セリフの さいごに つくことば）</label>
         <div class="gobi-btns" id="${prefix}-gobi-btns">
@@ -1105,6 +1108,7 @@
   }
   function bindNameForm(prefix) {
     const nameEl = $(`${prefix}-name`), gobiEl = $(`${prefix}-gobi`), btns = $(`${prefix}-gobi-btns`);
+    if (!gobiEl) return () => ({ name: [...nameEl.value.trim()].slice(0, NAME_MAX).join(''), gobi: '' });
     const update = () => {
       [...btns.children].forEach((b) => b.classList.toggle('sel', b.dataset.gobi === gobiEl.value));
       const g = gobiEl.value.trim();
@@ -1153,7 +1157,7 @@
     pick = chara;
     const c = CHARAS[pick];
     setSprite($('name-sprite'), pick, 'happy');
-    $('name-form').innerHTML = nameFormHTML('start', c.defName, c.defGobi);
+    $('name-form').innerHTML = nameFormHTML('start', c.defName, '', false);
     readStartForm = bindNameForm('start');
     showScreen('scr-name');
   }
