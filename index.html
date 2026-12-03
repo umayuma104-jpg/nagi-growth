@@ -96,9 +96,6 @@
   }
   input[type=text]:focus { border-color: var(--pink); }
   .field { margin-bottom: 16px; }
-  .gobi-btns { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-  .gobi-btns button { flex: 1; padding: 10px 6px; font-size: 15px; background: var(--lav); }
-  .gobi-btns button.sel { background: var(--pink-d); color: #fff; }
   .preview { text-align: center; color: var(--sub); font-size: 14px; margin: 4px 0 14px; }
   .preview b { color: var(--ink); }
 
@@ -248,7 +245,7 @@
   <!-- ② 名前と語尾 -->
   <section class="screen" id="scr-name">
     <h1 class="title">なまえを きめよう</h1>
-    <p class="lead">ごび（セリフの さいごの ことば）は<br>あとから「せってい」で きめられるよ</p>
+    <p class="lead">あとから「せってい」で かえられるよ</p>
     <div class="card">
       <div style="display:flex;justify-content:center;margin-bottom:12px">
         <div class="sprite pose-happy" id="name-sprite" style="width:140px;height:140px;background-color:#fff;border-radius:16px"></div>
@@ -313,7 +310,6 @@
   const OLD_SAVE_KEY = 'ikusei-save-v2';
   const NAME_MAX = 8;
   const GOBI_MAX = 4;
-  const GOBI_CHOICES = ['なぎ', 'うめ', 'はなくそ'];
 
   const CHARAS = {
     nagi: { img: 'chara_nagi.png', label: 'ねこみみの子', desc: '黒い猫耳・長めの黒髪', defName: '', defGobi: '' },
@@ -1089,7 +1085,6 @@
   // ---- 名前・語尾フォーム（はじめの画面と「せってい」で共通） ----
   // showGobi=false のときは なまえだけ（はじめの画面）
   function nameFormHTML(prefix, name, gobi, showGobi = true) {
-    const sel = GOBI_CHOICES.includes(gobi) ? gobi : null;
     const nameField = `
       <div class="field">
         <label for="${prefix}-name">なまえ（${NAME_MAX}文字まで）</label>
@@ -1099,25 +1094,17 @@
     return `${nameField}
       <div class="field">
         <label>ごび（セリフの さいごに つくことば）</label>
-        <div class="gobi-btns" id="${prefix}-gobi-btns">
-          ${GOBI_CHOICES.map((g) => `<button type="button" data-gobi="${g}" class="${g === sel ? 'sel' : ''}">${g}</button>`).join('')}
-        </div>
-        <input type="text" id="${prefix}-gobi" maxlength="${GOBI_MAX}" value="${escapeHTML(gobi)}" placeholder="じゆうに いれてもOK（${GOBI_MAX}文字まで）" autocomplete="off">
+        <input type="text" id="${prefix}-gobi" maxlength="${GOBI_MAX}" value="${escapeHTML(gobi)}" placeholder="${GOBI_MAX}文字まで（なしでもOK）" autocomplete="off">
       </div>
       <div class="preview" id="${prefix}-preview"></div>`;
   }
   function bindNameForm(prefix) {
-    const nameEl = $(`${prefix}-name`), gobiEl = $(`${prefix}-gobi`), btns = $(`${prefix}-gobi-btns`);
+    const nameEl = $(`${prefix}-name`), gobiEl = $(`${prefix}-gobi`);
     if (!gobiEl) return () => ({ name: [...nameEl.value.trim()].slice(0, NAME_MAX).join(''), gobi: '' });
     const update = () => {
-      [...btns.children].forEach((b) => b.classList.toggle('sel', b.dataset.gobi === gobiEl.value));
       const g = gobiEl.value.trim();
       $(`${prefix}-preview`).innerHTML = `れい：<b>「おなかすいた〜${escapeHTML(g)}」</b>`;
     };
-    btns.addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      gobiEl.value = b.dataset.gobi; update();
-    });
     gobiEl.addEventListener('input', update);
     update();
     return () => ({
@@ -1157,7 +1144,7 @@
     pick = chara;
     const c = CHARAS[pick];
     setSprite($('name-sprite'), pick, 'happy');
-    $('name-form').innerHTML = nameFormHTML('start', c.defName, '', false);
+    $('name-form').innerHTML = nameFormHTML('start', c.defName, '');
     readStartForm = bindNameForm('start');
     showScreen('scr-name');
   }
