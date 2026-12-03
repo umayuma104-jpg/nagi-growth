@@ -1,6 +1,7 @@
 // オフラインでも遊べるように ファイルを キャッシュする
-const CACHE = 'sodateru-v7';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'chara_neko.png', 'chara_buta.png',
+const CACHE = 'sodateru-v8';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'chara_neko.png', 'chara_buta.png', 'motion_neko.png', 'motion_buta.png',
+  ...['neko', 'buta'].flatMap((c) => ['soak', 'happy', 'bubbly', 'dislike', 'run', 'after'].map((k) => `bath/${c}_${k}.jpg`)), 'bath/memory.jpg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -76,6 +76,11 @@
   .pose-sad    { background-position:  1.5% 100%; }
   .pose-angry  { background-position: 50%   100%; }
   .pose-eat    { background-position: 98.5% 100%; }
+  /* うごきの 絵（motion_*.png）：上 まばたき／あるく1／あるく2　下 ぷんぷん・あくび */
+  .pose-blink  { background-position:  1.5%  0%; }
+  .pose-walk1  { background-position: 50%    0%; }
+  .pose-walk2  { background-position: 98.5%  0%; }
+  .pose-puff, .pose-yawn { background-position: 1.5% 100%; }
 
   /* ---- キャラ選択 ---- */
   .title { text-align: center; margin: 18px 0 6px; font-size: 24px; }
@@ -540,6 +545,15 @@
   #tub-front { z-index: 2; }
   .scene.bathing .tubbox { opacity: 1; }
   .scene.bathing #actor { --ax: 0px !important; }
+  /* おふろの 絵（bath/*.jpg）が あるときは バスタブごと 絵で みせる */
+  #bath-pic { position: absolute; left: 3%; bottom: 0; width: 112%; aspect-ratio: 4 / 3; object-fit: contain; z-index: 2; pointer-events: none;
+    display: none; border-radius: 26px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 70%, transparent 100%);
+            mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 70%, transparent 100%); }
+  .scene.bath-pics #bath-pic { display: block; animation: bpin .35s ease-out; }
+  @keyframes bpin { from { transform: scale(.9); opacity: 0; } }
+  .scene.bath-pics #g-sprite { opacity: 0; }
+  .scene.bath-pics .tubbox { opacity: 0 !important; }
   .steam { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(18px); animation: steam 6s ease-in infinite; }
   @keyframes steam { 0% { transform: translateY(40px) scale(.6); opacity: 0; } 30% { opacity: .9; } 100% { transform: translateY(-260px) scale(1.4); opacity: 0; } }
   .hint {
@@ -792,6 +806,7 @@
       <div class="zzz" id="zzz">Z z z</div>
       <div id="actor">
         <div id="flip"><div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"></div></div>
+        <img id="bath-pic" alt="">
         <div id="bath-layer"></div>
         <div id="flies" hidden><span>🪰</span><span>🪰</span></div>
         <div class="think" id="think" hidden></div>
@@ -1725,16 +1740,20 @@
   // ================= 表情 =================
   function currentPose() {
     if (S.sleeping) return 'sleep';
-    if (mode === 'bath' && bathPose) return bathOk[S.chara] ? BATH_POS[bathPose] : BATH_FALLBACK[bathPose];
+    if (mode === 'bath' && bathPose) return bathOk[S.chara] ? 'normal' : BATH_FALLBACK[bathPose];
+    if (walkFrame && !S.outing) return walkFrame;
     if (tempPose && tempPose.until > now()) return tempPose.pose;
     if (S.sick) return 'sad';
     if (isNeglected()) return trait().neglectPose;
+    if (S.chara === 'buta' && S.energy < 35) return 'yawn';
     if (lowStats().length) return 'sad';
-    return 'normal';
+    return blinkOn ? 'blink' : 'normal';
   }
   function setTempPose(pose, ms = 2000) {
-    tempPose = { pose, until: now() + ms };
     sfx({ eat: 'eat', happy: 'happy', angry: 'angry', sad: 'sad' }[pose]);
+    // 猫の子が おこるときは ときどき ぷんぷん
+    if (pose === 'angry' && S && S.chara === 'neko' && motionOk.neko && Math.random() < 0.6) pose = 'puff';
+    tempPose = { pose, until: now() + ms };
     setTimeout(render, ms + 30);
   }
 
@@ -2741,10 +2760,9 @@
     else { setTempPose(tier === 'high' ? 'happy' : 'normal', 1500); fx('💗', q.x, q.y, { n: 1 }); S.mood = clamp(S.mood + 1); }
     sfx('pop'); render();
   }
-  // おふろ用の 絵（あれば つかう）。キャラの 絵と おなじ 3列×2段
-  // 上：つかる / きもちいい / あわだらけ　下：いやがる / にげる / ゆあがり
-  const BATH_SHEETS = { neko: 'bath_neko.png', buta: 'bath_buta.png' };
-  const BATH_POS = { soak: 'sleep', happy: 'normal', bubbly: 'happy', dislike: 'sad', run: 'angry', after: 'eat' };
+  // おふろ用の 絵（あれば つかう）：bath/{neko|buta}_{soak|happy|bubbly|dislike|run|after}.jpg
+  const BATH_KEYS = ['soak', 'happy', 'bubbly', 'dislike', 'run', 'after'];
+  const bathSrc = (c, k) => `bath/${c}_${k}.jpg`;
   const BATH_FALLBACK = { soak: 'normal', happy: 'happy', bubbly: 'normal', dislike: 'angry', run: 'angry', after: 'happy' };
   const bathOk = {};
   let bathPose = null;
@@ -2757,7 +2775,7 @@
     bathInfo = { n: 10, popped: 0, start: now(), done: false };
     $('room').classList.add('bathing');
     setMode('bath', 'あわを ゆびで こすって おとしてね');
-    setBathPose(S.chara === 'buta' ? 'dislike' : 'soak');
+    setBathPose('soak');
     tempPose = null;
     sfx('pop');
     // おゆに つかってから あわを たてる
@@ -2771,8 +2789,9 @@
         b.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, delay: i * 50, easing: 'ease-out', fill: 'backwards' });
         layer.appendChild(b);
       }
-      setBathPose(S.chara === 'buta' ? 'dislike' : 'bubbly');
-      say(line('bathIn'));
+      const shy = S.chara === 'neko' && S.affection < 15;
+      setBathPose(S.chara === 'buta' || shy ? 'dislike' : 'bubbly');
+      say(shy ? fmt('…じろじろ みないでください{g}', S) : line('bathIn'));
     }, 700);
   }
   function endBath() {
@@ -2792,6 +2811,7 @@
       }
     });
     $('hint-bar').style.width = `${bathInfo.popped / bathInfo.n * 100}%`;
+    if (S.chara === 'neko' && ['bubbly', 'dislike'].includes(bathPose) && bathInfo.popped >= bathInfo.n / 2) setBathPose('happy');
     // 豚の子は とちゅうで バスタブから とびだす
     if (S.chara === 'buta' && bathInfo.popped >= 3) {
       bathInfo.done = true;
@@ -2799,7 +2819,7 @@
       say(line('bathStinky'));
       fx('💦', 50, 58, { n: 8, spread: 220, dy: -70 });
       sfx('angry');
-      const fl = $('flip');
+      const fl = bathOk[S.chara] ? $('bath-pic') : $('flip');
       const an = fl.animate([
         { transform: 'translate(0, 0)' }, { transform: 'translate(30px, -110px)', offset: .3 },
         { transform: 'translate(90px, -40px)', offset: .5 }, { transform: 'translate(520px, 0)' },
@@ -2812,6 +2832,8 @@
     }
     if (bathInfo.popped >= Math.ceil(bathInfo.n * 0.85)) {
       bathInfo.done = true;
+      if (!G.stats.bathDone) setTimeout(() => toast('🛁 アルバムに「おふろの きねん」が ふえたよ'), 3200);
+      G.stats.bathDone = (G.stats.bathDone || 0) + 1;
       $('bath-layer').innerHTML = '';
       // シャワーで ながす → ゆあがり
       $('hint-t').textContent = 'シャワーで ながすよ';
@@ -2861,7 +2883,8 @@
     const cur = parseFloat(a.style.getPropertyValue('--ax')) || 0;
     const to = Math.round(-20 + Math.random() * 80);
     if (Math.abs(to - cur) < 15) return;
-    $('flip').classList.toggle('left', to < cur);
+    const walk = walkAnim(1800);
+    $('flip').classList.toggle('left', walk ? to > cur : to < cur);
     a.style.setProperty('--ax', `${to}px`);
     a.classList.add('walking');
     setTimeout(() => { a.classList.remove('walking'); $('flip').classList.remove('left'); }, 1800);
@@ -2869,6 +2892,10 @@
   function enterActor() {
     const a = $('actor');
     a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter');
+    if (S && !S.sleeping && !S.outing && !mode && walkAnim(1300)) {
+      $('flip').classList.add('left');
+      setTimeout(() => $('flip').classList.remove('left'), 1300);
+    }
   }
 
   // ================= おねがい =================
@@ -3592,8 +3619,9 @@
       }).join('')}</ul>` : '<div class="empty-box">まだ にっきは ないよ</div>';
     } else if (tab === 'photo') {
       const ph = loadPhotos().slice().reverse();
-      body = ph.length ? `<div class="scroll-box"><div class="album-photos">${ph.map((x, i) => `<img src="${x.url}" alt="${escapeHTML(x.name)} ${x.d}" data-ph="${i}">`).join('')}</div></div>`
-        : '<div class="empty-box">「しゃしん」で とると ここに のこるよ</div>';
+      const memo = (G.stats.bathDone || 0) > 0 ? '<div class="decor-h">🛁 おふろの きねん</div><img class="photo-img" src="bath/memory.jpg" alt="おふろの きねん" style="margin-bottom:12px" onerror="this.remove()">' : '';
+      body = memo + (ph.length ? `<div class="scroll-box"><div class="album-photos">${ph.map((x, i) => `<img src="${x.url}" alt="${escapeHTML(x.name)} ${x.d}" data-ph="${i}">`).join('')}</div></div>`
+        : '<div class="empty-box">「しゃしん」で とると ここに のこるよ</div>');
     } else if (tab === 'letter') {
       body = G.letters.length ? `<div class="game-list">${G.letters.slice().reverse().map((l, i) => `<button type="button" data-lt="${G.letters.length - 1 - i}"><span class="ic">✉️</span><span>${escapeHTML(l.name)}から<small>${l.date.replace(/-/g, '/')}</small></span></button>`).join('')}</div>`
         : '<div class="empty-box">なつき度が 60を こえると てがみが とどくかも</div>';
@@ -3763,11 +3791,32 @@
     setTimeout(() => { sp.classList.remove('hop', 'run'); sp.classList.add('float'); }, move === 'run' ? 1550 : 950);
   }
 
+  // うごきの 絵：ないとき・きがえ中は ふつうの 絵で かわりに する
+  const MOTION_FB = { blink: 'normal', walk1: 'normal', walk2: 'normal', puff: 'angry', yawn: 'sad' };
+  const motionOk = {};
   function setSprite(el, chara, pose, p) {
+    const o = p ? outfitOf(p) : null;
+    const motion = pose in MOTION_FB;
+    if (motion && (o || !motionOk[chara])) pose = MOTION_FB[pose];
     el.className = el.className.replace(/\b(chara|pose)-\w+/g, '').trim();
     el.classList.add('sprite', `chara-${chara}`, `pose-${pose}`);
-    const o = p ? outfitOf(p) : null;
-    el.style.backgroundImage = o ? `url("${spriteURL(o.img)}")` : '';
+    el.style.backgroundImage = o ? `url("${spriteURL(o.img)}")` : (pose in MOTION_FB ? `url("${spriteURL(`motion_${chara}.png`)}")` : '');
+  }
+  // まばたき・あるく
+  let blinkOn = false, walkFrame = null, walkTimer = null;
+  const drawActor = () => { if (S) setSprite($('g-sprite'), S.chara, currentPose(), S); };
+  function blink() {
+    if (!S || S.sleeping || S.outing || mode || walkFrame || !motionOk[S.chara] || currentPose() !== 'normal') return;
+    blinkOn = true; drawActor();
+    setTimeout(() => { blinkOn = false; drawActor(); }, 170);
+  }
+  function walkAnim(ms) {
+    if (!S || !motionOk[S.chara] || outfitOf(S)) return false;
+    clearInterval(walkTimer);
+    walkFrame = 'walk1'; drawActor();
+    walkTimer = setInterval(() => { walkFrame = walkFrame === 'walk1' ? 'walk2' : 'walk1'; drawActor(); }, 260);
+    setTimeout(() => { clearInterval(walkTimer); walkFrame = null; drawActor(); }, ms);
+    return true;
   }
 
   function render() {
@@ -3787,7 +3836,9 @@
     renderTabs();
     const pose = currentPose();
     setSprite($('g-sprite'), S.chara, pose, S);
-    if (mode === 'bath' && bathPose && bathOk[S.chara]) $('g-sprite').style.backgroundImage = `url("${spriteURL(BATH_SHEETS[S.chara])}")`;
+    const bp = mode === 'bath' && bathPose && bathOk[S.chara];
+    $('room').classList.toggle('bath-pics', !!bp);
+    if (bp && !$('bath-pic').src.endsWith(bathSrc(S.chara, bathPose))) $('bath-pic').src = bathSrc(S.chara, bathPose);
     renderPlace();
     applyDecor();
     applyWeather();
@@ -4143,6 +4194,7 @@
       }
       if (sec % 60 === 0) { checkFight(); maybeCallTalk(); bigChecks(); }
       if (Math.random() < 0.05) wander();
+      else if (Math.random() < 0.22) blink();
       // なつくと 口数が ふえる（なつき度が たかいほど よく はなす）
       const every = S.affection >= 70 ? 15 : S.affection >= 30 ? 25 : 40;
       if (sec % every === 0 && !$('bubble').classList.contains('show') && !talking && !$('modal').classList.contains('show')) {
@@ -4227,11 +4279,13 @@
     });
   }
   function prepareSprites() {
-    Object.entries(BATH_SHEETS).forEach(([k, src]) => {
+    Object.keys(CHARAS).forEach((k) => {
       const im = new Image();
-      im.onload = () => { bathOk[k] = true; };
-      im.onerror = () => {};
-      im.src = src;
+      im.onload = () => { bathOk[k] = true; BATH_KEYS.forEach((b) => { new Image().src = bathSrc(k, b); }); };
+      im.src = bathSrc(k, 'soak');
+      const mi = new Image();
+      mi.onload = () => { cutout(`motion_${k}.png`).then(() => { motionOk[k] = true; }); };
+      mi.src = `motion_${k}.png`;
     });
     Promise.all(Object.entries(CHARAS).map(([k, c]) => cutout(c.img).then((u) => (u ? `.scene .sprite.chara-${k}, .pet-tab .sprite.chara-${k} { background-image: url("${u}"); }` : null))))
       .then((rules) => {
