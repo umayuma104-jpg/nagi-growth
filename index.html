@@ -574,6 +574,61 @@
   .cook-result .ic { font-size: 72px; display: block; }
   .item.sel { outline: 3px solid var(--gold); background: #fff6dc; }
   .decor-h { font-size: 13px; color: var(--sub); margin: 10px 0 6px; text-align: left; }
+  /* ---- のうりょく・イベント・アルバムなど ---- */
+  .abil-list { display: grid; gap: 10px; margin-bottom: 12px; }
+  .abil { display: grid; grid-template-columns: 30px 70px 1fr 44px 34px; gap: 6px; align-items: center; font-size: 14px; }
+  .abil .ic { font-size: 22px; text-align: center; }
+  .abil .bar { height: 10px; }
+  .abil b { text-align: right; font-variant-numeric: tabular-nums; }
+  .abil .rk { font-family: var(--mincho); font-weight: 800; font-size: 18px; color: var(--gold-d); }
+  .novel { text-align: left; }
+  .novel .sprite { width: 170px; height: 170px; margin: 0 auto 6px; background-color: transparent !important; }
+  .novel .who { display: inline-block; background: var(--navy-2); color: var(--gold-l); border-radius: 8px 8px 0 0; padding: 3px 12px; font-size: 13px; }
+  .novel .txt { background: #fff; border: 1.5px solid var(--gold); border-radius: 0 12px 12px 12px; padding: 12px 14px; min-height: 76px; font-size: 15px; line-height: 1.7; margin-bottom: 12px; white-space: pre-wrap; }
+  .novel .narr { border-radius: 12px; background: #f7f2e4; color: #5b5470; }
+  .choices-ev { display: grid; gap: 8px; margin-bottom: 4px; }
+  .choices-ev button { background: #fff; border: 1.5px solid var(--gold); border-radius: 12px; text-align: left; padding: 10px 14px; }
+  .letter { background: #fffdf6 repeating-linear-gradient(#fffdf6 0 29px, #eadfc4 29px 30px); border: 1px solid #e0d3b0; border-radius: 6px;
+    padding: 14px 16px; font-size: 15px; line-height: 30px; white-space: pre-wrap; text-align: left; margin-bottom: 12px; box-shadow: 0 3px 8px rgba(60,50,30,.12); }
+  .album-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .album-photos img { width: 100%; border-radius: 8px; display: block; box-shadow: var(--shadow); }
+  .zk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; font-size: 26px; text-align: center; }
+  .zk-grid span { background: #fff; border-radius: 10px; padding: 4px 0; border: 1px solid #eadcb8; }
+  .zk-grid span.no { filter: grayscale(1); opacity: .35; }
+  .scroll-box { max-height: 50vh; overflow-y: auto; margin-bottom: 12px; text-align: left; }
+  .line-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .line-list li { padding: 5px 2px; border-bottom: 1px dashed #eadcb8; }
+  .login-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 6px 0 12px; }
+  .login-row div { background: #fff; border: 1px solid #eadcb8; border-radius: 10px; padding: 6px 0; font-size: 11px; text-align: center; line-height: 1.4; }
+  .login-row div.done { background: var(--gold-l); }
+  .login-row div.today { outline: 2px solid var(--navy-2); }
+  .mission { background: #fff; border: 1px solid #eadcb8; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 14px; text-align: left; }
+  .mission .bar { height: 8px; margin: 6px 0 2px; }
+  .mission button { padding: 6px 12px; font-size: 13px; }
+  textarea.code { width: 100%; height: 120px; font-size: 11px; border-radius: 10px; border: 1.5px solid var(--cream-2); padding: 8px; font-family: monospace; }
+  .badges .fight-badge { background: #ffe1e1; color: #b8455a; cursor: pointer; }
+  .badges .ev-badge { background: #e6f0ff; cursor: pointer; }
+  .scene .wx { display: none; }
+  .scene.wx-rain .wx-rain, .scene.wx-snow .wx-snow { display: inline; }
+  .wx-rain line { animation: rainfall .5s linear infinite; }
+  .wx-snow circle { animation: snowfall 3.5s linear infinite; }
+  @keyframes rainfall { from { transform: translateY(-30px); } to { transform: translateY(30px); } }
+  @keyframes snowfall { from { transform: translateY(-50px); } to { transform: translateY(60px); } }
+  .scene.wx-cloud:not(.tod-night), .scene.wx-rain:not(.tod-night), .scene.wx-snow:not(.tod-night) { --sky1: #9aa6b5; --sky2: #d4dae1; }
+  #wx-out { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .scene.away.wx-rain #wx-out { display: block; background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(255,255,255,.45) 14px 15px); background-size: 60px 60px; animation: rainbg .4s linear infinite; }
+  .scene.away.wx-snow #wx-out { display: block; background-image: radial-gradient(#fff 2px, transparent 3px); background-size: 40px 40px; animation: snowbg 4s linear infinite; }
+  @keyframes rainbg { to { background-position: -16px 60px; } }
+  @keyframes snowbg { to { background-position: 20px 160px; } }
+  .dock { gap: 2px; }
+  .dock button { width: 50px; font-size: 10.5px; white-space: nowrap; letter-spacing: -.5px; }
+  .dock button .ic { width: 42px; height: 42px; }
+  .go-out { right: 104px; width: 58px; }
+  @media (max-width: 360px) { .dock button { width: 46px; } .go-out { right: 92px; } }
+  .stage .actions button { padding: 3px 10px 3px 4px; }
+  .stage .actions button .ic { width: 28px; height: 28px; font-size: 16px; }
+  .stage .actions { gap: 4px; }
+  .stage .actions button[hidden] { display: none; }
   body.in-game .toast { top: calc(54px + env(safe-area-inset-top, 0px)); }
   .log-pop { position: absolute; left: 10px; right: 10px; top: calc(54px + env(safe-area-inset-top, 0px)); z-index: 6; max-height: 70%; overflow-y: auto; color: var(--ink); }
   .log-pop[hidden] { display: none; }
@@ -638,6 +693,13 @@
         <g class="stars" fill="#fff"><circle cx="52" cy="130" r="1.6"/><circle cx="96" cy="150" r="1.2"/><circle cx="140" cy="124" r="1.8"/><circle cx="70" cy="200" r="1.1"/><circle cx="150" cy="190" r="1.3"/><circle cx="120" cy="248" r="1.5"/>
           <circle cx="138" cy="150" r="9" fill="#fff6cf"/></g>
         <path d="M32 300 Q70 268 104 290 T168 280 V330 H32Z" fill="#9fcf9a" opacity=".55"/>
+        <clipPath id="wclip"><rect x="32" y="106" width="136" height="224"/></clipPath>
+        <g class="wx wx-rain" clip-path="url(#wclip)" stroke="#e8f1ff" stroke-width="1.6" opacity=".8">
+          <line x1="44" y1="110" x2="40" y2="130"/><line x1="66" y1="150" x2="62" y2="170"/><line x1="88" y1="120" x2="84" y2="140"/><line x1="116" y1="160" x2="112" y2="180"/><line x1="140" y1="118" x2="136" y2="138"/><line x1="160" y1="170" x2="156" y2="190"/>
+          <line x1="50" y1="220" x2="46" y2="240"/><line x1="78" y1="260" x2="74" y2="280"/><line x1="126" y1="236" x2="122" y2="256"/><line x1="150" y1="276" x2="146" y2="296"/><line x1="60" y1="300" x2="56" y2="320"/><line x1="110" y1="300" x2="106" y2="320"/></g>
+        <g class="wx wx-snow" clip-path="url(#wclip)" fill="#fff">
+          <circle cx="46" cy="120" r="3"/><circle cx="80" cy="150" r="2.5"/><circle cx="120" cy="126" r="3"/><circle cx="152" cy="160" r="2.5"/><circle cx="60" cy="210" r="3"/><circle cx="100" cy="240" r="2.5"/>
+          <circle cx="140" cy="220" r="3"/><circle cx="70" cy="280" r="2.5"/><circle cx="130" cy="296" r="3"/><circle cx="160" cy="250" r="2"/></g>
         <rect x="96" y="106" width="8" height="224" fill="#7d5236"/><rect x="32" y="214" width="136" height="7" fill="#7d5236"/>
         <rect x="14" y="336" width="172" height="12" rx="3" fill="#6c452c"/>
         <path d="M14 86 H186 V106 Q160 118 134 106 Q100 120 66 106 Q40 118 14 106Z" style="fill:var(--cur2,#e9a9b8)"/>
@@ -722,6 +784,7 @@
         </svg>
         <div class="steam" style="left:10%;top:38%"></div><div class="steam" style="left:42%;top:30%;animation-delay:2s"></div><div class="steam" style="left:22%;top:46%;animation-delay:4s"></div>
       </div>
+      <div id="wx-out"></div>
       <div class="tint"></div>
       <div class="tubbox" id="tub-back"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d="M5 58 Q8 49 50 48 Q92 49 95 58Z" fill="#e9f0f4" stroke="#cdd8df" stroke-width=".6"/>
@@ -760,6 +823,9 @@
       <div class="sick-badge" id="sick-badge" hidden>🤒 びょうき</div>
       <div class="season-badge" id="season-badge" hidden></div>
       <div id="wish-badge" hidden></div>
+      <div class="fight-badge" id="fight-badge" hidden>💢 けんかちゅう</div>
+      <div class="ev-badge" id="ev-badge" hidden>💬 はなしたい みたい</div>
+      <div id="wx-badge"></div>
     </div>
     <div class="hint" id="hint" hidden><div id="hint-t"></div><div class="bar"><i id="hint-bar" style="width:0%"></i></div><button type="button" id="hint-x">やめる</button></div>
     <div class="bubble" id="bubble"></div>
@@ -773,7 +839,8 @@
 
     <div class="dock">
       <button type="button" id="btn-shop"><span class="ic">🏪</span>おみせ</button>
-      <button type="button" id="btn-diary"><span class="ic">📔</span>にっき</button>
+      <button type="button" id="btn-abil"><span class="ic">📊</span>のうりょく</button>
+      <button type="button" id="btn-diary"><span class="ic">📔</span>アルバム</button>
       <button type="button" id="btn-ach"><span class="ic">🏆</span>じっせき</button>
     </div>
     <button type="button" class="go-out" id="btn-out"><span class="ic">🗺️</span>おでかけ</button>
@@ -887,6 +954,51 @@
   const likedDecor = (p) => Object.values(G.decor.placed).filter((id) => FURNI_LIKE[p.chara].includes(id)).length;
   const decorMul = (p) => Math.max(0.7, 1 - 0.08 * likedDecor(p));
 
+  // ---- のうりょく（0〜999） ----
+  const ABIL = [
+    { key: 'tai', label: 'たいりょく', icon: '💪', color: '#f7a77c' },
+    { key: 'chi', label: 'ちりょく',   icon: '📘', color: '#7fb9e6' },
+    { key: 'mi',  label: 'みりょく',   icon: '💄', color: '#f08fb0' },
+    { key: 'kan', label: 'かんせい',   icon: '🎨', color: '#7fcca0' },
+  ];
+  const ABIL_START = { neko: { tai: 20, chi: 60, mi: 40, kan: 60 }, buta: { tai: 50, chi: 15, mi: 20, kan: 50 } };
+  const APT = { neko: { tai: 0.8, chi: 1.3, mi: 1, kan: 1.3 }, buta: { tai: 1.2, chi: 0.7, mi: 0.9, kan: 1.2 } };
+  const abilRank = (v) => v >= 700 ? 'S' : v >= 560 ? 'A+' : v >= 450 ? 'A' : v >= 360 ? 'B+' : v >= 280 ? 'B' : v >= 210 ? 'C+' : v >= 150 ? 'C' : v >= 100 ? 'D+' : v >= 50 ? 'D' : 'E';
+  // すごしかた（1日 それぞれ 2回まで）
+  const ACTIV = {
+    study: { icon: '📘', name: 'べんきょう', key: 'chi', base: 14 },
+    sport: { icon: '🏃', name: 'うんどう',   key: 'tai', base: 14 },
+    art:   { icon: '🎨', name: 'おえかき',   key: 'kan', base: 14 },
+    style: { icon: '💄', name: 'おしゃれ',   key: 'mi',  base: 14 },
+  };
+  const ACTIV_LIKE = { neko: { study: 5, art: 10, sport: -10, style: 0 }, buta: { study: -12, art: 5, sport: 8, style: -3 } };
+  const ACTIV_PER_DAY = 2;
+  const ENDING_DAY = 30;
+
+  // ---- てんき ----
+  const WX = { sun: { icon: '☀️', name: 'はれ' }, cloud: { icon: '☁️', name: 'くもり' }, rain: { icon: '☔', name: 'あめ' }, snow: { icon: '⛄', name: 'ゆき' } };
+  function weatherOf(d = new Date()) {
+    const k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 100003;
+    const r = (h % 100) / 100, m = d.getMonth() + 1;
+    if ([12, 1, 2].includes(m)) return r < 0.2 ? 'snow' : r < 0.3 ? 'rain' : r < 0.55 ? 'cloud' : 'sun';
+    if (m === 6) return r < 0.5 ? 'rain' : r < 0.75 ? 'cloud' : 'sun';
+    return r < 0.2 ? 'rain' : r < 0.4 ? 'cloud' : 'sun';
+  }
+
+  // ---- ログインボーナス・ミッション ----
+  const LOGIN = [50, 50, 60, 60, 70, 80, 100];
+  const MISSIONS = {
+    wish: { name: 'おねがいを 3回 かなえる', n: 3 }, cook: { name: 'りょうりを 2回 つくる', n: 2 }, out: { name: '3回 おでかけする', n: 3 },
+    study: { name: '「すごす」を 5回 する', n: 5 }, bath: { name: 'おふろに 3回 いれる', n: 3 }, game: { name: 'ミニゲームを 5回 あそぶ', n: 5 },
+    photo: { name: 'しゃしんを 2まい とる', n: 2 }, talk: { name: '3回 おはなしする', n: 3 }, together: { name: 'ふたりで 3回 あそぶ', n: 3 },
+    feed: { name: 'ごはんを 10回 あげる', n: 10 },
+  };
+  const MISSION_COINS = 40, MISSION_ALL = 50;
+
+  // ---- ずかん・アルバム ----
+  const PHOTO_KEY = 'ikusei-photos';
+
   // おねがい
   const WISH_MIN = 30;          // 30分いないに かなえる
   const WISHES_PER_DAY = 5;
@@ -968,6 +1080,12 @@
     { id: 'bond50',  icon: '👫', name: 'すこし なかよく',      desc: 'ふたりの仲が 50',               ok: (g) => g.bond >= 50 },
     { id: 'diary7',  icon: '📔', name: 'にっき 1週間',         desc: '7日ぶんの にっきが たまる',     ok: (g) => Object.values(g.pets).some((p) => Object.keys(p.diary || {}).length >= 7) },
     { id: 'season',  icon: '🎄', name: 'ぎょうじを たのしむ',  desc: 'きせつの ぎょうじを いっしょに すごす', ok: (g) => g.stats.season >= 1 },
+    { id: 'ending',  icon: '🎓', name: 'そつぎょう',           desc: 'エンディングを みる',           ok: (g) => g.endings.length >= 1 },
+    { id: 'abil500', icon: '📊', name: 'すくすく そだつ',      desc: 'のうりょくの どれかが Aランク',  ok: (g) => Object.values(g.pets).some((p) => Object.values(p.abil || {}).some((v) => v >= 450)) },
+    { id: 'test80',  icon: '💯', name: 'テスト がんばった',    desc: 'テストの へいきんが 80てん',    ok: (g) => g.stats.testBest >= 80 },
+    { id: 'letter',  icon: '✉️', name: 'おてがみ',             desc: 'てがみを もらう',               ok: (g) => g.letters.length >= 1 },
+    { id: 'peace',   icon: '🤝', name: 'なかなおり',           desc: 'けんかを なかなおり させる',    ok: (g) => g.stats.reconcile >= 1 },
+    { id: 'login7',  icon: '📅', name: 'まいにち あう',        desc: '7日 れんぞくで ひらく',         ok: (g) => g.login.best >= 7 },
     { id: 'cook1',   icon: '🍳', name: 'はじめての りょうり',  desc: 'りょうりを つくる',             ok: (g) => g.stats.cook >= 1 },
     { id: 'recipes', icon: '📖', name: 'レシピ コンプリート',  desc: 'ぜんぶの レシピを みつける',    ok: (g) => RECIPES.every(([id]) => g.recipes.includes(id)) },
     { id: 'wish10',  icon: '💭', name: 'おねがい かなえたい',  desc: 'おねがいを 10回 かなえる',      ok: (g) => g.stats.wish >= 10 },
@@ -1082,6 +1200,8 @@
     { id: 'med',   icon: '💊', label: 'くすり' },
     { id: 'photo', icon: '📷', label: 'しゃしん' },
     { id: 'cook',  icon: '🍳', label: 'りょうり' },
+    { id: 'talk',  icon: '💬', label: 'はなす' },
+    { id: 'activity', icon: '✏️', label: 'すごす' },
   ];
 
   // セリフ：{g}=語尾（なければ さいごに つく）、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
@@ -1142,6 +1262,35 @@
       tooMuch:    { any: ['…しつこいです{g}'] },
       petStop:    { any: ['…え、やだ{g}。もう いいです'] },
       bathIn:     { any: ['…あったかいです{g}', '…ふぅ{g}'] },
+      activ: {
+        study: ['…勉強は きらいじゃないです{g}', '…ここ、わかりました{g}'],
+        sport: ['…はしるの、いやです{g}。…はやいですけど', '…つかれました{g}'],
+        art:   ['…絵、かけました{g}。みます？', '…色、きれいに ぬれました{g}'],
+        style: ['…にあいます{g}？', '…べつに、きにしてないです{g}'],
+      },
+      activNo:    { any: ['…きょうは もう いいです{g}'] },
+      schoolBack: { any: ['…ただいま{g}。図書室で 本 かりてきました', '…ただいま{g}。授業、ふつうでした'] },
+      schoolGo:   { any: ['…いってきます{g}'] },
+      testGood:   { any: ['…まあ、こんな ものです{g}', '…がんばったので{g}'] },
+      testMid:    { any: ['…ふつうです{g}'] },
+      testBad:    { any: ['……みないでください{g}'] },
+      fight:      { any: ['…{o}とは はなしたく ないです{g}', '…しりません{g}'] },
+      sorry:      { any: ['…さっきは ごめんなさい{g}', '…わたしも、いいすぎました{g}'] },
+      togetherNo: { any: ['…いまは {o}と いたくないです{g}'] },
+      talkNone:   { any: ['…きょうは もう いっぱい はなしました{g}'] },
+      weather: {
+        sun:   ['…いい てんきです{g}', '…ひなたぼっこ したいです{g}'],
+        cloud: ['…くもってますね{g}'],
+        rain:  ['…あめですね{g}。図書館 びより', '…あめの 音、すきです{g}'],
+        snow:  ['…ゆき{g}。さむいです', '…ゆきだるま、つくりませんか{g}'],
+      },
+      mem: {
+        food:    ['…{p}って {m}が すきなんでしたよね{g}'],
+        subject: ['…{p}、{m}の 宿題 おわりました{g}？'],
+        animal:  ['…{p}は {m}派、でしたよね{g}'],
+        season:  ['…{p}の すきな {m}、まだですかね{g}'],
+        color:   ['…{m}、{p}の すきな 色ですよね{g}'],
+      },
       wish: {
         item:     ['…{i}、ほしいです{g}'],
         game:     ['…{i}、やりたいです{g}'],
@@ -1263,6 +1412,35 @@
       tooMuch:    { any: ['不快だから やめてくれる{g}？'] },
       petStop:    { any: ['不快だから やめてくれる{g}？'] },
       bathIn:     { any: ['えっとぉ、おふろ やだ{g}', 'は？ ぼく くさくないし{g}'] },
+      activ: {
+        study: ['えっとぉ、勉強 わかんない{g}。ぶつぶつ', '……ねてない{g}。ねてないし'],
+        sport: ['卓球の 練習{g}。ぼく つよいから', 'えっとぉ、汗 かいた{g}'],
+        art:   ['えっとぉ、TRPGの キャラ かいた{g}', 'えっとぉ、マップ つくった{g}'],
+        style: ['えっとぉ、ねぐせ なおした{g}…たぶん', 'メガネ ふいた{g}'],
+      },
+      activNo:    { any: ['えっとぉ、きょうは もう むり{g}'] },
+      schoolBack: { any: ['……がっこう つかれた{g}', 'えっとぉ、授業中 ねてた{g}'] },
+      schoolGo:   { any: ['えっとぉ、がっこう…{g}。ねむい'] },
+      testGood:   { any: ['あ〜〜!! ぼく やれば できるから{g}'] },
+      testMid:    { any: ['えっとぉ、まあまあ{g}。…ギリギリ'] },
+      testBad:    { any: ['……ぶつぶつ{g}。もう 一回 留年 とか むり'] },
+      fight:      { any: ['えっとぉ、{o}が わるい{g}。ぶつぶつ', '今 ぼくの 話 してたよね{g}？'] },
+      sorry:      { any: ['えっとぉ、ぼくも ごめん{g}。…コーラ のむ？', 'えっとぉ、まあ ゆるす{g}'] },
+      togetherNo: { any: ['は？ {o}とは あそばない{g}'] },
+      talkNone:   { any: ['えっとぉ、きょうは もう いい{g}。ねる'] },
+      weather: {
+        sun:   ['あつい{g}…', 'えっとぉ、まぶしい{g}'],
+        cloud: ['えっとぉ、くもり{g}。ねる'],
+        rain:  ['あめ{g}。ねる', 'えっとぉ、ゲーセン いきたい のに{g}'],
+        snow:  ['えっとぉ、ゆき{g}。さむい むり', 'こたつ ほしい{g}'],
+      },
+      mem: {
+        food:    ['えっとぉ、{p}って {m} すきなんだっけ{g}'],
+        subject: ['{p}、{m} とくい なんだっけ{g}。ぼく むり'],
+        animal:  ['えっとぉ、{p}は {m}派{g}。ぼくは コーラ派'],
+        season:  ['えっとぉ、{p}の すきな {m}、まだ{g}？'],
+        color:   ['えっとぉ、{m}って {p}の すきな 色{g}'],
+      },
       wish: {
         item:     ['えっとぉ、{i} ほしい{g}'],
         game:     ['{i} やろう{g}。ぼく つよいから'],
@@ -1374,6 +1552,17 @@
     g.recipes = g.recipes || [];
     g.decor = g.decor || { owned: ['cur_pink', 'rug_lav'], placed: { curtain: 'cur_pink', rug: 'rug_lav' } };
     g.stats.cook = g.stats.cook || 0;
+    ['study', 'talkEv', 'reconcile', 'testBest'].forEach((k) => { g.stats[k] = g.stats[k] || 0; });
+    g.memory = g.memory || {};
+    g.letters = g.letters || [];
+    g.zukan = g.zukan || { food: [], place: [], lines: { neko: [], buta: [] } };
+    g.endings = g.endings || [];
+    g.login = g.login || { streak: 0, last: '', best: 0 };
+    g.week = g.week || null;
+    g.fight = g.fight || null;
+    g.bgm = g.bgm !== false;
+    g.school = g.school !== false;
+    g.tests = g.tests || {};
     g.stats.wish = g.stats.wish || 0;
     g.notify = !!g.notify;
     g.player = g.player || '';
@@ -1389,6 +1578,10 @@
       p.sick = !!p.sick;
       p.outing = p.outing || null;
       p.wish = p.wish || null;
+      p.abil = p.abil || Object.assign({}, ABIL_START[p.chara]);
+      p.evSeen = p.evSeen || [];
+      p.studyLog = p.studyLog || {};
+      p.tests = p.tests || [];
       p.milestones = p.milestones || { 50: p.affection >= 50, 100: p.affection >= 100 };
     });
     return g;
@@ -1437,12 +1630,15 @@
 
   function dayKey(t = new Date()) { return `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`; }
   // 日付がかわったら おこづかい
+  let pendingLogin = null;
   function checkAllowance() {
     const k = dayKey();
     if (G.lastAllowance === k) return false;
     G.lastAllowance = k;
-    G.coins += DAILY_COINS;
-    addLog(`おこづかい ${DAILY_COINS}コインを もらった`);
+    const lb = loginBonus();
+    G.coins += lb.coins;
+    addLog(`ログインボーナス ${lb.coins}コインを もらった（${G.login.streak}日 れんぞく）`);
+    pendingLogin = lb.idx;
     return true;
   }
 
@@ -1662,6 +1858,7 @@
         break;
       }
       case 'bath': {
+        mission('bath');
         const gain = Math.max(0, Math.min(trait().bathGain, trait().cleanMax - S.clean));
         S.clean = clamp(S.clean + gain, 0, trait().cleanMax);
         if (trait().bathGain < 100) {
@@ -1676,6 +1873,7 @@
           diary(S, 'bath');
           fx('✨', 50, 45, { n: 8, spread: 160 });
           fulfillWish('bath');
+          gainAbil(S, 'mi', 3);
         }
         break;
       }
@@ -1752,9 +1950,28 @@
     };
     next();
   }
-  function openAch() {
+  function openAch(tab) {
+    const tabs = `<div class="tabs"><button type="button" data-ah="ach" class="${tab !== 'ms' ? 'sel' : ''}">じっせき</button><button type="button" data-ah="ms" class="${tab === 'ms' ? 'sel' : ''}">ミッション</button></div>`;
+    const bind = () => {
+      $('modal-card').querySelectorAll('[data-ah]').forEach((b) => { b.onclick = () => openAch(b.dataset.ah); });
+      $('ach-close').onclick = closeModal;
+    };
+    if (tab === 'ms') {
+      openModal(`<h2>🎯 こんしゅうの ミッション</h2>${tabs}${missionsHTML()}<button type="button" class="btn-sub" id="ach-close">とじる</button>`);
+      bind();
+      $('modal-card').querySelectorAll('[data-ms]').forEach((b) => {
+        b.onclick = () => {
+          const w = ensureWeek();
+          w.claimed.push(b.dataset.ms); G.coins += MISSION_COINS; sfx('coin');
+          if (!w.all && w.ids.every((id) => w.claimed.includes(id))) { w.all = true; G.coins += MISSION_ALL; toast(`🎁 ミッション コンプリート！ 🪙${MISSION_ALL}`); }
+          save(); render(); openAch('ms');
+        };
+      });
+      return;
+    }
     const got = ACHS.filter((a) => G.ach[a.id]).length;
-    openModal(`<h2>🏆 じっせき（${got}/${ACHS.length}）</h2>
+    setTimeout(bind, 0);
+    openModal(`<h2>🏆 じっせき（${got}/${ACHS.length}）</h2>${tabs}
       <ul class="ach-list">${ACHS.map((a) => `<li class="${G.ach[a.id] ? '' : 'lock'}"><span class="ic">${a.icon}</span>
         <span>${a.name}<small>${a.desc}${G.ach[a.id] ? ' ✔' : ''}</small></span></li>`).join('')}</ul>
       <p class="sheet-note">ひとつ たっせいするごとに 🪙${ACH_COINS}</p>
@@ -1777,6 +1994,9 @@
     const fav = game && trait().favGame === game;
     S.mood = clamp(S.mood + (fav ? 30 : 15));
     setTimeout(() => fulfillWish('game', game), 400);
+    mission('game');
+    const GA = { puzzle: ['chi', 6], pong: ['tai', 6], catch: ['tai', 4], janken: ['kan', 3] }[game];
+    if (GA) gainAbil(S, GA[0], GA[1]);
     diary(S, 'games', GAME_NAMES[game] || text);
     S.energy = clamp(S.energy - 10);
     care(3, 'play');
@@ -1914,6 +2134,7 @@
   function playTogether() {
     const other = Object.values(G.pets).find((x) => x !== S);
     if (!other) return;
+    if (G.fight) { say(line('togetherNo')); setTempPose(S.chara === 'neko' ? 'sad' : 'angry'); render(); return; }
     [S, other].forEach((p) => {
       p.mood = clamp(p.mood + 10);
       p.energy = clamp(p.energy - 8);
@@ -1923,6 +2144,7 @@
     care(2, 'together');
     G.stats.together++;
     setTimeout(() => fulfillWish('together'), 6000);
+    mission('together');
     const t = todayOf(G);
     t.bond = t.bond || 0;
     if (t.bond < BOND_PER_DAY && now() - (G.lastBondAt || 0) >= BOND_COOLDOWN_MIN * 60000) {
@@ -2042,7 +2264,7 @@
     const ids = Object.keys(G.pets);
     if (ids.length < 2 || talking) return false;
     if (ids.some((k) => G.pets[k].sleeping || G.pets[k].outing)) return false;
-    const talk = pickOne(TALKS[bondTier()]);
+    const talk = G.fight ? [[ids[0], LINES[ids[0]].fight.any[0]], [ids[1], LINES[ids[1]].fight.any[0]]] : pickOne(TALKS[bondTier()]);
     talking = true;
     G.stats.talk++;
     talk.forEach(([who, text], i) => {
@@ -2067,6 +2289,7 @@
     const h = new Date().getHours(), night = h >= 19 || h < 5;
     const list = [['bug', '🐛']];
     if (night) list.push(['thunder', '⚡'], ['ghost', '👻']);
+    if (weatherOf() === 'rain') list.push(['thunder', '⚡'], ['thunder', '⚡']);
     else if (Math.random() < 0.3) list.push(['thunder', '⚡']);
     const [kind, icon] = pickOne(list);
     say(`${icon} ${line('scared', kind)}`);
@@ -2163,11 +2386,12 @@
     const pref = trait().places;
     openModal(`<h2>🚶 どこに いく？</h2>
       <div class="game-list">${Object.entries(PLACES).map(([k, pl]) => `<button type="button" data-pl="${k}"><span class="ic">${pl.icon}</span>
-        <span>${pl.name}${pref[k] >= 15 ? ' 💗' : pref[k] < 0 ? ' 💦' : ''}<small>${pl.min}分くらい</small></span></button>`).join('')}</div>
+        <span>${pl.name}${pref[k] >= 15 ? ' 💗' : pref[k] < 0 ? ' 💦' : ''}<small>${k === 'park' && ['rain', 'snow'].includes(weatherOf()) ? `${WX[weatherOf()].name}で いけない` : `${pl.min}分くらい`}</small></span></button>`).join('')}</div>
       <p class="sheet-note">💗は すきな ばしょ、💦は にがてな ばしょ<br>${escapeHTML(S.name)}の おでかけは きょう あと${left}回</p>
       <button type="button" class="btn-sub" id="ot-close">やめる</button>`);
     $('ot-close').onclick = closeModal;
     $('modal-card').querySelectorAll('[data-pl]').forEach((b) => {
+      if (b.dataset.pl === 'park' && ['rain', 'snow'].includes(weatherOf())) b.disabled = true;
       b.onclick = () => {
         const k = b.dataset.pl, pl = PLACES[k];
         t.outs = (t.outs || 0) + 1;
@@ -2187,7 +2411,22 @@
     Object.values(G.pets).forEach((p) => { if (p.outing && now() >= p.outing.until) finishOuting(p); });
   }
   function finishOuting(p) {
+    if (p.outing.school) {
+      p.outing = null;
+      p.energy = clamp(p.energy - 15); p.hunger = clamp(p.hunger - 15);
+      gainAbil(p, 'chi', 8, false); gainAbil(p, 'tai', 3, false);
+      const tk = testKeyNow(); if (tk) p.studyLog[tk] = (p.studyLog[tk] || 0) + 1;
+      addLog('🏫 がっこうから かえってきた（ちりょく↑）', p);
+      diary(p, 'out', 'がっこう');
+      if (p === S) { say(line('schoolBack')); enterActor(); } else toast(`🏫 ${p.name}が がっこうから かえってきた`);
+      save(); render();
+      return;
+    }
     const k = p.outing.place, pl = PLACES[k];
+    if (!G.zukan.place.includes(k)) G.zukan.place.push(k);
+    mission('out');
+    const OA = { park: ['tai', 6], school: ['chi', 8], library: ['chi', 8], arcade: ['kan', 6], conbini: ['mi', 4] }[k];
+    if (OA) gainAbil(p, OA[0], OA[1], false);
     const pref = TRAITS[p.chara].places[k] || 0;
     p.outing = null;
     p.mood = clamp(p.mood + pref);
@@ -2317,6 +2556,7 @@
       try { url = cv.toDataURL('image/png'); } catch (e) { fail('この ひらきかたでは しゃしんが つくれないよ。<br>ホーム画面版（GitHub Pages）で ためしてね'); return; }
       G.stats.photo++;
       sfx('shutter');
+      mission('photo'); savePhoto(cv); gainAbil(S, 'mi', 2);
       say(text);
       openModal(`<h2>📷 しゃしん</h2>
         <img class="photo-img" src="${url}" alt="${escapeHTML(S.name)}の しゃしん">
@@ -2436,6 +2676,8 @@
   }
   // たべたあと（やさいがゆで びょうきが なおる・おねがい）
   function afterEat(it, itemId) {
+    if (!G.zukan.food.includes(itemId)) G.zukan.food.push(itemId);
+    if (it.kind === 'feed') mission('feed');
     if (it.heal && S.sick) {
       S.sick = false; G.stats.cured++;
       addLog(`${it.icon} ${it.name}で びょうきが なおった`); diary(S, 'cured');
@@ -2605,7 +2847,9 @@
     a.addEventListener('pointerup', up);
     a.addEventListener('pointercancel', () => { rub = null; });
     $('hint-x').addEventListener('click', () => { if (mode === 'bath') endBath(); else setMode(null); });
-    $('think').addEventListener('click', (e) => { e.stopPropagation(); if (S.wish) say(S.wish.text); });
+    $('think').addEventListener('click', (e) => { e.stopPropagation(); if (S.wish) say(S.wish.text); else if (pendingEv) startTalk(); });
+    $('fight-badge').addEventListener('click', openReconcile);
+    $('ev-badge').addEventListener('click', startTalk);
     $('think').addEventListener('pointerdown', (e) => e.stopPropagation());
     $('wish-badge').addEventListener('click', () => { if (S.wish) say(S.wish.text); });
   }
@@ -2668,7 +2912,7 @@
     const w = S.wish;
     if (!w || w.type !== type || (w.val && w.val !== val)) return;
     S.wish = null;
-    G.stats.wish++;
+    G.stats.wish++; mission('wish');
     G.coins += 10;
     S.mood = clamp(S.mood + 15);
     care(3, 'wish');
@@ -2713,7 +2957,7 @@
       const isNew = out !== 'nazo' && !G.recipes.includes(out);
       if (out !== 'nazo' && isNew) G.recipes.push(out);
       G.inv[out] = (G.inv[out] || 0) + 1;
-      G.stats.cook++;
+      G.stats.cook++; mission('cook');
       openModal(`<h2>🍳 りょうりちゅう…</h2><div class="cook-pot">🍲</div><p class="sheet-note">ぐつぐつ…</p>`);
       sfx('eat');
       setTimeout(() => {
@@ -2877,6 +3121,7 @@
     let icon = '', wish = false;
     if (!S.outing && !mode) {
       if (S.wish && !S.sleeping) { icon = S.wish.icon; wish = true; }
+      else if (pendingEv && !S.sleeping) { icon = '💬'; wish = true; }
       else if (S.sleeping) icon = '';
       else if (S.hunger <= 30) icon = '🍙';
       else if (S.energy <= 20) icon = '💤';
@@ -2890,6 +3135,580 @@
     const wb = $('wish-badge');
     wb.hidden = !S.wish || !!S.outing;
     if (S.wish) wb.textContent = `💭 ${S.wish.label}（あと${Math.max(1, Math.ceil((S.wish.until - now()) / 60000))}分）`;
+  }
+
+
+  // ================= ことばの しあげ（ナレーション用：ごびを かってに つけない） =================
+  const nfmt = (t, p) => fill(t, p).replace(/\{g\}/g, p.gobi || '').replace(/\{n\}/g, p.name);
+  const daysOf = (p) => Math.floor((now() - p.startedAt) / 86400000) + 1;
+  const otherOf = (p) => Object.values(G.pets).find((x) => x !== p) || null;
+
+  // ================= のうりょく =================
+  function gainAbil(p, key, base, show = true) {
+    if (!p.abil) return 0;
+    const v = Math.max(1, Math.round(base * APT[p.chara][key] * (p.mood >= 60 ? 1.2 : 1)));
+    p.abil[key] = Math.min(999, p.abil[key] + v);
+    if (show && p === S) {
+      const a = ABIL.find((x) => x.key === key);
+      setTimeout(() => fx(`${a.icon}+${v}`, 50, 18, { n: 1, spread: 10, size: 15, dur: 1500 }), 300);
+    }
+    return v;
+  }
+  function openAbil() {
+    const d = daysOf(S);
+    openModal(`<h2>📊 ${escapeHTML(S.name)}の のうりょく</h2>
+      <div class="abil-list">${ABIL.map((a) => `<div class="abil"><span class="ic">${a.icon}</span><span>${a.label}</span>
+        <div class="bar"><i style="width:${Math.min(100, S.abil[a.key] / 7)}%;background:${a.color}"></i></div><b>${S.abil[a.key]}</b><span class="rk">${abilRank(S.abil[a.key])}</span></div>`).join('')}</div>
+      <p class="sheet-note">「すごす」・あそび・おでかけ・がっこうで のびるよ<br>${S.ended ? '🎓 エンディング みたよ' : `🎓 エンディングまで あと ${Math.max(0, ENDING_DAY - d)}日`}</p>
+      ${S.tests.length ? `<div class="set-sec"><h3>💯 テストの きろく</h3>${S.tests.slice(-4).reverse().map((t) => `<p style="text-align:left;margin:0 0 4px">${t.label}：${t.scores.join(' / ')}（へいきん ${t.avg}）</p>`).join('')}</div>` : ''}
+      <div style="height:10px"></div><button type="button" class="btn-sub" id="ab-close">とじる</button>`);
+    $('ab-close').onclick = closeModal;
+  }
+  // すごす
+  function openActivity() {
+    if (S.sleeping || S.outing) return;
+    if (S.sick) { say(line('play', 'sick')); return; }
+    const t = todayOf(S); t.act = t.act || {};
+    const like = ACTIV_LIKE[S.chara];
+    openModal(`<h2>✏️ なにを する？</h2>
+      <div class="game-list">${Object.entries(ACTIV).map(([k, a]) => {
+        const ab = ABIL.find((x) => x.key === a.key), left = ACTIV_PER_DAY - (t.act[k] || 0);
+        return `<button type="button" data-ac="${k}" ${left <= 0 || S.energy < 15 ? 'disabled' : ''}><span class="ic">${a.icon}</span>
+          <span>${a.name}${like[k] >= 8 ? ' 💗' : like[k] <= -8 ? ' 💦' : ''}<small>${ab.label}が のびる・げんき-15（きょう あと${Math.max(0, left)}回）</small></span></button>`;
+      }).join('')}</div>
+      <p class="sheet-note">${S.energy < 15 ? 'げんきが たりないよ。ねかせてあげよう' : '💗は すきな こと（きげんが あがる）、💦は にがて'}</p>
+      <button type="button" class="btn-sub" id="ac-close">やめる</button>`);
+    $('ac-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-ac]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.ac, a = ACTIV[k];
+        t.act[k] = (t.act[k] || 0) + 1;
+        S.energy = clamp(S.energy - 15);
+        S.hunger = clamp(S.hunger - 8);
+        S.mood = clamp(S.mood + like[k]);
+        gainAbil(S, a.key, a.base);
+        if (k === 'study') { const tk = testKeyNow(); if (tk) S.studyLog[tk] = (S.studyLog[tk] || 0) + 1; }
+        care(2, 'activ');
+        G.stats.study++; mission('study');
+        diary(S, 'games', a.name);
+        addLog(`${a.icon} ${a.name}を した`);
+        closeModal();
+        setTempPose(like[k] > 0 ? 'happy' : like[k] < 0 ? 'sad' : 'normal', 2200); hop();
+        say(fmt(pickOne(LINES[S.chara].activ[k]), S));
+        checkAch(); save(); render();
+      };
+    });
+  }
+
+  // ================= がっこう・テスト =================
+  function isVacation(d) {
+    const v = (d.getMonth() + 1) * 100 + d.getDate();
+    return (v >= 720 && v <= 831) || v >= 1225 || v <= 107 || (v >= 325 && v <= 405);
+  }
+  function checkSchool() {
+    if (!G.school) return;
+    const d = new Date(), wd = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
+    if (wd === 0 || wd === 6 || isVacation(d) || h < 8.5 || h >= 15) return;
+    Object.values(G.pets).forEach((p) => {
+      if (p.outing || p.sick || p.schoolDay === dayKey()) return;
+      p.schoolDay = dayKey();
+      p.sleeping = false;
+      const end = new Date(); end.setHours(15, 30, 0, 0);
+      p.outing = { place: 'school', until: end.getTime(), school: true };
+      addLog('🏫 がっこうへ いった', p);
+      if (p === S) { say(line('schoolGo')); tempPose = null; }
+    });
+  }
+  const testRanges = () => SEASONS.find((x) => x.id === 'test').ranges;
+  function testKeyNow(d = new Date()) {
+    const v = (d.getMonth() + 1) * 100 + d.getDate();
+    const r = testRanges().find(([[fm, fd], [tm, td]]) => v >= fm * 100 + fd && v <= tm * 100 + td);
+    return r ? `${d.getFullYear()}-${r[0][0]}` : null;
+  }
+  function checkTest() {
+    const d = new Date();
+    for (const yy of [d.getFullYear(), d.getFullYear() - 1]) {
+      for (const [[fm], [tm, td]] of testRanges()) {
+        const key = `${yy}-${fm}`, end = new Date(yy, tm - 1, td);
+        const diff = (d - end) / 86400000;
+        if (diff >= 0 && diff < 6 && !G.tests[key]) {
+          G.tests[key] = true;
+          const start = new Date(yy, fm - 1, 1).getTime();
+          if (Object.values(G.pets).some((p) => p.startedAt < start)) { showTest(key, `${tm}月の テスト`, start); return; }
+        }
+      }
+    }
+  }
+  function showTest(key, label, start) {
+    const subs = ['こくご', 'すうがく', 'えいご'];
+    const rows = Object.values(G.pets).filter((p) => p.startedAt < start).map((p) => {
+      const st = p.studyLog[key] || 0;
+      const base = 22 + p.abil.chi / 14 + st * 7;
+      const scores = subs.map((sb, i) => clamp(Math.round(base + (Math.random() * 20 - 10) + (p.chara === 'neko' && i === 0 ? 10 : 0))));
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / 3);
+      p.tests.push({ label, scores, avg });
+      const coins = avg >= 80 ? 50 : avg >= 60 ? 30 : 10;
+      G.coins += coins;
+      G.stats.testBest = Math.max(G.stats.testBest, avg);
+      if (avg >= 60) gainAbil(p, 'chi', 10, false);
+      addLog(`💯 テスト へいきん ${avg}てん（🪙${coins}）`, p);
+      const ln = fmt(pickOne(LINES[p.chara][avg >= 75 ? 'testGood' : avg >= 50 ? 'testMid' : 'testBad'].any), p);
+      return `<div class="mission"><b>${escapeHTML(p.name)}</b>（べんきょう ${st}回）<br>${subs.map((sb, i) => `${sb} <b>${scores[i]}</b>`).join('　')}<br>へいきん <b>${avg}</b>てん　🪙+${coins}<br>「${escapeHTML(ln)}」</div>`;
+    }).join('');
+    const show = () => {
+      openModal(`<h2>💯 ${label}の けっか</h2>${rows}<p class="sheet-note">テストきかん中に「べんきょう」すると てんすうが あがるよ</p>
+        <button type="button" class="btn-main" id="ts-ok">とじる</button>`);
+      $('ts-ok').onclick = closeModal;
+      checkAch(); save(); render();
+    };
+    if ($('modal').classList.contains('show')) setTimeout(show, 4000); else show();
+  }
+
+  // ================= エンディング =================
+  const ENDINGS = {
+    neko: {
+      together: ['ずっと いっしょ', ['そつぎょうしきの あと、{n}は めずらしく 自分から はなしかけてきた。', '「…{p}、これからも ここに いても いいですか{g}」', '「べつに、さみしいとか じゃないです。…ちょっとだけ、です」', '{n}は そっぽを むいたまま、しっぽだけ ゆらしていた。']],
+      chi:      ['本に かこまれて', ['{n}は 大学に すすんで、図書館で アルバイトを はじめた。', '「本に かこまれてると、おちつくんです{g}」', '「…ときどき、かえってきても いいですか{g}」']],
+      kan:      ['えかきさん', ['{n}の 絵が ちいさな コンテストで 賞を とった。', '「…べつに、たいした ことないです{g}」', 'そう いいながら、賞状を いちばん みえる ところに かざっていた。']],
+      tai:      ['はやあし', ['歩くのが はやい {n}は、陸上部に さそわれた。', '「…いやです{g}。はしるの、すきじゃないので」', '…でも 大会の 日、いちばんに ゴールしたのは {n}だった。']],
+      mi:       ['みんなの あこがれ', ['おしゃれに なった {n}は、学校で ちょっとした 有名人に なった。', '「…みんな、うるさいです{g}」', '「{p}が いちばん、うるさくないです」']],
+      distant:  ['すこし とおい', ['{n}は そつぎょうして、ひとりぐらしを はじめた。', '「…おせわに なりました{g}」', 'ぺこりと 頭を さげて、ふりかえらずに 歩いていった。……また、会えるだろうか。']],
+    },
+    buta: {
+      together: ['ずっと いっしょ', ['そつぎょうしきの 日、{n}は いつもより 早く おきた。', '「えっとぉ、{p}。ぼく、ここに いても いい{g}？」', '「べつに さみしいとか じゃないし。…ぶつぶつ」', 'コーラを 2本 もって、となりに すわった。']],
+      tai:      ['卓球の ほし', ['{n}は 卓球の 大会で 優勝した。', '「ほらね{g}。ぼく つよいから」', '「…{p}が おうえん してたの、みえてた{g}」']],
+      kan:      ['ゲームマスター', ['{n}の つくった TRPGの シナリオが 話題に なった。', '「えっとぉ、ぼくが GMね{g}。ずっと」', '「{p}も プレイヤーで 参加して{g}」']],
+      chi:      ['まさかの 合格', ['あの {n}が、なんと 大学に 合格した。', '「えっとぉ、ぼく やれば できるから{g}」', '「…{p}の おかげ、とか 言わないし{g}」']],
+      mi:       ['イメチェン', ['ねぐせを なおした {n}は、ちょっとだけ モテた。', '「あ〜〜!! ぼくの 時代{g}」', '…3日で ねぐせは もどった。']],
+      distant:  ['ばらばら', ['{n}は そつぎょうして、どこかへ いってしまった。', '「えっとぉ、じゃあね{g}」', 'のこされた コーラの 空きかんが、ころころ ころがった。']],
+    },
+  };
+  function endingType(p) {
+    if (p.affection >= 80 && (Object.keys(G.pets).length < 2 || G.bond >= 60)) return 'together';
+    if (p.affection < 30) return 'distant';
+    return ABIL.map((a) => a.key).sort((a, b) => p.abil[b] - p.abil[a])[0];
+  }
+  function checkEnding() {
+    if (S.ended || S.outing || daysOf(S) < ENDING_DAY || $('modal').classList.contains('show')) return;
+    S.ended = true;
+    const type = endingType(S);
+    const id = `${S.chara}:${type}`;
+    if (!G.endings.includes(id)) G.endings.push(id);
+    addLog('🎓 エンディングを むかえた');
+    playEnding(S, type, true);
+    checkAch(); save();
+  }
+  function playEnding(p, type, first) {
+    const [title, pages] = ENDINGS[p.chara][type];
+    let i = 0;
+    const page = () => {
+      if (i >= pages.length) {
+        openModal(`<div class="milestone"><h2>🎓 ENDING</h2><div class="sprite chara-${p.chara} pose-${type === 'distant' ? 'sad' : 'happy'}"></div>
+          <p style="font-family:var(--mincho);font-size:22px;margin:4px 0">「${title}」</p>
+          <p style="color:var(--sub);font-size:13px">${first ? 'これからも いっしょに すごせるよ' : ''}</p>
+          <button type="button" class="btn-main" id="en-ok">${first ? 'これからも そだてる' : 'とじる'}</button></div>`);
+        $('en-ok').onclick = closeModal;
+        sfx('happy');
+        return;
+      }
+      const t = nfmt(pages[i], p), speech = t.startsWith('「');
+      openModal(`<div class="novel"><h2>🎓 ${escapeHTML(p.name)}の これから</h2>
+        <div class="sprite chara-${p.chara} pose-${speech ? (type === 'distant' ? 'normal' : 'happy') : 'normal'}"></div>
+        ${speech ? `<span class="who">${escapeHTML(p.name)}</span>` : ''}<div class="txt ${speech ? '' : 'narr'}">${escapeHTML(t)}</div>
+        <button type="button" class="btn-main" id="en-next">つぎへ ▶</button></div>`);
+      $('en-next').onclick = () => { i++; page(); };
+    };
+    page();
+  }
+
+  // ================= はなす（えらぶ イベント） =================
+  const MEMQ = {
+    food:    ['あまいもの', 'からいもの', 'ラーメン', 'おにぎり'],
+    subject: ['こくご', 'すうがく', 'えいご', 'たいいく'],
+    animal:  ['いぬ', 'ねこ', 'どっちも'],
+    season:  ['はる', 'なつ', 'あき', 'ふゆ'],
+    color:   ['ピンク', 'みずいろ', 'くろ', 'きいろ'],
+  };
+  // c: えらびしの [もじ, なつき, きげん, こたえ, おまけ]
+  const EVENTS = {
+    neko: [
+      { id: 'food', mem: 'food', pages: ['…{p}って、なにが すきなんですか{g}', '…たべもの、です'], reply: '…{m}ですか{g}。おぼえておきます' },
+      { id: 'subject', mem: 'subject', pages: ['…{p}、すきな 教科 あります{g}？'], reply: '…{m}{g}。ふーん', special: { こくご: '…私も こくご、すきです{g}' } },
+      { id: 'animal', mem: 'animal', pages: ['…{p}は いぬ派ですか、ねこ派ですか{g}'], reply: '…そうですか{g}', special: { ねこ: '…ふふ{g}。そうですか' } },
+      { id: 'season', mem: 'season', pages: ['…すきな きせつ、あります{g}？'], reply: '…{m}{g}。いいですね', special: { ふゆ: '…私も ふゆ、すきです{g}。たんじょうび あるので' } },
+      { id: 'color', mem: 'color', minAff: 20, pages: ['…{p}の すきな 色は{g}？'], reply: '…{m}{g}。おぼえました', special: { くろ: '…私の 服と おなじですね{g}' } },
+      { id: 'book', minAff: 30, pages: ['…いま よんでる 本、きになります{g}？'], c: [['きになる', 3, 5, '…ミステリーです{g}。こんど かします'], ['べつに', 0, -5, '…そうですか{g}']] },
+      { id: 'bug', night: true, pages: ['…さっき、虫が いた 気が します{g}'], c: [['さがしてあげる', 3, 5, '…ありがとうございます{g}。…いなかったら いいです'], ['きのせいだよ', 1, 3, '…ほんとですか{g}'], ['うしろに いるよ', -2, -10, 'え、やだ{g}!! ……うそですよね']] },
+      { id: 'pair', pair: true, pages: ['…{o}って、いつも ああなんですか{g}'], c: [['いいところ あるよ', 1, 0, '…まあ、そうかも{g}', { bond: 4 }], ['たしかに', 0, 3, '…ですよね{g}', { bond: -2 }]] },
+      { id: 'future', minAff: 60, pages: ['…{p}は、しょうらい なにに なりたいですか{g}'], c: [['まだ わからない', 3, 3, '…私も です{g}。いっしょですね'], ['ゆめが ある', 2, 3, '…いいですね{g}。おうえん します']] },
+      { id: 'draw', minAff: 40, pages: ['…{p}の 絵、かいても いいですか{g}'], c: [['いいよ', 3, 8, '…じっと しててください{g}。……できました', { abil: ['kan', 10] }], ['はずかしい', 1, 0, '…そうですか{g}。じゃあ、こっそり かきます']] },
+    ],
+    buta: [
+      { id: 'food', mem: 'food', pages: ['えっとぉ、{p}の すきな たべもの なに{g}？'], reply: 'ふーん{g}。{m}ね。ぼくは コーラ', special: { ラーメン: 'あ〜〜!! わかってる{g}' } },
+      { id: 'subject', mem: 'subject', pages: ['えっとぉ、{p} 勉強 すき{g}？ なんの 教科'], reply: 'えっとぉ、{m}{g}。ぼく ぜんぶ むり' },
+      { id: 'animal', mem: 'animal', pages: ['えっとぉ、いぬと ねこ どっち{g}？'], reply: 'ふーん{g}' },
+      { id: 'season', mem: 'season', pages: ['えっとぉ、すきな きせつ ある{g}？'], reply: 'えっとぉ、{m}{g}。ぼくは なつ。たんじょうび だから', special: { なつ: 'あ〜〜!! なつ わかってる{g}' } },
+      { id: 'color', mem: 'color', minAff: 20, pages: ['えっとぉ、すきな 色 なに{g}？'], reply: '{m}{g}。ふーん' },
+      { id: 'trpg', minAff: 30, pages: ['えっとぉ、TRPG やる{g}？ ぼくが GMね'], c: [['やる！', 3, 10, 'あ〜〜!! わかってる{g}', { abil: ['kan', 8] }], ['ルールが わからない', 1, 0, 'えっとぉ、おしえる{g}。3時間 かかるけど'], ['やらない', 0, -8, '不快だから やめてくれる{g}？']] },
+      { id: 'money', pages: ['お金 ほしい{g}'], c: [['コインを 10 あげる', 3, 8, 'あ〜〜!! {p} わかってる{g}', { coins: -10 }], ['はたらこう', 0, -3, 'えっとぉ、むり{g}'], ['わたしも ほしい', 1, 0, 'だよね{g}']] },
+      { id: 'hair', pages: ['えっとぉ、ぼくの ねぐせ、どう{g}？'], c: [['かっこいい', 3, 5, 'ほらね{g}'], ['なおそう？', 0, -5, '今 ぼくの 話 してたよね{g}？ ばかにしてる？'], ['ちょっと かわいい', 2, 3, 'は？ …まあ いい{g}']] },
+      { id: 'pair', pair: true, pages: ['えっとぉ、{o}って ぼくの こと きらいなのかな{g}'], c: [['そんな ことないよ', 2, 3, 'えっとぉ、…ほんと{g}？', { bond: 4 }], ['わからない', 0, -3, 'ぶつぶつ{g}']] },
+      { id: 'future', minAff: 60, pages: ['えっとぉ、{p}。ぼく、そつぎょう できると おもう{g}？'], c: [['できるよ', 3, 5, 'あ〜〜!! {p} わかってる{g}'], ['がんばれば', 2, 0, 'えっとぉ、がんばる{g}。…たぶん', { abil: ['chi', 10] }]] },
+    ],
+  };
+  const EV_PER_DAY = 3;
+  function availableEvents(p) {
+    const tod = timeOfDay().id;
+    return EVENTS[p.chara].filter((ev) => !p.evSeen.includes(ev.id)
+      && (!ev.minAff || p.affection >= ev.minAff) && (!ev.night || tod === 'night' || tod === 'evening')
+      && (!ev.pair || Object.keys(G.pets).length >= 2) && (!ev.mem || true));
+  }
+  let pendingEv = false;
+  function startTalk() {
+    if (S.sleeping) { say(line('asleep')); return; }
+    if (S.outing) return;
+    const t = todayOf(S);
+    const list = availableEvents(S);
+    if ((t.ev || 0) >= EV_PER_DAY || !list.length) {
+      if ((t.ev || 0) >= EV_PER_DAY) say(line('talkNone'));
+      else idleTalk();
+      return;
+    }
+    t.ev = (t.ev || 0) + 1;
+    pendingEv = false;
+    playEvent(S, pickOne(list));
+  }
+  function playEvent(p, ev) {
+    let i = 0;
+    const box = (text, pose, extra = '') => `<div class="novel"><h2>💬 おはなし</h2><div class="sprite chara-${p.chara} pose-${pose}"></div>
+      <span class="who">${escapeHTML(p.name)}</span><div class="txt">${escapeHTML(text)}</div>${extra}</div>`;
+    const choices = ev.mem ? MEMQ[ev.mem].map((m) => [m, 2, 3, (ev.special && ev.special[m]) || ev.reply]) : ev.c;
+    const page = () => {
+      const text = fmt(ev.pages[i], p);
+      if (i < ev.pages.length - 1) {
+        openModal(box(text, 'normal', '<button type="button" class="btn-main" id="ev-next">つぎへ ▶</button>'));
+        $('ev-next').onclick = () => { i++; page(); };
+        return;
+      }
+      openModal(box(text, 'normal', `<div class="choices-ev">${choices.map((c, k) => `<button type="button" data-ch="${k}">${escapeHTML(c[0])}</button>`).join('')}</div>`));
+      $('modal-card').querySelectorAll('[data-ch]').forEach((b) => {
+        b.onclick = () => {
+          const [label, aff, mood, reply, extra] = choices[+b.dataset.ch];
+          p.evSeen.push(ev.id);
+          if (ev.mem) G.memory[ev.mem] = label;
+          if (aff > 0) care(aff, `ev-${ev.id}`); else if (aff < 0) p.affection = clamp(p.affection + aff);
+          p.mood = clamp(p.mood + mood);
+          if (extra) {
+            if (extra.bond) G.bond = clamp(G.bond + extra.bond);
+            if (extra.coins) G.coins = Math.max(0, G.coins + extra.coins);
+            if (extra.abil) gainAbil(p, extra.abil[0], extra.abil[1], false);
+          }
+          G.stats.talkEv++; mission('talk');
+          addLog(`💬 おはなしした（${label}）`);
+          const pose = mood > 0 ? 'happy' : mood < 0 ? (p.chara === 'neko' ? 'sad' : 'angry') : 'normal';
+          openModal(box(fmt(reply.replace(/\{m\}/g, label), p), pose, '<button type="button" class="btn-main" id="ev-end">とじる</button>'));
+          $('ev-end').onclick = () => { closeModal(); render(); };
+          sfx(mood >= 0 ? 'happy' : 'sad');
+          checkAch(); save();
+        };
+      });
+    };
+    page();
+  }
+  // ときどき むこうから はなしかけてくる
+  function maybeCallTalk() {
+    if (pendingEv || S.sleeping || S.outing || mode || (todayOf(S).ev || 0) >= EV_PER_DAY || !availableEvents(S).length) return;
+    if (Math.random() < 0.12) {
+      pendingEv = true;
+      say(S.chara === 'neko' ? fmt('…{p}、ちょっと いいですか{g}', S) : fmt('えっとぉ、{p}、きいて{g}', S));
+      render();
+    }
+  }
+
+  // ================= てがみ・プレゼント =================
+  function checkLetter() {
+    Object.values(G.pets).forEach((p) => {
+      if (p.affection < 60 || p.outing) return;
+      if (now() - (p.lastLetter || p.startedAt) < 2 * 86400000) return;
+      p.lastLetter = now();
+      const m = G.memory, other = otherOf(p);
+      const L = p.chara === 'neko'
+        ? ['{p}へ', '', 'いつも ありがとうございます。', '…べつに、いつも 思ってるわけじゃ ないです。',
+          m.food ? `{p}が すきな ${m.food}、こんど いっしょに たべたいです。` : 'こんど、図書館に いっしょに いきませんか。',
+          other ? `${other.name}さんは あいかわらずです。…でも、わるい 人じゃないです。` : '', '', '{n}より']
+        : ['{p}へ', '', 'えっとぉ、手紙とか かくの はじめて。', 'いつも ごはん ありがと。コーラは もっと ほしい。',
+          m.color ? `${m.color}の ペン かったから、それで かいてる。` : 'ぼくが GMの セッション、こんど 来て。',
+          other ? `${other.name}さんは ちょっと こわい。でも まあ いい。` : '', '', '{n}'];
+      const gift = pickOne([['cola', 'コーラ'], ['chocopie', '三角チョコパイ'], ['cookie', 'クッキー'], ['cake', 'ケーキ']]);
+      G.inv[gift[0]] = (G.inv[gift[0]] || 0) + 1;
+      G.coins += 20;
+      const text = L.filter((x, i) => x || i === 1 || i === L.length - 2).map((x) => nfmt(x, p)).join('\n');
+      const letter = { chara: p.chara, name: p.name, text, date: dayKey(), gift: `${ITEMS[gift[0]].icon}${gift[1]} と 🪙20` };
+      G.letters.push(letter);
+      addLog('✉️ てがみが とどいた', p);
+      const show = () => openLetter(letter);
+      if ($('modal').classList.contains('show')) setTimeout(show, 5000); else show();
+    });
+  }
+  function openLetter(l, back) {
+    openModal(`<h2>✉️ ${escapeHTML(l.name)}からの てがみ</h2><div class="letter">${escapeHTML(l.text)}</div>
+      <p class="sheet-note">おまけ：${l.gift}</p><button type="button" class="btn-main" id="lt-ok">${back ? 'もどる' : 'たいせつに する'}</button>`);
+    $('lt-ok').onclick = back ? () => openAlbum('letter') : closeModal;
+    sfx('happy'); checkAch(); save(); render();
+  }
+
+  // ================= けんか・なかなおり =================
+  const FIGHT_WHY = ['おやつの とりあい', 'テレビの チャンネル', 'いびきが うるさい', 'においが きになる', 'TRPGの ルール'];
+  function checkFight() {
+    const ps = Object.values(G.pets);
+    if (ps.length < 2) return;
+    if (G.fight) {
+      if (now() - G.fight.at > 24 * 3600000) { G.fight = null; G.bond = clamp(G.bond - 5); addLog('💢 けんかは いつのまにか おわった'); }
+      return;
+    }
+    if (ps.some((p) => p.sleeping || p.outing) || now() - (G.lastFight || 0) < 2 * 86400000 || G.bond >= 85) return;
+    if (Math.random() < 0.01) {
+      G.fight = { at: now(), why: pickOne(FIGHT_WHY) };
+      G.lastFight = now();
+      ps.forEach((p) => { p.mood = clamp(p.mood - 10); });
+      addLog(`💢 ${G.fight.why}で けんかした`);
+      toast(`💢 ふたりが けんかした！（${G.fight.why}）`);
+      say(line('fight'));
+      setTempPose(S.chara === 'neko' ? 'sad' : 'angry', 2500);
+      render();
+    }
+  }
+  function openReconcile() {
+    if (!G.fight) return;
+    const [a, b] = Object.values(G.pets);
+    const wait = G.fight.retryAt && now() < G.fight.retryAt;
+    const hasSnack = Object.keys(ITEMS).some((k) => ITEMS[k].kind === 'snack' && G.inv[k] > 0);
+    openModal(`<h2>💢 けんかちゅう</h2>
+      <p>${escapeHTML(a.name)}と ${escapeHTML(b.name)}が<br>「${G.fight.why}」で けんかしている…</p>
+      ${wait ? `<p class="sheet-note">いまは まだ むりそう。すこし じかんを おこう（あと${Math.ceil((G.fight.retryAt - now()) / 60000)}分）</p>`
+        : `<div class="game-list">
+        <button type="button" data-rc="talk"><span class="ic">👂</span><span>りゆうを きく<small>ふたりの仲が たかいほど うまくいく</small></span></button>
+        <button type="button" data-rc="snack" ${hasSnack ? '' : 'disabled'}><span class="ic">🍪</span><span>おやつを わけっこさせる<small>おやつを 1つ つかう（うまくいきやすい）</small></span></button>
+        <button type="button" data-rc="wait"><span class="ic">🕰️</span><span>そっとしておく<small>たまに うまくいく</small></span></button></div>`}
+      <button type="button" class="btn-sub" id="rc-close">とじる</button>`);
+    $('rc-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-rc]').forEach((bt) => {
+      bt.onclick = () => {
+        const k = bt.dataset.rc;
+        let rate = k === 'talk' ? (G.bond >= 30 ? 0.7 : 0.5) : k === 'snack' ? 0.85 : 0.3;
+        if (k === 'snack') { const sk = Object.keys(ITEMS).find((x) => ITEMS[x].kind === 'snack' && G.inv[x] > 0); G.inv[sk]--; }
+        if (Math.random() < rate) {
+          G.fight = null; G.bond = clamp(G.bond + 6); G.stats.reconcile++;
+          [a, b].forEach((p) => { p.mood = clamp(p.mood + 10); });
+          addLog('🤝 なかなおり した');
+          openModal(`<div class="milestone"><h2>🤝 なかなおり</h2>
+            <p>${escapeHTML(a.name)}「${escapeHTML(line('sorry', null, a))}」</p><p>${escapeHTML(b.name)}「${escapeHTML(line('sorry', null, b))}」</p>
+            <p style="color:var(--sub);font-size:13px">ふたりの仲 +6</p><button type="button" class="btn-main" id="rc-ok">よかった</button></div>`);
+          $('rc-ok').onclick = closeModal;
+          sfx('happy');
+        } else {
+          G.fight.retryAt = now() + 30 * 60000; G.bond = clamp(G.bond - 2);
+          openModal(`<h2>💢 だめだった…</h2><p>${escapeHTML(a.name)}「${escapeHTML(line('fight', null, a))}」</p>
+            <p class="sheet-note">30分くらい たったら もう一度 ためしてみよう</p><button type="button" class="btn-sub" id="rc-ok">とじる</button>`);
+          $('rc-ok').onclick = closeModal;
+          sfx('sad');
+        }
+        checkAch(); save(); render();
+      };
+    });
+  }
+
+  // ================= ログインボーナス・ミッション =================
+  function loginBonus() {
+    const y = dayKey(new Date(Date.now() - 86400000));
+    G.login.streak = G.login.last === y ? G.login.streak + 1 : 1;
+    G.login.last = dayKey();
+    G.login.best = Math.max(G.login.best || 0, G.login.streak);
+    const idx = (G.login.streak - 1) % 7;
+    const coins = LOGIN[idx];
+    if (idx === 6) G.inv.cake = (G.inv.cake || 0) + 1;
+    return { idx, coins };
+  }
+  function openLogin(idx) {
+    openModal(`<h2>📅 ログインボーナス</h2><p>${G.login.streak}日 れんぞく！</p>
+      <div class="login-row">${LOGIN.map((c, i) => `<div class="${i < idx ? 'done' : ''} ${i === idx ? 'done today' : ''}">${i + 1}日め<br>🪙${c}${i === 6 ? '<br>🍰' : ''}</div>`).join('')}</div>
+      <p class="sheet-note">きょうは 🪙${LOGIN[idx]}${idx === 6 ? ' と 🍰ケーキ' : ''}</p>
+      <button type="button" class="btn-main" id="lg-ok">うけとる</button>`);
+    $('lg-ok').onclick = () => { closeModal(); sfx('coin'); };
+  }
+  function weekKey(d = new Date()) {
+    const m = new Date(d); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+    return dayKey(m);
+  }
+  function ensureWeek() {
+    const k = weekKey();
+    if (G.week && G.week.key === k) return G.week;
+    let h = 3; for (const c of k) h = (h * 33 + c.charCodeAt(0)) % 99991;
+    const pool = Object.keys(MISSIONS).filter((id) => id !== 'together' || Object.keys(G.pets).length >= 2);
+    const ids = [];
+    while (ids.length < 3) { const id = pool[h % pool.length]; if (!ids.includes(id)) ids.push(id); h = (h * 7 + 13) % 99991; }
+    G.week = { key: k, ids, counts: {}, claimed: [], all: false };
+    return G.week;
+  }
+  function mission(id) {
+    if (!G) return;
+    const w = ensureWeek();
+    if (!w.ids.includes(id)) return;
+    w.counts[id] = (w.counts[id] || 0) + 1;
+    if (w.counts[id] === MISSIONS[id].n) toast(`🎯 ミッション「${MISSIONS[id].name}」たっせい！`);
+  }
+  function missionsHTML() {
+    const w = ensureWeek();
+    return `${w.ids.map((id) => {
+      const m = MISSIONS[id], c = Math.min(m.n, w.counts[id] || 0), done = c >= m.n, got = w.claimed.includes(id);
+      return `<div class="mission">${m.name}<div class="bar"><i style="width:${c / m.n * 100}%;background:var(--gold)"></i></div>
+        <small>${c}/${m.n}</small> ${got ? '✔ うけとった' : done ? `<button type="button" class="btn-main" data-ms="${id}" style="width:auto">🪙${MISSION_COINS} うけとる</button>` : ''}</div>`;
+    }).join('')}
+      <div class="mission">🎁 3つ ぜんぶ うけとると 🪙${MISSION_ALL} ${w.all ? '✔' : ''}</div>
+      <p class="sheet-note">ミッションは まいしゅう 月曜日に かわるよ</p>`;
+  }
+
+  // ================= アルバム（にっき・しゃしん・てがみ・ずかん・エンディング） =================
+  const loadPhotos = () => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || []; } catch (e) { return []; } };
+  function savePhoto(cv) {
+    try {
+      const t = document.createElement('canvas'); t.width = 240; t.height = 304;
+      t.getContext('2d').drawImage(cv, 0, 0, 240, 304);
+      const list = loadPhotos();
+      list.push({ d: dayKey(), name: S.name, url: t.toDataURL('image/jpeg', 0.8) });
+      while (list.length > 24) list.shift();
+      localStorage.setItem(PHOTO_KEY, JSON.stringify(list));
+    } catch (e) {}
+  }
+  function openAlbum(tab = 'diary') {
+    const tabs = [['diary', 'にっき'], ['photo', 'しゃしん'], ['letter', 'てがみ'], ['zukan', 'ずかん'], ['ending', 'エンド']];
+    let body = '';
+    if (tab === 'diary') {
+      const W = ['日', '月', '火', '水', '木', '金', '土'];
+      const keys = Object.keys(S.diary || {}).sort((a, b) => dayNum(b) - dayNum(a)).slice(0, 14);
+      body = keys.length ? `<ul class="diary">${keys.map((k) => {
+        const [y, m, d] = k.split('-').map(Number);
+        return `<li><h3>${m}月${d}日（${W[new Date(y, m - 1, d).getDay()]}）</h3>${escapeHTML(diaryText(S, S.diary[k]))}</li>`;
+      }).join('')}</ul>` : '<div class="empty-box">まだ にっきは ないよ</div>';
+    } else if (tab === 'photo') {
+      const ph = loadPhotos().slice().reverse();
+      body = ph.length ? `<div class="scroll-box"><div class="album-photos">${ph.map((x, i) => `<img src="${x.url}" alt="${escapeHTML(x.name)} ${x.d}" data-ph="${i}">`).join('')}</div></div>`
+        : '<div class="empty-box">「しゃしん」で とると ここに のこるよ</div>';
+    } else if (tab === 'letter') {
+      body = G.letters.length ? `<div class="game-list">${G.letters.slice().reverse().map((l, i) => `<button type="button" data-lt="${G.letters.length - 1 - i}"><span class="ic">✉️</span><span>${escapeHTML(l.name)}から<small>${l.date.replace(/-/g, '/')}</small></span></button>`).join('')}</div>`
+        : '<div class="empty-box">なつき度が 60を こえると てがみが とどくかも</div>';
+    } else if (tab === 'zukan') {
+      const foods = Object.keys(ITEMS).filter((k) => ITEMS[k].kind !== 'med');
+      const lines = G.zukan.lines[S.chara] || [];
+      body = `<div class="scroll-box"><div class="decor-h">たべもの（${foods.filter((k) => G.zukan.food.includes(k)).length}/${foods.length}）</div>
+        <div class="zk-grid">${foods.map((k) => `<span class="${G.zukan.food.includes(k) ? '' : 'no'}" title="${G.zukan.food.includes(k) ? ITEMS[k].name : '？？？'}">${ITEMS[k].icon}</span>`).join('')}</div>
+        <div class="decor-h">いった ばしょ（${G.zukan.place.length}/${Object.keys(PLACES).length}）</div>
+        <div class="zk-grid">${Object.entries(PLACES).map(([k, pl]) => `<span class="${G.zukan.place.includes(k) ? '' : 'no'}">${pl.icon}</span>`).join('')}</div>
+        <div class="decor-h">${escapeHTML(S.name)}の セリフ（${lines.length}こ）</div>
+        <ul class="line-list">${lines.slice().reverse().map((t) => `<li>「${escapeHTML(t)}」</li>`).join('')}</ul></div>`;
+    } else {
+      const all = Object.entries(ENDINGS).flatMap(([c, e]) => Object.keys(e).map((k) => [c, k]));
+      body = `<div class="game-list">${all.map(([c, k]) => {
+        const seen = G.endings.includes(`${c}:${k}`);
+        return `<button type="button" data-en="${c}:${k}" ${seen ? '' : 'disabled'}><span class="ic">${seen ? '🎓' : '❓'}</span><span>${seen ? ENDINGS[c][k][0] : '？？？'}<small>${CHARAS[c].label}</small></span></button>`;
+      }).join('')}</div><p class="sheet-note">${ENDING_DAY}日めに エンディング。そだてかたで かわるよ</p>`;
+    }
+    openModal(`<h2>📔 アルバム</h2><div class="tabs">${tabs.map(([k, n]) => `<button type="button" data-at="${k}" class="${k === tab ? 'sel' : ''}">${n}</button>`).join('')}</div>
+      ${body}<button type="button" class="btn-sub" id="al-close">とじる</button>`);
+    $('al-close').onclick = closeModal;
+    const mc = $('modal-card');
+    mc.querySelectorAll('[data-at]').forEach((b) => { b.onclick = () => openAlbum(b.dataset.at); });
+    mc.querySelectorAll('[data-lt]').forEach((b) => { b.onclick = () => openLetter(G.letters[+b.dataset.lt], true); });
+    mc.querySelectorAll('[data-en]').forEach((b) => { b.onclick = () => { const [c, k] = b.dataset.en.split(':'); const p = G.pets[c] || S; playEnding(p.chara === c ? p : S, k, false); }; });
+    mc.querySelectorAll('[data-ph]').forEach((b) => { b.onclick = () => openModal(`<h2>📷 しゃしん</h2><img class="photo-img" src="${b.src}" alt=""><button type="button" class="btn-sub" id="pv-back">もどる</button>`) || ($('pv-back').onclick = () => openAlbum('photo')); });
+  }
+  function recordLine(text) {
+    if (!G || !S || !text) return;
+    const L = G.zukan.lines[S.chara] || (G.zukan.lines[S.chara] = []);
+    if (!L.includes(text)) { L.push(text); if (L.length > 400) L.shift(); }
+  }
+
+  // ================= BGM =================
+  let bgmTimer = null, bgmStep = 0;
+  function bgmTick() {
+    if (!G || !G.bgm || document.hidden) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') return;
+      const night = timeOfDay().id === 'night';
+      const chords = night ? [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]] : [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+      const ch = chords[Math.floor(bgmStep / 8) % 4];
+      const t = actx.currentTime, beat = night ? 0.6 : 0.42;
+      const note = (m, d, vol, type) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.05);
+      };
+      if (bgmStep % 8 === 0) note(ch[0] - 12, beat * 7, 0.035, 'sine');
+      const pat = [0, 1, 2, 1, 0, 2, 1, 2];
+      if (!(night && bgmStep % 2)) note(ch[pat[bgmStep % 8]] + 12, beat * 1.6, 0.018, 'triangle');
+      bgmStep++;
+      clearTimeout(bgmTimer);
+      bgmTimer = setTimeout(bgmTick, beat * 1000);
+      return;
+    } catch (e) {}
+  }
+  function startBgm() {
+    if (!G || !G.bgm) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) { return; }
+    clearTimeout(bgmTimer); bgmTimer = setTimeout(bgmTick, 300);
+  }
+  document.addEventListener('pointerdown', () => { if (G && G.bgm && !bgmTimer) startBgm(); }, { once: false, capture: true });
+
+  // ================= バックアップ =================
+  const toB64 = (str) => btoa(unescape(encodeURIComponent(str)));
+  const fromB64 = (b) => decodeURIComponent(escape(atob(b)));
+  function openBackup() {
+    const code = toB64(JSON.stringify(G));
+    openModal(`<h2>💾 バックアップ</h2>
+      <div class="set-sec" style="border:none;margin-top:0;padding-top:0"><h3>かきだす</h3>
+        <p style="text-align:left">この コードを メモ帳などに ほぞんしておくと、あとで もとに もどせるよ（しゃしんは ふくまれません）</p>
+        <textarea class="code" id="bk-out" readonly>${code}</textarea>
+        <div class="row-btns" style="margin-top:8px"><button type="button" id="bk-copy">コピー</button><button type="button" id="bk-file">ファイルで ほぞん</button></div></div>
+      <div class="set-sec"><h3>よみこむ</h3>
+        <p style="text-align:left">ほぞんした コードを はりつけてね。いまの データは うわがき されるよ</p>
+        <textarea class="code" id="bk-in" placeholder="ここに はりつける"></textarea>
+        <p id="bk-msg" style="color:#c0566a;min-height:1em;font-size:13px"></p>
+        <button type="button" class="btn-main" id="bk-load">よみこむ</button></div>
+      <div style="height:10px"></div><button type="button" class="btn-sub" id="bk-close">とじる</button>`);
+    $('bk-close').onclick = closeModal;
+    $('bk-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(code); toast('コピーしたよ'); }
+      catch (e) { $('bk-out').select(); document.execCommand && document.execCommand('copy'); toast('コピーしたよ'); }
+    };
+    $('bk-file').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+      a.download = `sodateru-backup-${dayKey()}.txt`; document.body.appendChild(a); a.click(); a.remove();
+    };
+    $('bk-load').onclick = () => {
+      const raw = $('bk-in').value.trim();
+      let data = null;
+      try { data = JSON.parse(raw.startsWith('{') ? raw : fromB64(raw)); } catch (e) {}
+      if (!data || !data.pets || !Object.keys(data.pets).length) { $('bk-msg').textContent = 'コードが ただしくないみたい'; return; }
+      if (!confirm('いまの データを うわがきして よみこむ？')) return;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { $('bk-msg').textContent = 'ほぞんできなかった'; return; }
+      G = null;
+      location.reload();
+    };
+  }
+
+  // ================= てんき =================
+  function applyWeather() {
+    const w = weatherOf();
+    const sc = $('room');
+    ['sun', 'cloud', 'rain', 'snow'].forEach((k) => sc.classList.toggle(`wx-${k}`, w === k));
+    const tod = timeOfDay().id;
+    $('wx-badge').textContent = `${w === 'sun' && tod === 'night' ? '🌙' : WX[w].icon} ${WX[w].name}`;
   }
 
   // ================= たんじょうび =================
@@ -2934,6 +3753,7 @@
   }
   function say(text) {
     if (!text) return;
+    recordLine(text);
     showBubble(`「${text}」`);
   }
   function hop() {
@@ -2970,7 +3790,12 @@
     if (mode === 'bath' && bathPose && bathOk[S.chara]) $('g-sprite').style.backgroundImage = `url("${spriteURL(BATH_SHEETS[S.chara])}")`;
     renderPlace();
     applyDecor();
+    applyWeather();
     renderThink();
+    $('fight-badge').hidden = !G.fight;
+    $('ev-badge').hidden = !pendingEv || !!S.outing || S.sleeping;
+    const medBtn = document.querySelector('#g-actions [data-act=med]');
+    if (medBtn) medBtn.hidden = !S.sick;
     $('actor').style.setProperty('--as', S.outing ? '.62' : (0.9 + 0.14 * S.affection / 100).toFixed(3));
     $('room').style.setProperty('--as', (0.9 + 0.14 * S.affection / 100).toFixed(3));
     if (S.outing) $('actor').style.setProperty('--ax', '120px');
@@ -3007,7 +3832,7 @@
         b.innerHTML = S.sleeping ? '<span class="ic">☀️</span>おこす' : '<span class="ic">🌙</span>ねる';
         b.disabled = !!S.outing;
       } else {
-        b.disabled = id === 'cook' ? false : (S.sleeping || !!S.outing);
+        b.disabled = id === 'cook' ? false : id === 'talk' ? !!S.outing : (S.sleeping || !!S.outing);
       }
     });
     $('btn-out').disabled = S.sleeping || !!S.outing;
@@ -3087,7 +3912,18 @@
 
   // ---- モーダル ----
   function openModal(html) { $('modal-card').innerHTML = html; $('modal').classList.add('show'); }
-  function closeModal() { $('modal').classList.remove('show'); }
+  let gameOn = false, bigTimer = null;
+  function closeModal() {
+    $('modal').classList.remove('show');
+    // とじたあと、まっている おしらせ（テスト・てがみ・エンディング）を じゅんばんに だす
+    if (gameOn) { clearTimeout(bigTimer); bigTimer = setTimeout(bigChecks, 1500); }
+  }
+  function bigChecks() {
+    if (!gameOn || mode || $('modal').classList.contains('show')) return;
+    checkTest();
+    if (!$('modal').classList.contains('show')) checkLetter();
+    if (!$('modal').classList.contains('show')) checkEnding();
+  }
 
   // ================= 画面ごとの処理 =================
   // ① キャラ選択
@@ -3147,6 +3983,8 @@
     else if (id === 'outing') openOuting();
     else if (id === 'photo') openPhoto();
     else if (id === 'cook') openCook();
+    else if (id === 'talk') startTalk();
+    else if (id === 'activity') openActivity();
     else if (id === 'pet') startPet();
     else if (id === 'bath') startBath();
     else act(id);
@@ -3212,8 +4050,9 @@
     $('modal-card').querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => openShop(b.dataset.tab); });
   }
   $('btn-shop').addEventListener('click', () => openShop('feed'));
-  $('btn-ach').addEventListener('click', openAch);
-  $('btn-diary').addEventListener('click', openDiary);
+  $('btn-ach').addEventListener('click', () => openAch());
+  $('btn-diary').addEventListener('click', () => openAlbum('diary'));
+  $('btn-abil').addEventListener('click', openAbil);
   $('btn-out').addEventListener('click', () => { if (!$('btn-out').disabled) openOuting(); });
   $('btn-menu').addEventListener('click', (e) => { e.stopPropagation(); $('menu-pop').hidden = !$('menu-pop').hidden; $('log-pop').hidden = true; });
   document.addEventListener('click', (e) => { if (!e.target.closest('#menu-pop') && !e.target.closest('#btn-menu')) $('menu-pop').hidden = true; });
@@ -3229,6 +4068,12 @@
         <dl class="profile">${PROFILE[S.chara].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
       <div class="set-sec"><h3>🔊 効果音</h3>
         <button type="button" class="btn-sub btn-small" id="snd-btn">${G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
+      <div class="set-sec"><h3>🎵 BGM</h3>
+        <button type="button" class="btn-sub btn-small" id="bgm-btn">${G.bgm ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
+      <div class="set-sec"><h3>🏫 がっこう</h3><p>オンだと 平日の 8:30〜15:30は がっこうへ いくよ（やすみの 日・長期休みは いかない）</p>
+        <button type="button" class="btn-sub btn-small" id="sch-btn">${G.school ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
+      <div class="set-sec"><h3>💾 バックアップ</h3><p>データを かきだしたり、よみこんだり できるよ</p>
+        <button type="button" class="btn-sub btn-small" id="bk-btn">バックアップを ひらく</button></div>
       <div class="set-sec"><h3>🔔 おしらせ</h3>
         <p id="nt-state">${notifyStateText()}</p>
         <button type="button" class="btn-sub btn-small" id="nt-btn">${G.notify ? 'おしらせを とめる' : 'おしらせを うけとる'}</button></div>
@@ -3237,6 +4082,9 @@
         ${installPrompt ? '<button type="button" class="btn-sub btn-small" id="inst-btn">ホーム画面に ついかする</button>' : ''}</div>`);
     const read = bindNameForm('set');
     $('nt-btn').onclick = toggleNotify;
+    $('bgm-btn').onclick = () => { G.bgm = !G.bgm; save(); $('bgm-btn').textContent = G.bgm ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; if (G.bgm) startBgm(); else { clearTimeout(bgmTimer); bgmTimer = null; } };
+    $('sch-btn').onclick = () => { G.school = !G.school; save(); $('sch-btn').textContent = G.school ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; };
+    $('bk-btn').onclick = openBackup;
     $('snd-btn').onclick = () => { G.sound = !G.sound; save(); $('snd-btn').textContent = G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; sfx('pop'); };
     if ($('inst-btn')) $('inst-btn').onclick = async () => { installPrompt.prompt(); installPrompt = null; closeModal(); };
     $('set-cancel').onclick = closeModal;
@@ -3269,12 +4117,18 @@
     advance();
     const gotAllowance = !first && checkAllowance();
     save(); render();
+    checkSchool();
     checkOutings();
     checkSeason();
     checkBirthday();
     enterActor();
+    setTimeout(() => {
+      if (pendingLogin !== null && !$('modal').classList.contains('show')) { openLogin(pendingLogin); pendingLogin = null; }
+      gameOn = true;
+      setTimeout(bigChecks, 600);
+    }, 900);
     if (first) say(line('hello'));
-    else if (gotAllowance && !S.sleeping) say(`${line('allowance')} 🪙${DAILY_COINS}`);
+    else if (gotAllowance && !S.sleeping) say(line('allowance'));
     else greet(awayMin >= 5);
 
     clearInterval(idleTimer);
@@ -3283,7 +4137,11 @@
       if (!G || !S) return;
       advance(); checkOutings(); render();
       sec++;
-      if (sec % 10 === 0) { if (checkAllowance()) render(); checkSeason(); checkBirthday(); checkWishes(); checkAch(); save(); }
+      if (sec % 10 === 0) {
+        if (checkAllowance()) { render(); if (pendingLogin !== null && !$('modal').classList.contains('show')) { openLogin(pendingLogin); pendingLogin = null; } }
+        checkSchool(); checkSeason(); checkBirthday(); checkWishes(); checkAch(); save();
+      }
+      if (sec % 60 === 0) { checkFight(); maybeCallTalk(); bigChecks(); }
       if (Math.random() < 0.05) wander();
       // なつくと 口数が ふえる（なつき度が たかいほど よく はなす）
       const every = S.affection >= 70 ? 15 : S.affection >= 30 ? 25 : 40;
@@ -3316,6 +4174,10 @@
     const lows = lowStats();
     if (lows.length) { say(Math.random() < 0.3 ? line('sad') : line('idle', pickOne(lows).key)); return; }
     if (trait().ignoreClean && S.clean <= 30 && Math.random() < 0.3) { say(line('stinky')); return; }
+    if (G.fight && Math.random() < 0.4) { say(line('fight')); return; }
+    const memKeys = Object.keys(G.memory);
+    if (memKeys.length && Math.random() < 0.15) { const mk = pickOne(memKeys); say(fmt(pickOne(LINES[S.chara].mem[mk]).replace(/\{m\}/g, G.memory[mk]), S)); return; }
+    if (Math.random() < 0.12) { say(fmt(pickOne(LINES[S.chara].weather[weatherOf()]), S)); return; }
     const tod = timeOfDay().id;
     if ((tod === 'morning' || tod === 'night') && Math.random() < 0.25) { say(line('idle', tod)); return; }
     say(line('idle'));
