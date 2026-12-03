@@ -1,5 +1,5 @@
 // オフラインでも遊べるように ファイルを キャッシュする
-const CACHE = 'sodateru-v3';
+const CACHE = 'sodateru-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'chara_neko.png', 'chara_buta.png',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
