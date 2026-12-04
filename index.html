@@ -675,6 +675,40 @@
     background: linear-gradient(180deg, #fff8e4, #f1dca4); color: var(--navy); font-weight: 700; }
   .cb-wrap { position: relative; }
   #cb-cv { width: 100%; max-width: 320px; border-radius: 16px; display: block; margin: 0 auto 8px; touch-action: none; }
+  /* ---- トロフィー・ミニペット・こもの ---- */
+  .trophy-shelf { position: absolute; left: 12px; top: 27%; z-index: 2; display: flex; gap: 1px; align-items: flex-end; padding: 0 6px 3px;
+    min-width: 70px; height: 34px; font-size: 24px; border-bottom: 7px solid #a77f55; background: linear-gradient(180deg, transparent 60%, rgba(120,80,40,.15)); border-radius: 2px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); cursor: pointer; }
+  .trophy-shelf[hidden] { display: none; }
+  .scene.away .trophy-shelf, .scene.bathing .trophy-shelf, .scene.away .minipet, .scene.bathing .minipet { display: none; }
+  .minipet { position: absolute; right: 150px; bottom: calc(var(--sp-b) + 6px); z-index: 2; font-size: 30px; cursor: pointer; text-align: center; line-height: 1; }
+  .minipet[hidden] { display: none; }
+  .minipet .home { display: block; font-size: 30px; animation: float 2.6s ease-in-out infinite; }
+  .minipet .need { position: absolute; top: -18px; right: -14px; font-size: 16px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  #prop { position: absolute; left: 6%; top: 42%; font-size: 40px; z-index: 3; pointer-events: none; display: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+  #prop.on { display: block; animation: propbob 1.1s ease-in-out infinite; }
+  @keyframes propbob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-8px) rotate(6deg); } }
+  .dream { font-size: 22px; }
+  .duo { display: flex; justify-content: center; gap: 4px; margin-bottom: 6px; }
+  .duo .sprite { width: 130px; height: 130px; background-color: transparent !important; }
+  .chart-sm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .chart-sm figure { margin: 0; background: #fff; border: 1px solid #eadcb8; border-radius: 12px; padding: 6px 8px 4px; }
+  .chart-sm figcaption { font-size: 12px; color: var(--ink); display: flex; justify-content: space-between; }
+  .chart-sm svg { width: 100%; height: 54px; display: block; overflow: visible; }
+  .gacha { width: 150px; height: 170px; margin: 0 auto 10px; position: relative; }
+  .gacha .glass { position: absolute; left: 15px; top: 0; width: 120px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dff2ff 60%, #b6dcf5);
+    border: 3px solid #fff; box-shadow: inset 0 0 0 2px #9cc8e6; overflow: hidden; }
+  .gacha .glass i { position: absolute; width: 26px; height: 26px; border-radius: 50%; }
+  .gacha .body { position: absolute; left: 20px; top: 96px; width: 110px; height: 70px; border-radius: 12px; background: linear-gradient(180deg, #ff8aa8, #d9577f); box-shadow: 0 4px 8px rgba(0,0,0,.2); }
+  .gacha .knob { position: absolute; left: 58px; top: 112px; width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 4px solid #f3dfa6; transition: transform .6s; }
+  .gacha.spin .knob { transform: rotate(360deg); }
+  .gacha.spin .glass { animation: shake .09s linear 6; }
+  .capsule { font-size: 46px; text-align: center; animation: bpin .4s ease-out; }
+  .wg-area { position: relative; width: 100%; max-width: 320px; height: 300px; margin: 0 auto 8px; border-radius: 16px; overflow: hidden; touch-action: none; }
+  .wg-area .tg { position: absolute; font-size: 38px; transform: translate(-50%, -50%); transition: transform .15s, opacity .2s; cursor: pointer; user-select: none; }
+  .wg-area .tg.hit { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+  .job-req { font-size: 11px; }
+  .secret { background: #fff6f8; border: 1px dashed #e8a0b6; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; text-align: left; font-size: 14px; line-height: 1.7; }
+  .secret h3 { margin: 0 0 4px; font-size: 13px; color: #c0566a; }
   body.in-game .toast { top: calc(54px + env(safe-area-inset-top, 0px)); }
   .log-pop { position: absolute; left: 10px; right: 10px; top: calc(54px + env(safe-area-inset-top, 0px)); z-index: 6; max-height: 70%; overflow-y: auto; color: var(--ink); }
   .log-pop[hidden] { display: none; }
@@ -836,6 +870,8 @@
         <path d="M5 58 Q8 49 50 48 Q92 49 95 58Z" fill="#e9f0f4" stroke="#cdd8df" stroke-width=".6"/>
       </svg></div>
       <div class="zzz" id="zzz">Z z z</div>
+      <div class="trophy-shelf" id="trophy-shelf" hidden></div>
+      <div class="minipet" id="minipet" hidden></div>
       <div id="actor">
         <div id="flip"><div class="sprite float pose-normal" id="g-sprite" role="img" aria-label="キャラクター"></div></div>
         <img id="bath-pic" alt="">
@@ -843,6 +879,7 @@
         <div id="flies" hidden><span>🪰</span><span>🪰</span></div>
         <div class="think" id="think" hidden></div>
         <div id="fx"></div>
+        <div id="prop"></div>
       </div>
       <div class="tubbox" id="tub-front"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="tubg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dde7ee"/></linearGradient></defs>
@@ -895,6 +932,7 @@
     <div class="medal-sub"><span class="tod-badge" id="tod-badge"></span></div>
 
     <div class="menu-pop" id="menu-pop" hidden>
+      <button type="button" id="btn-mini">🐹 ちいさな ペット</button>
       <button type="button" id="btn-log">📜 さいきんの きろく</button>
       <button type="button" id="btn-settings">⚙️ せってい</button>
       <button type="button" id="btn-reset">↺ リセット</button>
@@ -1022,6 +1060,75 @@
   const ACTIV_PER_DAY = 2;
   const ENDING_DAY = 30;
 
+  // ---- 部活 ----
+  const CLUBS = {
+    pingpong: { icon: '🏓', name: '卓球部', gain: { tai: 14, kan: 3 }, contest: 'pingpong' },
+    art:      { icon: '🎨', name: '美術部', gain: { kan: 14, chi: 3 }, contest: 'art' },
+    lit:      { icon: '📖', name: '文芸部', gain: { chi: 14, kan: 3 }, contest: 'essay' },
+    fashion:  { icon: '🧵', name: '手芸部', gain: { mi: 14, kan: 3 }, contest: 'fashion' },
+    home:     { icon: '🏠', name: '帰宅部', gain: {}, contest: null },
+  };
+  // ---- 大会・コンクール（毎月） ----
+  const CONTESTS = [
+    { id: 'pingpong', day: 8,  icon: '🏓', name: '卓球大会',         key: 'tai' },
+    { id: 'art',      day: 14, icon: '🎨', name: '絵画コンクール',   key: 'kan' },
+    { id: 'essay',    day: 20, icon: '📖', name: '読書感想文コンクール', key: 'chi' },
+    { id: 'fashion',  day: 26, icon: '👗', name: 'ファッションショー', key: 'mi' },
+  ];
+  const MEDALS = [['🥇', '1位', 100], ['🥈', '2位', 60], ['🥉', '3位', 30], ['🎖️', 'さんかしょう', 10]];
+  // ---- アルバイト ----
+  const JOBS = {
+    j_conbini: { icon: '🏪', name: 'コンビニの 店員',     min: 60, pay: 30, need: null,         gain: { mi: 3 },  bg: 'linear-gradient(160deg,#8fe0b0,#2f9a78)' },
+    j_library: { icon: '📚', name: '図書館の 本の せいり', min: 60, pay: 40, need: ['chi', 120], gain: { chi: 4 }, bg: 'linear-gradient(160deg,#c79a6b,#8a5c3c)' },
+    j_arcade:  { icon: '🕹️', name: 'ゲーセンの スタッフ', min: 60, pay: 45, need: ['kan', 120], gain: { kan: 4 }, bg: 'linear-gradient(160deg,#9b6bff,#3b2a6b)' },
+    j_cake:    { icon: '🍰', name: 'ケーキ屋さん',         min: 60, pay: 60, need: ['mi', 150],  gain: { mi: 5 },  bg: 'linear-gradient(160deg,#ffb3cf,#e0628f)' },
+    j_moving:  { icon: '📦', name: '引っこしの 手伝い',   min: 60, pay: 60, need: ['tai', 150], gain: { tai: 5 }, bg: 'linear-gradient(160deg,#f7c27a,#c98a3c)' },
+  };
+  // ---- お手伝い ----
+  const CHORES = {
+    clean:   { icon: '🧹', name: 'おそうじ', pay: 8,  gain: ['tai', 4] },
+    laundry: { icon: '👕', name: 'せんたく', pay: 8,  gain: ['mi', 4] },
+    kitchen: { icon: '🍳', name: 'りょうりの 手伝い', pay: 10, gain: ['kan', 4] },
+  };
+  // ---- じぶんで うごく ----
+  const SELF = {
+    neko: [
+      { icon: '📖', pose: 'normal', abil: ['chi', 2], lines: ['…（ページを めくる 音）', '…この 本、おもしろいです{g}'] },
+      { icon: '🎨', pose: 'happy', abil: ['kan', 2], lines: ['…かけた{g}。…みないでください', '…いい 色{g}'] },
+      { icon: '☀️', pose: 'sleep', abil: null, lines: ['…ひなた、あったかいです{g}'] },
+      { icon: '🧶', pose: 'happy', abil: ['mi', 1], lines: ['…（毛糸で あそんでいる）', '…べつに あそんでないです{g}'] },
+      { icon: '🍙', pose: 'eat', abil: null, food: 5, lines: ['…れいぞうこに あったので{g}'] },
+    ],
+    buta: [
+      { icon: '🎮', pose: 'happy', abil: ['kan', 2], lines: ['あ〜〜!! いま いいとこ{g}', 'えっとぉ、ボス たおした{g}'] },
+      { icon: '🎲', pose: 'normal', abil: ['kan', 2], lines: ['えっとぉ、シナリオ かいてる{g}。ぶつぶつ'] },
+      { icon: '🥤', pose: 'eat', abil: null, food: 6, lines: ['えっとぉ、れいぞうこ あさった{g}', 'コーラ うま{g}'] },
+      { icon: '💤', pose: 'sleep', abil: null, lines: ['……（いびき）'] },
+      { icon: '🏓', pose: 'happy', abil: ['tai', 2], lines: ['えっとぉ、かべ打ち{g}。ぼく つよいから'] },
+    ],
+  };
+  // ---- ゆめ ----
+  const DREAMS = {
+    neko: [['📚', '本の 中に はいる ゆめ'], ['🐟', 'おおきな さかなを おいかける ゆめ'], ['🐛', '虫に おいかけられる ゆめ'], ['🌙', 'そらを とぶ ゆめ'], ['🎨', '絵が うごきだす ゆめ']],
+    buta: [['🥤', 'コーラの プールで およぐ ゆめ'], ['🏆', '卓球で せかい一に なる ゆめ'], ['🎲', 'TRPGの 世界に はいる ゆめ'], ['📝', 'テストで 0てんを とる ゆめ'], ['🍜', 'ラーメンが ふってくる ゆめ']],
+  };
+  // ---- ちいさな ペット ----
+  const MINI = {
+    fish:    { icon: '🐠', home: '🐠', name: 'きんぎょ',   price: 80 },
+    hamster: { icon: '🐹', home: '🐹', name: 'ハムスター', price: 120 },
+    turtle:  { icon: '🐢', home: '🐢', name: 'かめ',       price: 100 },
+  };
+  // ---- ふくびき ----
+  const KUJI_PRICE = 50;
+  const KUJI = [
+    { w: 40, type: 'item', pool: ['cola', 'chocopie', 'chips', 'cookie', 'onigiri', 'melonpan'] },
+    { w: 22, type: 'coin', pool: [20, 30, 40, 60] },
+    { w: 10, type: 'item', pool: ['cake'] },
+    { w: 20, type: 'item', pool: ['parfait', 'shake', 'bset', 'temaki'], rare: true },
+    { w: 6,  type: 'item', pool: ['deluxe', 'bento'], rare: true },
+    { w: 2,  type: 'coin', pool: [300], rare: true },
+  ];
+
   // ---- てんき ----
   const WX = { sun: { icon: '☀️', name: 'はれ' }, cloud: { icon: '☁️', name: 'くもり' }, rain: { icon: '☔', name: 'あめ' }, snow: { icon: '⛄', name: 'ゆき' } };
   function weatherOf(d = new Date()) {
@@ -1135,6 +1242,10 @@
     { id: 'bond50',  icon: '👫', name: 'すこし なかよく',      desc: 'ふたりの仲が 50',               ok: (g) => g.bond >= 50 },
     { id: 'diary7',  icon: '📔', name: 'にっき 1週間',         desc: '7日ぶんの にっきが たまる',     ok: (g) => Object.values(g.pets).some((p) => Object.keys(p.diary || {}).length >= 7) },
     { id: 'season',  icon: '🎄', name: 'ぎょうじを たのしむ',  desc: 'きせつの ぎょうじを いっしょに すごす', ok: (g) => g.stats.season >= 1 },
+    { id: 'medal',   icon: '🥇', name: 'ゆうしょう',           desc: '大会・コンクールで 1位',         ok: (g) => g.stats.contestWin >= 1 },
+    { id: 'job5',    icon: '💼', name: 'はたらきもの',         desc: 'アルバイトを 5回',               ok: (g) => g.stats.job >= 5 },
+    { id: 'mini',    icon: '🐹', name: 'ちいさな かぞく',      desc: 'ちいさな ペットを かう',         ok: (g) => !!g.mini },
+    { id: 'kuji',    icon: '🎰', name: 'あたり！',             desc: 'ふくびきで レアを ひく',         ok: (g) => g.stats.kujiRare >= 1 },
     { id: 'ending',  icon: '🎓', name: 'そつぎょう',           desc: 'エンディングを みる',           ok: (g) => g.endings.length >= 1 },
     { id: 'abil500', icon: '📊', name: 'すくすく そだつ',      desc: 'のうりょくの どれかが Aランク',  ok: (g) => Object.values(g.pets).some((p) => Object.values(p.abil || {}).some((v) => v >= 450)) },
     { id: 'test80',  icon: '💯', name: 'テスト がんばった',    desc: 'テストの へいきんが 80てん',    ok: (g) => g.stats.testBest >= 80 },
@@ -1307,6 +1418,12 @@
         boutique: ['…べつに、みてただけです{g}', '…この 色、にあうと おもいます{g}？'],
       },
       recall:  { any: ['…もう かえるんですか{g}。…まあ いいですけど', '…せっかく きたのに{g}'] },
+      clubBack: { any: ['…部活、おわりました{g}', '…きょうは けっこう がんばりました{g}'] },
+      jobBack:  { any: ['…はたらいてきました{g}。おきゅうりょう です', '…せっきゃく、むずかしいです{g}'] },
+      chore:    { any: ['…おわりました{g}。…べつに たいへんじゃないです', '…きれいに なりました{g}'] },
+      dreamTell: { any: ['…へんな ゆめ、みました{g}', '…ゆめを みました{g}'] },
+      mini:     { any: ['…{m}、かわいいです{g}', '…{m}に ごはん、あげました？'] },
+      contest:  { win: ['…べつに、うれしくないです{g}。…ちょっとだけです'], mid: ['…まあ、こんな ものです{g}'], low: ['……つぎは がんばります{g}'] },
       together: {
         low:  ['…え、やだ。…すこしだけなら{g}'],
         mid:  ['…まあ、いいですけど{g}'],
@@ -1461,6 +1578,13 @@
         boutique: ['えっとぉ、服 わかんない{g}。メガネ みてた', 'えっとぉ、ねぐせ ほめられた{g}'],
       },
       recall:  { any: ['は？ いま いいとこ だった{g}。ぶつぶつ', 'えっとぉ、もう かえるの{g}？'] },
+      clubBack: { any: ['えっとぉ、部活 おわった{g}。つかれた', 'あ〜〜!! きょう ぼく つよかった{g}'] },
+      jobBack:  { any: ['えっとぉ、バイト おわった{g}。お金 ほしい', 'えっとぉ、てんちょう こわい{g}'] },
+      chore:    { any: ['えっとぉ、やった{g}。…たぶん', 'えっとぉ、おわった{g}。ほめて'] },
+      choreSkip: { any: ['……（さぼって ねていた）', 'えっとぉ、あとで やる{g}'] },
+      dreamTell: { any: ['えっとぉ、ゆめ みた{g}', 'えっとぉ、きいて{g}。ゆめ'] },
+      mini:     { any: ['えっとぉ、{m} かわいい{g}', 'えっとぉ、{m}に コーラ あげて いい{g}？'] },
+      contest:  { win: ['あ〜〜!! ほらね{g}。ぼく つよいから'], mid: ['えっとぉ、まあまあ{g}'], low: ['……ぶつぶつ{g}。しんぱんが わるい'] },
       together: {
         low:  ['えっとぉ、ぼくと あそべて よかったね{g}'],
         mid:  ['えっとぉ、{o}、卓球 やる{g}？'],
@@ -1626,6 +1750,10 @@
     g.bgm = g.bgm !== false;
     g.school = g.school !== false;
     g.tests = g.tests || {};
+    g.contests = g.contests || {};
+    g.mini = g.mini || null;
+    g.pairEv = g.pairEv || {};
+    ['contestWin', 'job', 'chore', 'kuji', 'pairEv', 'selfAct'].forEach((k) => { g.stats[k] = g.stats[k] || 0; });
     g.stats.wish = g.stats.wish || 0;
     g.notify = !!g.notify;
     g.player = g.player || '';
@@ -1645,6 +1773,9 @@
       p.evSeen = p.evSeen || [];
       p.studyLog = p.studyLog || {};
       p.tests = p.tests || [];
+      p.club = p.club || null;
+      p.trophies = p.trophies || [];
+      p.hist = p.hist || [];
       p.milestones = p.milestones || { 50: p.affection >= 50, 100: p.affection >= 100 };
     });
     return g;
@@ -2087,6 +2218,7 @@
         ${card('pong', '🏓', '卓球', 'タイミングよく タップ', 'linear-gradient(160deg,#8fe0b6,#2f9a78)')}
         ${card('janken', '✊', 'じゃんけん', 'かつと 🪙5', 'linear-gradient(160deg,#ff9fb8,#d9577f)')}
         ${card('catch', '🧺', 'ごはんキャッチ', '20びょうで あつめる', 'linear-gradient(160deg,#9fc8ff,#4f6fd0)')}
+        ${seasonGame() ? card('season', seasonGame().icon, seasonGame().name, 'きせつ げんてい！', 'linear-gradient(160deg,#ffd36e,#e0628f)') : ''}
         ${other ? card('together', '👫', 'ふたりで キャッチボール', canTogether ? 'ふたりに ボールを つなぐ' : `${escapeHTML(other.name)}は いま むり`, 'linear-gradient(160deg,#d0b8f5,#7a5fc0)', !canTogether) : ''}
       </div>
       <p class="sheet-note">💗は ${escapeHTML(S.name)}の すきな ゲーム（きげんが 多めに あがる）<br>ミニゲームの コインは きょう あと${gameCoinsLeft()}回（1日${GAME_COIN_PLAYS}回まで）</p>
@@ -2099,6 +2231,7 @@
         else if (g === 'pong') openPong();
         else if (g === 'janken') openJanken();
         else if (g === 'together') openCatchball();
+        else if (g === 'season') openSeasonGame();
         else openCatch();
       };
     });
@@ -2503,18 +2636,22 @@
     if (left <= 0) { say(line('outNo')); toast('おでかけは 1日3回までだよ'); return; }
     const pref = trait().places;
     const wet = ['rain', 'snow'].includes(weatherOf());
+    const list = Object.entries(PLACES);
+    if (S.club && S.club !== 'home') list.unshift(['club', placeOf('club')]);
     openModal(`<h2>🚶 どこへ おくりだす？</h2>
-      <div class="card-grid">${Object.entries(PLACES).map(([k, pl]) => `<button type="button" class="pcard" data-pl="${k}" style="--bg:${pl.bg}" ${k === 'park' && wet ? 'disabled' : ''}>
+      <div class="tabs"><button type="button" class="sel">おでかけ</button><button type="button" id="ot-job">💼 アルバイト</button></div>
+      <div class="card-grid">${list.map(([k, pl]) => `<button type="button" class="pcard" data-pl="${k}" style="--bg:${pl.bg}" ${k === 'park' && wet ? 'disabled' : ''}>
         <span class="big">${pl.icon}</span>${pref[k] >= 15 ? '<span class="like">💗</span>' : pref[k] < 0 ? '<span class="like">💦</span>' : ''}
         <b>${pl.name}</b><small>${k === 'park' && wet ? `${WX[weatherOf()].name}で いけない` : `${pl.desc}・${pl.min}分`}</small>
         <span class="gchips">${gainChips(pl)}</span></button>`).join('')}</div>
       <p class="sheet-note">💗は すきな ばしょ（きげんが あがる）、💦は にがて<br>とちゅうで よびもどすと、いた じかんの ぶんだけ のびるよ<br>${escapeHTML(S.name)}の おでかけは きょう あと${left}回</p>
       <button type="button" class="btn-sub" id="ot-close">やめる</button>`);
     $('ot-close').onclick = closeModal;
+    $('ot-job').onclick = () => openJobs();
     $('modal-card').querySelectorAll('[data-pl]').forEach((b) => {
       b.onclick = () => {
-        const k = b.dataset.pl, pl = PLACES[k];
-        t.outs = (t.outs || 0) + 1;
+        const k = b.dataset.pl, pl = placeOf(k);
+        if (!pl.job) t.outs = (t.outs || 0) + 1;
         tempPose = null;
         closeModal();
         showBubble(`「${line('outGo')}」`, 2500);
@@ -2537,9 +2674,37 @@
       };
     });
   }
+  function openJobs() {
+    const t = todayOf(S);
+    openModal(`<h2>💼 アルバイト</h2>
+      <div class="tabs"><button type="button" id="jb-out">おでかけ</button><button type="button" class="sel">💼 アルバイト</button></div>
+      <div class="card-grid">${Object.entries(JOBS).map(([k, j]) => {
+        const ok = jobOk(j), ab = j.need && ABIL.find((x) => x.key === j.need[0]);
+        return `<button type="button" class="pcard" data-pl="${k}" style="--bg:${j.bg}" ${ok && !t.job ? '' : 'disabled'}>
+          <span class="big">${j.icon}</span><b>${j.name}</b><small>🪙${j.pay}・${j.min}分</small>
+          <small class="job-req">${ab ? `${ok ? '✔' : '🔒'} ${ab.label} ${j.need[1]}いじょう` : 'だれでも OK'}</small><span class="gchips">${gainChips({ gain: j.gain, fx: { energy: -10 } })}</span></button>`;
+      }).join('')}</div>
+      <p class="sheet-note">${t.job ? 'きょうは もう はたらいたよ（1日1回）' : 'のうりょくが たかいと おきゅうりょうの いい しごとが できる（1日1回）'}</p>
+      <button type="button" class="btn-sub" id="ot-close">やめる</button>`);
+    $('ot-close').onclick = closeModal;
+    $('jb-out').onclick = () => openOuting();
+    $('modal-card').querySelectorAll('[data-pl]').forEach((b) => {
+      b.onclick = () => {
+        const k = b.dataset.pl, pl = placeOf(k);
+        if (t.job || S.outing) return;
+        t.job = 1;
+        closeModal();
+        S.outing = { place: k, start: now(), until: now() + pl.min * 60000 };
+        S.energy = clamp(S.energy - 5);
+        addLog(`💼 ${pl.name}の バイトへ いった`);
+        showBubble(`「${line('outGo')}」`, 2500);
+        save(); render(); enterActor();
+      };
+    });
+  }
   function recallOuting() {
     if (!S.outing) return;
-    const pl = PLACES[S.outing.place] || PLACES.park;
+    const pl = placeOf(S.outing.place);
     const st = S.outing.start || S.outing.until - pl.min * 60000;
     const frac = Math.max(0, Math.min(1, (now() - st) / (S.outing.until - st)));
     const pct = Math.round(frac * 100);
@@ -2554,10 +2719,11 @@
   }
   // frac：どれだけ いられたか（1 = さいごまで。よびもどすと 1より 小さい）
   function finishOuting(p, frac = 1) {
-    const k = p.outing.place, pl = PLACES[k] || PLACES.park;
+    const k = p.outing.place, pl = placeOf(k, p);
     const early = frac < 1;
-    if (!G.zukan.place.includes(k)) G.zukan.place.push(k);
-    if (frac >= 0.5) mission('out');
+    if (PLACES[k] && !G.zukan.place.includes(k)) G.zukan.place.push(k);
+    if (frac >= 0.5 && !pl.job) mission('out');
+    if (pl.job) G.stats.job++;
     // ばしょごとの のうりょく・ステータス
     const gains = [];
     Object.entries(pl.gain).forEach(([a, v]) => {
@@ -2573,7 +2739,7 @@
       gains.push(`${lb}${n > 0 ? '+' : ''}${n}`);
     });
     if (k === 'school' && frac >= 0.5) { const tk = testKeyNow(); if (tk) p.studyLog[tk] = (p.studyLog[tk] || 0) + 1; }
-    const pref = TRAITS[p.chara].places[k] || 0;
+    const pref = pl.job ? 0 : pl.club ? 5 : TRAITS[p.chara].places[k] || 0;
     p.outing = null;
     p.mood = clamp(p.mood + (early && frac < 0.3 ? -5 : Math.round(pref * frac)));
     p.energy = clamp(p.energy - Math.round(10 * Math.max(frac, 0.3)));
@@ -2591,7 +2757,8 @@
     const gift = [coins ? `🪙${coins}` : '', item ? `${ITEMS[item].icon}${ITEMS[item].name}` : ''].filter(Boolean).join(' ');
     addLog(`${pl.name}から ${early ? 'よびもどした' : 'かえってきた'}${gift ? `（おみやげ ${gift}）` : ''}`, p);
     diary(p, 'out', pl.name);
-    const text = early && frac < 0.5 ? fmt(pickOne(LINES[p.chara].recall.any), p) : fmt(pickOne(LINES[p.chara].outBack[k]), p);
+    const text = early && frac < 0.5 ? fmt(pickOne(LINES[p.chara].recall.any), p)
+      : fmt(pickOne(pl.job ? LINES[p.chara].jobBack.any : pl.club ? LINES[p.chara].clubBack.any : LINES[p.chara].outBack[k]), p);
     if (p === S && !$('modal').classList.contains('show')) {
       openModal(`<div class="milestone"><h2>🏠 ${early ? 'よびもどした' : 'ただいま'}</h2>
         <div class="sprite chara-${p.chara} pose-${early && frac < 0.5 ? (p.chara === 'neko' ? 'sad' : 'angry') : pref >= 0 ? 'happy' : 'normal'}" ${outfitStyle(p)}></div>
@@ -3001,6 +3168,9 @@
     $('fight-badge').addEventListener('click', openReconcile);
     $('out-panel').addEventListener('click', (e) => { if (e.target.closest('[data-recall]')) recallOuting(); });
     $('ev-badge').addEventListener('click', startTalk);
+    $('trophy-shelf').addEventListener('click', openTrophies);
+    $('minipet').addEventListener('click', openMini);
+    $('btn-mini').addEventListener('click', openMini);
     $('think').addEventListener('pointerdown', (e) => e.stopPropagation());
     $('wish-badge').addEventListener('click', () => { if (S.wish) say(S.wish.text); });
   }
@@ -3246,7 +3416,8 @@
     $('room').classList.toggle('away', !!k);
     if (k === shownPlace) return;
     shownPlace = k;
-    $('place-bg').innerHTML = k ? `<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">${PLACE_SVG[k]}</svg>` : '';
+    const sv = PLACE_SVG[k] || PLACE_SVG[{ club: 'school', j_conbini: 'conbini', j_library: 'library', j_arcade: 'arcade', j_cake: 'boutique', j_moving: 'park' }[k]] || PLACE_SVG.park;
+    $('place-bg').innerHTML = k ? `<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">${sv}</svg>` : '';
   }
 
   // ================= ステータスの へんかを みせる =================
@@ -3296,7 +3467,7 @@
     if (!S.outing && !mode) {
       if (S.wish && !S.sleeping) { icon = S.wish.icon; wish = true; }
       else if (pendingEv && !S.sleeping) { icon = '💬'; wish = true; }
-      else if (S.sleeping) icon = '';
+      else if (S.sleeping) icon = S.dream ? S.dream[0] : '';
       else if (S.hunger <= 30) icon = '🍙';
       else if (S.energy <= 20) icon = '💤';
       else if (S.mood <= 30) icon = '☁️';
@@ -3335,8 +3506,13 @@
         <div class="bar"><i style="width:${Math.min(100, S.abil[a.key] / 7)}%;background:${a.color}"></i></div><b>${S.abil[a.key]}</b><span class="rk">${abilRank(S.abil[a.key])}</span></div>`).join('')}</div>
       <p class="sheet-note">「すごす」・あそび・おでかけ・がっこうで のびるよ<br>${S.ended ? '🎓 エンディング みたよ' : `🎓 エンディングまで あと ${Math.max(0, ENDING_DAY - d)}日`}</p>
       ${S.tests.length ? `<div class="set-sec"><h3>💯 テストの きろく</h3>${S.tests.slice(-4).reverse().map((t) => `<p style="text-align:left;margin:0 0 4px">${t.label}：${t.scores.join(' / ')}（へいきん ${t.avg}）</p>`).join('')}</div>` : ''}
+      <div class="row-btns"><button type="button" class="btn-sub" id="ab-club">${S.club ? `${CLUBS[S.club].icon} ${CLUBS[S.club].name}` : '🏅 部活を えらぶ'}</button><button type="button" class="btn-sub" id="ab-graph">📈 グラフ</button></div>
+      ${S.trophies.length ? `<div class="row-btns" style="margin-top:8px"><button type="button" class="btn-sub" id="ab-tr">🏆 トロフィー（${S.trophies.length}）</button></div>` : ''}
       <div style="height:10px"></div><button type="button" class="btn-sub" id="ab-close">とじる</button>`);
     $('ab-close').onclick = closeModal;
+    $('ab-club').onclick = openClub;
+    $('ab-graph').onclick = openGraph;
+    if ($('ab-tr')) $('ab-tr').onclick = openTrophies;
   }
   // すごす
   function openActivity() {
@@ -3351,8 +3527,12 @@
           <span>${a.name}${like[k] >= 8 ? ' 💗' : like[k] <= -8 ? ' 💦' : ''}<small>${ab.label}が のびる・げんき-15（きょう あと${Math.max(0, left)}回）</small></span></button>`;
       }).join('')}</div>
       <p class="sheet-note">${S.energy < 15 ? 'げんきが たりないよ。ねかせてあげよう' : '💗は すきな こと（きげんが あがる）、💦は にがて'}</p>
+      <div class="decor-h">🧹 おてつだい（1日 それぞれ 1回・おこづかい）</div>
+      <div class="card-grid">${Object.entries(CHORES).map(([k, c]) => `<button type="button" class="pcard" data-chore="${k}" style="--bg:linear-gradient(160deg,#b8e0f5,#5b9fd0);min-height:96px" ${(t.chore || {})[k] || S.energy < 8 ? 'disabled' : ''}>
+        <span class="big">${c.icon}</span><b>${c.name}</b><small>🪙${c.pay}${S.chara === 'buta' ? '（さぼるかも）' : ''}</small></button>`).join('')}</div>
       <button type="button" class="btn-sub" id="ac-close">やめる</button>`);
     $('ac-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-chore]').forEach((b) => { b.onclick = () => doChore(b.dataset.chore); });
     $('modal-card').querySelectorAll('[data-ac]').forEach((b) => {
       b.onclick = () => {
         const k = b.dataset.ac, a = ACTIV[k];
@@ -3421,7 +3601,7 @@
       $('ts-ok').onclick = closeModal;
       checkAch(); save(); render();
     };
-    if ($('modal').classList.contains('show')) setTimeout(show, 4000); else show();
+    popup(show);
   }
 
   // ================= エンディング =================
@@ -3607,7 +3787,7 @@
       G.letters.push(letter);
       addLog('✉️ てがみが とどいた', p);
       const show = () => openLetter(letter);
-      if ($('modal').classList.contains('show')) setTimeout(show, 5000); else show();
+      popup(show);
     });
   }
   function openLetter(l, back) {
@@ -3741,7 +3921,7 @@
     } catch (e) {}
   }
   function openAlbum(tab = 'diary') {
-    const tabs = [['diary', 'にっき'], ['photo', 'しゃしん'], ['letter', 'てがみ'], ['zukan', 'ずかん'], ['ending', 'エンド']];
+    const tabs = [['diary', 'にっき'], ['secret', 'ないしょ'], ['photo', 'しゃしん'], ['letter', 'てがみ'], ['zukan', 'ずかん'], ['ending', 'エンド']];
     let body = '';
     if (tab === 'diary') {
       const W = ['日', '月', '火', '水', '木', '金', '土'];
@@ -3750,6 +3930,11 @@
         const [y, m, d] = k.split('-').map(Number);
         return `<li><h3>${m}月${d}日（${W[new Date(y, m - 1, d).getDay()]}）</h3>${escapeHTML(diaryText(S, S.diary[k]))}</li>`;
       }).join('')}</ul>` : '<div class="empty-box">まだ にっきは ないよ</div>';
+    } else if (tab === 'secret') {
+      const keys = Object.keys(S.diary || {}).sort((a, b) => dayNum(b) - dayNum(a)).slice(0, 7);
+      body = S.affection < 70 ? `<div class="empty-box">🔒 なつき度が 70に なると、${escapeHTML(S.name)}の ないしょの にっきが よめるよ（いま ${Math.floor(S.affection)}）</div>`
+        : keys.length ? `<div class="scroll-box">${keys.map((k) => { const [, m, d] = k.split('-').map(Number); return `<div class="secret"><h3>🔐 ${m}月${d}日</h3>${escapeHTML(secretText(S, S.diary[k])).replace(/\n/g, '<br>')}</div>`; }).join('')}</div>`
+        : '<div class="empty-box">まだ なにも かいてないみたい</div>';
     } else if (tab === 'photo') {
       const ph = loadPhotos().slice().reverse();
       const memo = (G.stats.bathDone || 0) > 0 ? '<div class="decor-h">🛁 おふろの きねん</div><img class="photo-img" src="bath/memory.jpg" alt="おふろの きねん" style="margin-bottom:12px" onerror="this.remove()">' : '';
@@ -3872,6 +4057,356 @@
     $('wx-badge').textContent = `${w === 'sun' && tod === 'night' ? '🌙' : WX[w].icon} ${WX[w].name}`;
   }
 
+  // ================= 部活・バイト（おでかけと おなじ しくみ） =================
+  // おでかけ先を ペットごとに しらべる（部活・バイトも ふくむ）
+  function placeOf(k, p = S) {
+    if (k === 'club') {
+      const c = CLUBS[p.club] || CLUBS.home;
+      return { icon: c.icon, name: c.name, min: 45, coins: [0, 0], items: [], gain: c.gain, fx: { hunger: -10 }, bg: 'linear-gradient(160deg,#ffd36e,#e08a3c)', desc: '放課後の れんしゅう', club: true };
+    }
+    if (JOBS[k]) { const j = JOBS[k]; return { icon: j.icon, name: j.name, min: j.min, coins: [j.pay, j.pay], items: [], gain: j.gain, fx: { energy: -10 }, bg: j.bg, desc: `🪙${j.pay}`, job: true }; }
+    return PLACES[k] || PLACES.park;
+  }
+  function openClub() {
+    openModal(`<h2>🏅 部活を えらぶ</h2>
+      <div class="card-grid">${Object.entries(CLUBS).map(([k, c]) => `<button type="button" class="pcard" data-club="${k}" style="--bg:${k === S.club ? 'linear-gradient(160deg,#f3dfa6,#c9a24f)' : 'linear-gradient(160deg,#9fb4e8,#5b6fb8)'}">
+        <span class="big">${c.icon}</span>${k === S.club ? '<span class="fav-tag">いま</span>' : ''}<b>${c.name}</b>
+        <small>${c.contest ? `${CONTESTS.find((x) => x.id === c.contest).name}で ゆうり` : 'のんびり すごす（きげん↑）'}</small><span class="gchips">${gainChips({ gain: c.gain })}</span></button>`).join('')}</div>
+      <p class="sheet-note">部活は「おでかけ」から れんしゅうに いけるよ</p><button type="button" class="btn-sub" id="cl-close">とじる</button>`);
+    $('cl-close').onclick = closeModal;
+    $('modal-card').querySelectorAll('[data-club]').forEach((b) => {
+      b.onclick = () => { S.club = b.dataset.club; addLog(`${CLUBS[S.club].icon} ${CLUBS[S.club].name}に はいった`); save(); openAbil(); };
+    });
+  }
+  const jobOk = (j, p = S) => !j.need || p.abil[j.need[0]] >= j.need[1];
+
+  // ================= 大会・コンクール =================
+  function checkContest() {
+    const d = new Date(), ym = `${d.getFullYear()}-${d.getMonth() + 1}`;
+    for (const c of CONTESTS) {
+      const key = `${ym}-${c.id}`;
+      if (G.contests[key] || d.getDate() < c.day || d.getDate() > c.day + 4) continue;
+      G.contests[key] = true;
+      const day = new Date(d.getFullYear(), d.getMonth(), c.day).getTime();
+      const ps = Object.values(G.pets).filter((p) => p.startedAt < day);
+      if (!ps.length) continue;
+      showContest(c, ps, key);
+      return;
+    }
+  }
+  function showContest(c, ps, key) {
+    const ab = ABIL.find((x) => x.key === c.key);
+    const rows = ps.map((p) => {
+      const club = CLUBS[p.club] && CLUBS[p.club].contest === c.id;
+      const score = Math.round(p.abil[c.key] * 0.8 + (club ? 60 : 0) + Math.random() * 120);
+      const mi = score >= 360 ? 0 : score >= 250 ? 1 : score >= 160 ? 2 : 3;
+      const [ic, label, coins] = MEDALS[mi];
+      G.coins += coins;
+      if (mi < 3) p.trophies.push({ ic: mi === 0 ? '🏆' : ic, name: `${c.name} ${label}`, d: dayKey() });
+      if (mi === 0) G.stats.contestWin++;
+      gainAbil(p, c.key, 6, false);
+      diary(p, 'games', c.name);
+      addLog(`${c.icon} ${c.name}で ${label}（🪙${coins}）`, p);
+      const ln = fmt(pickOne(LINES[p.chara].contest[mi === 0 ? 'win' : mi < 3 ? 'mid' : 'low']), p);
+      return `<div class="mission" style="text-align:center"><div class="sprite chara-${p.chara} pose-${mi === 0 ? 'happy' : mi < 3 ? 'normal' : 'sad'}" style="width:110px;height:110px;margin:0 auto;background-color:transparent"></div>
+        <b>${escapeHTML(p.name)}</b>${club ? `（${CLUBS[p.club].name}）` : ''}<br><span style="font-size:30px">${ic}</span> <b>${label}</b>　🪙+${coins}<br>
+        <small>${ab.icon}${ab.label} ${p.abil[c.key]}</small><br>「${escapeHTML(ln)}」</div>`;
+    }).join('');
+    openModal(`<h2>${c.icon} ${c.name}</h2>${rows}<p class="sheet-note">${ab.label}が たかいほど、${CLUBS[Object.keys(CLUBS).find((k) => CLUBS[k].contest === c.id)].name}だと さらに ゆうり<br>トロフィーは へやに かざられるよ</p>
+      <button type="button" class="btn-main" id="ct-ok">とじる</button>`);
+    $('ct-ok').onclick = closeModal;
+    sfx('happy'); checkAch(); save(); render();
+  }
+  function renderTrophies() {
+    const el = $('trophy-shelf'), t = S.trophies || [];
+    el.hidden = !t.length;
+    const html = t.slice(-6).map((x) => `<span title="${escapeHTML(x.name)}">${x.ic}</span>`).join('');
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  function openTrophies() {
+    openModal(`<h2>🏆 ${escapeHTML(S.name)}の トロフィー</h2>
+      <div class="scroll-box"><ul class="line-list">${S.trophies.slice().reverse().map((x) => `<li><span style="font-size:20px">${x.ic}</span> ${escapeHTML(x.name)}<small style="color:var(--sub)">（${x.d.replace(/-/g, '/')}）</small></li>`).join('')}</ul></div>
+      <button type="button" class="btn-sub" id="tr-close">とじる</button>`);
+    $('tr-close').onclick = closeModal;
+  }
+
+  // ================= お手伝い =================
+  function doChore(k) {
+    const c = CHORES[k], t = todayOf(S);
+    t.chore = t.chore || {};
+    if (t.chore[k]) return;
+    t.chore[k] = 1;
+    closeModal();
+    S.energy = clamp(S.energy - 8);
+    if (S.chara === 'buta' && Math.random() < 0.4) {
+      say(line('choreSkip')); setTempPose('sleep', 2500);
+      addLog(`${c.icon} ${c.name}を たのんだけど さぼった`);
+    } else {
+      G.coins += c.pay; G.stats.chore++;
+      gainAbil(S, c.gain[0], c.gain[1]);
+      say(line('chore')); setTempPose('happy', 2000);
+      fx(c.icon, 50, 40, { n: 5, spread: 120 });
+      setTimeout(() => flyTo('🪙', $('actor'), $('g-coins')), 600);
+      addLog(`${c.icon} ${c.name}を した（🪙${c.pay}）`);
+      diary(S, 'games', c.name);
+      care(1, 'chore', false);
+    }
+    save(); render();
+  }
+
+  // ================= じぶんで うごく =================
+  let selfUntil = 0;
+  function selfAct() {
+    if (!S || S.sleeping || S.outing || S.sick || mode || rub || walkFrame || $('modal').classList.contains('show') || (tempPose && tempPose.until > now())) return;
+    const a = pickOne(SELF[S.chara]);
+    const ms = 6000;
+    selfUntil = now() + ms;
+    const pr = $('prop'); pr.textContent = a.icon; pr.classList.add('on');
+    tempPose = { pose: a.pose, until: now() + ms };
+    say(fmt(pickOne(a.lines), S));
+    if (a.abil) gainAbil(S, a.abil[0], a.abil[1]);
+    if (a.food) S.hunger = clamp(S.hunger + a.food);
+    S.mood = clamp(S.mood + 2);
+    G.stats.selfAct++;
+    render();
+    setTimeout(() => { pr.classList.remove('on'); render(); }, ms);
+  }
+
+  // ================= ゆめ =================
+  function dreamTick() {
+    if (!S) return;
+    if (S.sleeping && !S.outing && !S.dream) S.dream = pickOne(DREAMS[S.chara]);
+    if (!S.sleeping && S.dream && !mode) {
+      const [ic, txt] = S.dream; S.dream = null;
+      setTimeout(() => { say(`${line('dreamTell')} ${ic}${txt}`); diary(S, 'games', txt); }, 1200);
+    }
+  }
+
+  // ================= ふたりの イベント =================
+  const PAIR_EVENTS = [
+    { id: 'care', cond: (a, b) => a.sick !== b.sick,
+      pages: (sk, ok) => [[ok, ok.chara === 'neko' ? '…{o}、ねつ あるんですか{g}。…おかゆ、つくります' : 'えっとぉ、{o} だいじょうぶ{g}？ コーラ もってきた'],
+        [sk, sk.chara === 'neko' ? '…ありがとうございます{g}' : 'えっとぉ、…ありがと{g}'], [null, 'すこし げんきが でたみたい。']],
+      fx: (sk) => { sk.mood = clamp(sk.mood + 15); sk.hunger = clamp(sk.hunger + 20); }, bond: 6 },
+    { id: 'cook', cond: () => true,
+      pages: (a, b) => [[a, a.chara === 'neko' ? '…{o}、いっしょに りょうり しませんか{g}' : 'えっとぉ、{o}、りょうり しよ{g}'],
+        [b, b.chara === 'neko' ? '…いいですけど{g}。ゆびを きらないで ください' : 'えっとぉ、いいよ{g}。あじみ するね'], [null, 'ふたりで おべんとうを つくった！（🍱からあげべんとう を てにいれた）']],
+      fx: () => { G.inv.bento = (G.inv.bento || 0) + 1; }, bond: 4 },
+    { id: 'study', cond: () => true,
+      pages: (a, b) => [[a.chara === 'neko' ? a : b, '…{o}、ここ まちがってます{g}'], [a.chara === 'neko' ? b : a, 'えっとぉ、…まじ{g}？ おしえて'], [null, 'ふたりで べんきょう会を した。（ちりょく↑）']],
+      fx: (a, b) => { gainAbil(a, 'chi', 10, false); gainAbil(b, 'chi', 10, false); }, bond: 4, needBoth: true },
+    { id: 'night', cond: () => timeOfDay().id === 'night' || timeOfDay().id === 'evening',
+      pages: (a, b) => [[a, a.chara === 'neko' ? '…{o}、おきてますか{g}' : 'えっとぉ、{o}、おきてる{g}？'], [b, b.chara === 'neko' ? '…おきてます{g}。ねむれなくて' : 'えっとぉ、おきてる{g}。ゲーム してた'],
+        [a, a.chara === 'neko' ? '…すこし、はなしても いいですか{g}' : 'えっとぉ、ちょっと はなそ{g}'], [null, 'ふたりは よるおそくまで はなしていた。']],
+      fx: (a, b) => { a.mood = clamp(a.mood + 10); b.mood = clamp(b.mood + 10); }, bond: 5 },
+  ];
+  function checkPairEvent() {
+    const ps = Object.values(G.pets);
+    if (ps.length < 2 || G.fight || mode || $('modal').classList.contains('show')) return;
+    if (ps.some((p) => p.outing || p.sleeping)) return;
+    if (G.pairEv.day === dayKey() || G.bond < 40) return;
+    let ev = PAIR_EVENTS.find((e) => e.id === 'care' && e.cond(ps[0], ps[1]));
+    if (!ev) { if (Math.random() > 0.2) return; ev = pickOne(PAIR_EVENTS.filter((e) => e.id !== 'care' && e.cond(ps[0], ps[1]))); }
+    if (!ev) return;
+    G.pairEv.day = dayKey();
+    let [a, b] = ps;
+    if (ev.id === 'care') { const sk = ps.find((p) => p.sick), ok = ps.find((p) => !p.sick); a = sk; b = ok; }
+    else if (Math.random() < 0.5) [a, b] = [b, a];
+    const pages = ev.pages(a, b);
+    ev.fx(a, b);
+    G.bond = clamp(G.bond + ev.bond); G.stats.pairEv++;
+    addLog(`👫 ふたりの できごと（${{ care: 'かんびょう', cook: 'りょうり', study: 'べんきょう会', night: 'よるの おはなし' }[ev.id]}）`);
+    let i = 0;
+    const page = () => {
+      if (i >= pages.length) { closeModal(); render(); return; }
+      const [who, t] = pages[i];
+      openModal(`<div class="novel"><h2>👫 ふたりの じかん</h2>
+        <div class="duo">${[a, b].map((p) => `<div class="sprite chara-${p.chara} pose-${p.sick ? 'sad' : who === p ? 'happy' : 'normal'}"></div>`).join('')}</div>
+        ${who ? `<span class="who">${escapeHTML(who.name)}</span>` : ''}<div class="txt ${who ? '' : 'narr'}">${escapeHTML(who ? fmt(t, who) : t)}</div>
+        <p class="sheet-note">${i === pages.length - 1 ? `ふたりの仲 +${ev.bond}` : ''}</p>
+        <button type="button" class="btn-main" id="pe-next">${i === pages.length - 1 ? 'とじる' : 'つぎへ ▶'}</button></div>`);
+      $('pe-next').onclick = () => { i++; page(); };
+    };
+    page(); sfx('happy'); checkAch(); save();
+  }
+
+  // ================= ちいさな ペット =================
+  const miniHungry = () => G.mini && G.mini.fed !== dayKey();
+  function renderMini() {
+    const el = $('minipet');
+    el.hidden = !G.mini;
+    if (!G.mini) return;
+    const html = `<span class="home">${MINI[G.mini.kind].home}</span>${miniHungry() ? '<span class="need">🍚</span>' : ''}`;
+    if (el.innerHTML !== html) el.innerHTML = html;
+  }
+  function openMini() {
+    $('menu-pop').hidden = true;
+    if (!G.mini) {
+      openModal(`<h2>🐹 ちいさな ペット</h2><p>ふたりの おせわの おともに、ちいさな ペットを かってみる？</p>
+        <div class="card-grid">${Object.entries(MINI).map(([k, m]) => `<button type="button" class="pcard" data-mini="${k}" style="--bg:linear-gradient(160deg,#a8e0d0,#4fa89a)" ${G.coins < m.price ? 'disabled' : ''}>
+          <span class="big">${m.icon}</span><b>${m.name}</b><small>🪙${m.price}</small></button>`).join('')}</div>
+        <p class="sheet-note">まいにち ごはんを あげると、${escapeHTML(S.name)}たちの きげんが よくなるよ</p>
+        <button type="button" class="btn-sub" id="mn-close">やめる</button>`);
+      $('mn-close').onclick = closeModal;
+      $('modal-card').querySelectorAll('[data-mini]').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.mini, m = MINI[k];
+          if (G.coins < m.price) return;
+          G.coins -= m.price;
+          G.mini = { kind: k, name: m.name, fed: '', since: dayKey(), days: 0 };
+          addLog(`${m.icon} ${m.name}を かいはじめた`);
+          sfx('happy'); checkAch(); save(); render(); openMini();
+        };
+      });
+      return;
+    }
+    const m = MINI[G.mini.kind], hungry = miniHungry();
+    openModal(`<h2>${m.icon} ${escapeHTML(G.mini.name)}</h2>
+      <div style="font-size:80px;line-height:1.2;animation:float 2.4s ease-in-out infinite">${m.icon}</div>
+      <p>${hungry ? 'おなかを すかせている みたい' : 'きょうは もう ごはんを たべたよ'}<br><small style="color:var(--sub)">いっしょに ${G.mini.days}日</small></p>
+      <div class="row-btns"><button type="button" class="btn-main" id="mn-feed" ${hungry ? '' : 'disabled'}>🍚 ごはんを あげる</button><button type="button" class="btn-sub" id="mn-close">とじる</button></div>`);
+    $('mn-close').onclick = closeModal;
+    $('mn-feed').onclick = () => {
+      G.mini.fed = dayKey(); G.mini.days++;
+      Object.values(G.pets).forEach((p) => { p.mood = clamp(p.mood + 4); });
+      gainAbil(S, 'kan', 2, false);
+      closeModal();
+      say(fmt(pickOne(LINES[S.chara].mini.any).replace(/\{m\}/g, G.mini.name), S));
+      setTempPose('happy', 1800);
+      fx('💗', 70, 70, { n: 4, spread: 60 });
+      addLog(`${m.icon} ${G.mini.name}に ごはんを あげた`);
+      save(); render();
+    };
+  }
+
+  // ================= ふくびき =================
+  function openKuji(result) {
+    openModal(`<h2>🎰 ふくびき</h2>${shopTabs('kuji')}
+      <div class="gacha" id="gacha"><div class="glass">${['#ff8aa8', '#7fb9e6', '#ffd56a', '#7fcca0', '#c9b6ec', '#f7a77c', '#ff8aa8', '#7fb9e6'].map((c, i) =>
+        `<i style="background:${c};left:${8 + (i * 29) % 86}px;top:${44 + (i * 17) % 50}px"></i>`).join('')}</div><div class="body"></div><div class="knob"></div></div>
+      <div id="kuji-res">${result || `<p class="sheet-note">🪙${KUJI_PRICE}で 1回。ここでしか 手に はいらない りょうりも でるかも</p>`}</div>
+      <p class="sheet-note">🪙 <b>${G.coins}</b> コイン</p>
+      <button type="button" class="btn-main" id="kj-go" ${G.coins < KUJI_PRICE ? 'disabled' : ''}>🪙${KUJI_PRICE}で ひく</button>
+      <div style="height:8px"></div><button type="button" class="btn-sub" id="shop-close">とじる</button>`);
+    $('shop-close').onclick = closeModal;
+    bindShopTabs();
+    $('kj-go').onclick = () => {
+      if (G.coins < KUJI_PRICE) return;
+      G.coins -= KUJI_PRICE; G.stats.kuji++;
+      $('kj-go').disabled = true;
+      $('gacha').classList.add('spin'); sfx('pop');
+      let r = Math.random() * KUJI.reduce((a, x) => a + x.w, 0), tier = KUJI[0];
+      for (const x of KUJI) { if ((r -= x.w) < 0) { tier = x; break; } }
+      const v = pickOne(tier.pool);
+      let html;
+      if (tier.type === 'coin') { G.coins += v; html = `<div class="capsule">🪙</div><p><b>${v}コイン</b> あたり！</p>`; }
+      else { G.inv[v] = (G.inv[v] || 0) + 1; html = `<div class="capsule">${ITEMS[v].icon}</div><p><b>${ITEMS[v].name}</b> が でた！</p>`; }
+      if (tier.rare) { G.stats.kujiRare = (G.stats.kujiRare || 0) + 1; html = `<p style="color:#c0566a;font-weight:700;margin:0">✨ レア ✨</p>${html}`; }
+      addLog(`🎰 ふくびきを ひいた`);
+      save();
+      setTimeout(() => { sfx(tier.rare ? 'happy' : 'coin'); checkAch(); render(); openKuji(html); }, 700);
+    };
+  }
+
+  // ================= 成長グラフ =================
+  function recordHist() {
+    Object.values(G.pets).forEach((p) => {
+      const k = dayKey();
+      const last = p.hist[p.hist.length - 1];
+      const row = { d: k, aff: Math.round(p.affection), ...p.abil };
+      if (last && last.d === k) Object.assign(last, row); else p.hist.push(row);
+      if (p.hist.length > 60) p.hist.shift();
+    });
+  }
+  function sparkline(rows, key, color, max) {
+    const W = 140, H = 54, n = rows.length;
+    if (n < 2) return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="まだ データが すくない"><text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="10" fill="#8a8299">あしたから グラフに なるよ</text></svg>`;
+    const xs = (i) => 4 + i * (W - 8) / (n - 1), ys = (v) => H - 4 - (v / max) * (H - 10);
+    const pts = rows.map((r, i) => `${xs(i).toFixed(1)},${ys(r[key]).toFixed(1)}`).join(' ');
+    const lastR = rows[n - 1];
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${key}の へんか">
+      <line x1="4" y1="${H - 4}" x2="${W - 4}" y2="${H - 4}" stroke="#eadcb8" stroke-width="1"/>
+      <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${rows.map((r, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${ys(r[key]).toFixed(1)}" r="7" fill="transparent"><title>${r.d.replace(/-/g, '/')}：${r[key]}</title></circle>`).join('')}
+      <circle cx="${xs(n - 1).toFixed(1)}" cy="${ys(lastR[key]).toFixed(1)}" r="4" fill="${color}" stroke="#fff" stroke-width="2"/></svg>`;
+  }
+  function openGraph() {
+    recordHist();
+    const rows = S.hist.slice(-30);
+    const series = [...ABIL.map((a) => ({ key: a.key, label: `${a.icon}${a.label}`, color: a.color, max: Math.max(100, ...rows.map((r) => r[a.key] || 0)) })),
+      { key: 'aff', label: '💗なつき度', color: '#e0628f', max: 100 }];
+    const first = rows[0] || {}, last = rows[rows.length - 1] || {};
+    openModal(`<h2>📈 ${escapeHTML(S.name)}の せいちょう</h2>
+      <div class="chart-sm">${series.map((x) => `<figure><figcaption><span>${x.label}</span><b>${last[x.key] ?? 0}</b></figcaption>${sparkline(rows, x.key, x.color, x.max)}</figure>`).join('')}</div>
+      <p class="sheet-note">さいきん ${rows.length}日の きろく（てんを タップ / ホバーで その日の あたい）<br>${rows.length >= 2 ? ABIL.map((a) => `${a.icon}${(last[a.key] || 0) - (first[a.key] || 0) >= 0 ? '+' : ''}${(last[a.key] || 0) - (first[a.key] || 0)}`).join('　') : ''}</p>
+      <button type="button" class="btn-sub" id="gr-back">もどる</button>`);
+    $('gr-back').onclick = openAbil;
+  }
+
+  // ================= ないしょの にっき =================
+  function secretText(p, d) {
+    const n = p.chara === 'neko', L = [];
+    const o = otherOf(p);
+    if (d.pet) L.push(n ? '{p}に また なでられた。…いやじゃない。' : '{p}に なでられた。…まあ わるくない。');
+    if (d.games) L.push(n ? `${uniq(d.games)[0]}を した。ほんとは すこし たのしかった。` : `${uniq(d.games)[0]}。ぼくが かった ことに しておく。`);
+    if (d.out) L.push(n ? `${uniq(d.out)[0]}に いった。{p}に はなしたいこと、いっぱい あった。` : `${uniq(d.out)[0]}。{p}に おみやげ わすれた。ないしょ。`);
+    if (d.bath) L.push(n ? 'おふろ。はずかしいから みないでほしい。' : 'おふろ、ほんとは きもちいい。いわないけど。');
+    if (d.together && o) L.push(n ? `${o.name}さんと すごした。…うるさいけど、きらいじゃない。` : `${o.name}さん、ちょっと こわい。でも やさしい。`);
+    if (d.sick) L.push(n ? '{p}が そばに いてくれた。こころぼそかった。' : 'ねつ。{p}が いてくれて よかった。');
+    if (!L.length) L.push(n ? 'きょうは {p}と あんまり はなせなかった。…さみしいとか じゃない。' : 'きょうは ひま。{p}、もっと かまって。');
+    L.push(n ? '{p}には ぜったい ないしょ。' : 'これ よんだら おこる。');
+    return L.map((x) => fill(x, p)).join('\n');
+  }
+
+  // ================= きせつの ミニゲーム =================
+  const SEASON_GAMES = {
+    summer:    { icon: '🎆', name: 'はなび',       targets: ['🎆', '🎇', '✨'], bg: 'linear-gradient(180deg,#141a44,#3a2a6b)', rise: true },
+    halloween: { icon: '🎃', name: 'おかしあつめ', targets: ['🍬', '🍭', '🍫', '🎃'], bg: 'linear-gradient(180deg,#3b2a6b,#e08a3c)' },
+    winter:    { icon: '⛄', name: 'ゆきがっせん', targets: ['⛄', '❄️'], bg: 'linear-gradient(180deg,#4f7fb8,#9fc4e8)' },
+    christmas: { icon: '🎁', name: 'プレゼントあつめ', targets: ['🎁', '🔔', '⭐'], bg: 'linear-gradient(180deg,#1f4f3a,#c0392b)' },
+    newyear:   { icon: '🪁', name: 'たこあげ',     targets: ['🪁', '🎍'], bg: 'linear-gradient(180deg,#9fd3ff,#fff3d6)', rise: true },
+    valentine: { icon: '🍫', name: 'チョコあつめ', targets: ['🍫', '💝', '💗'], bg: 'linear-gradient(180deg,#ffd6e4,#e0628f)' },
+  };
+  const seasonGame = () => { const se = seasonOf(); return se && SEASON_GAMES[se.id] ? { id: se.id, ...SEASON_GAMES[se.id] } : null; };
+  function openSeasonGame() {
+    const sg = seasonGame();
+    if (!sg) return;
+    openModal(`<h2>${sg.icon} ${sg.name}</h2>
+      <div class="catch-info"><span>スコア：<b id="wg-n">0</b></span><span>のこり <b id="wg-t">20</b>びょう</span></div>
+      <div class="wg-area" id="wg" style="background:${sg.bg}"></div>
+      <p class="sheet-note" id="wg-note">でてきたら すばやく タップ！（きせつ げんてい）</p>
+      <button type="button" class="btn-sub" id="wg-close">やめる</button>`);
+    let n = 0, left = 20, over = false;
+    const area = $('wg');
+    const spawn = () => {
+      if (over || !$('wg')) return;
+      const el = document.createElement('span');
+      el.className = 'tg'; el.textContent = pickOne(sg.targets);
+      const x = 10 + Math.random() * 80, y = sg.rise ? 92 : 12 + Math.random() * 76;
+      el.style.left = `${x}%`; el.style.top = `${y}%`;
+      area.appendChild(el);
+      const life = 1100 + Math.random() * 500;
+      if (sg.rise) el.animate([{ top: '92%' }, { top: `${15 + Math.random() * 40}%` }], { duration: life, easing: 'ease-out', fill: 'forwards' });
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); if (el.classList.contains('hit') || over) return; el.classList.add('hit'); n++; $('wg-n').textContent = n; sfx('pop'); setTimeout(() => el.remove(), 200); });
+      setTimeout(() => el.remove(), life + 50);
+      setTimeout(spawn, Math.max(260, 650 - n * 12));
+    };
+    const tick = setInterval(() => {
+      if (!$('wg')) { clearInterval(tick); over = true; return; }
+      left--; $('wg-t').textContent = left;
+      if (left <= 0) {
+        clearInterval(tick); over = true;
+        const c = gameReward(Math.min(10, Math.floor(n / 3)));
+        $('wg-note').innerHTML = `${n}こ！ ${c ? `🪙+${c}` : ''}`;
+        $('wg-close').textContent = 'とじる';
+        GAME_NAMES.season = sg.name;
+        afterGame(`${sg.name}で ${n}こ`, 'season');
+      }
+    }, 1000);
+    $('wg-close').onclick = () => { over = true; clearInterval(tick); closeModal(); };
+    spawn();
+  }
+
   // ================= たんじょうび =================
   function checkBirthday() {
     const d = new Date();
@@ -3975,6 +4510,9 @@
     renderPlace();
     applyDecor();
     applyWeather();
+    renderTrophies();
+    renderMini();
+    dreamTick();
     renderThink();
     $('fight-badge').hidden = !G.fight;
     $('ev-badge').hidden = !pendingEv || !!S.outing || S.sleeping;
@@ -3985,7 +4523,7 @@
     if (S.outing) $('actor').style.setProperty('--ax', '120px');
     const op = $('out-panel');
     if (S.outing) {
-      const pl = PLACES[S.outing.place] || PLACES.park;
+      const pl = placeOf(S.outing.place);
       const left = Math.max(1, Math.ceil((S.outing.until - now()) / 60000));
       const st = S.outing.start || S.outing.until - pl.min * 60000;
       const frac = clamp((now() - st) / (S.outing.until - st) * 100);
@@ -4041,7 +4579,7 @@
       const pose = p.sleeping ? 'sleep' : p.sick ? 'sad' : isNeglected(p) ? TRAITS[k].neglectPose : lowStats(p).length ? 'sad' : 'normal';
       return `<button type="button" class="pet-tab ${k === G.cur ? 'sel' : ''}" data-pet="${k}">
         <span class="sprite chara-${k} pose-${pose}" ${outfitStyle(p)}></span><span class="nm">${escapeHTML(p.name)}</span>
-        ${p.outing ? `<span class="alert" title="おでかけちゅう">${PLACES[p.outing.place].icon}</span>` : k !== G.cur && needsCare(p) ? `<span class="alert" title="おせわが ひつよう">${p.sick ? '🤒' : '❗'}</span>` : ''}</button>`;
+        ${p.outing ? `<span class="alert" title="おでかけちゅう">${placeOf(p.outing.place, p).icon}</span>` : k !== G.cur && needsCare(p) ? `<span class="alert" title="おせわが ひつよう">${p.sick ? '🤒' : '❗'}</span>` : ''}</button>`;
     }).join('');
   }
   $('pet-tabs').addEventListener('click', (e) => {
@@ -4110,9 +4648,15 @@
     // とじたあと、まっている おしらせ（テスト・てがみ・エンディング）を じゅんばんに だす
     if (gameOn) { clearTimeout(bigTimer); bigTimer = setTimeout(bigChecks, 1500); }
   }
+  // ほかの がめんを ひらいている あいだは まってから だす
+  const popQueue = [];
+  function popup(fn) { if ($('modal').classList.contains('show') || mode) popQueue.push(fn); else fn(); }
   function bigChecks() {
     if (!gameOn || mode || $('modal').classList.contains('show')) return;
-    checkTest();
+    if (popQueue.length) { popQueue.shift()(); return; }
+    checkContest();
+    if (!$('modal').classList.contains('show')) checkTest();
+    if (!$('modal').classList.contains('show')) checkPairEvent();
     if (!$('modal').classList.contains('show')) checkLetter();
     if (!$('modal').classList.contains('show')) checkEnding();
   }
@@ -4210,6 +4754,7 @@
   function openShop(kind = 'feed') {
     if (kind === 'acc') { openOutfits(); return; }
     if (kind === 'decor') { openDecor(); return; }
+    if (kind === 'kuji') { openKuji(); return; }
     const se = seasonOf();
     const list = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && !ITEMS[k].cooked && (!ITEMS[k].season || (se && se.id === ITEMS[k].season)));
     openModal(`<h2>🏪 おみせ</h2>
@@ -4235,7 +4780,7 @@
     });
   }
   function shopTabs(kind) {
-    return `<div class="tabs">${[['feed', 'ごはん'], ['snack', 'おやつ'], ['med', 'どうぐ'], ['acc', 'ふく'], ['decor', 'かぐ']].map(([k, n]) =>
+    return `<div class="tabs">${[['feed', 'ごはん'], ['snack', 'おやつ'], ['med', 'どうぐ'], ['acc', 'ふく'], ['decor', 'かぐ'], ['kuji', 'くじ']].map(([k, n]) =>
       `<button type="button" data-tab="${k}" class="${kind === k ? 'sel' : ''}">${n}</button>`).join('')}</div>`;
   }
   function bindShopTabs() {
@@ -4329,7 +4874,8 @@
         if (checkAllowance()) { render(); if (pendingLogin !== null && !$('modal').classList.contains('show')) { openLogin(pendingLogin); pendingLogin = null; } }
         checkSeason(); checkBirthday(); checkWishes(); checkAch(); save();
       }
-      if (sec % 60 === 0) { checkFight(); maybeCallTalk(); bigChecks(); }
+      if (sec % 60 === 0) { checkFight(); maybeCallTalk(); bigChecks(); recordHist(); }
+      if (sec % 30 === 0 && Math.random() < 0.6) selfAct();
       if (Math.random() < 0.05) wander();
       else if (Math.random() < 0.22) blink();
       // なつくと 口数が ふえる（なつき度が たかいほど よく はなす）
