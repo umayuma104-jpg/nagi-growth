@@ -643,6 +643,38 @@
   .stage .actions button .ic { width: 28px; height: 28px; font-size: 16px; }
   .stage .actions { gap: 4px; }
   .stage .actions button[hidden] { display: none; }
+  /* ---- おでかけ・あそぶ の カード ---- */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .pcard { position: relative; border: none; border-radius: 18px; padding: 56px 10px 10px; text-align: left; color: #fff; min-height: 128px;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; overflow: hidden;
+    background: var(--bg, linear-gradient(160deg, #6f86d6, #48c6ef)); box-shadow: 0 4px 10px rgba(30,30,60,.22), inset 0 0 0 2px rgba(255,255,255,.35);
+    text-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .12s; }
+  .pcard:active { transform: scale(.97); }
+  .pcard:disabled { filter: grayscale(.8); opacity: .55; }
+  .pcard .big { position: absolute; right: 4px; top: 2px; font-size: 48px; opacity: .95; filter: drop-shadow(0 3px 4px rgba(0,0,0,.25)); text-shadow: none; }
+  .pcard b { font-size: 15px; font-family: var(--mincho); white-space: nowrap; }
+  .pcard::after { content: ""; position: absolute; left: -20%; top: -60%; width: 70%; height: 120%; background: rgba(255,255,255,.18); transform: rotate(25deg); pointer-events: none; }
+  .pcard small { font-size: 11px; opacity: .95; }
+  .pcard .like { position: absolute; left: 8px; top: 6px; font-size: 18px; text-shadow: none; }
+  .pcard .fav-tag { position: absolute; left: 8px; top: 8px; background: rgba(255,255,255,.9); color: #c0566a; font-size: 10px; border-radius: 99px; padding: 1px 7px; text-shadow: none; }
+  .gchips { display: flex; flex-wrap: wrap; gap: 3px; }
+  .gchip { display: inline-block; background: rgba(255,255,255,.92); color: #3a3355; border-radius: 99px; padding: 1px 7px; font-size: 11px; font-weight: 700; text-shadow: none; }
+  .gchip.dn { color: #b8455a; }
+  .modal .gchips.c { justify-content: center; margin: 6px 0 10px; }
+  .modal .gchips.c .gchip { background: var(--gold-l); font-size: 13px; padding: 3px 10px; }
+  .stage .out-panel { pointer-events: auto; }
+  .stage .out-panel.v2 { top: auto; bottom: calc(98px + 168px); transform: none; left: 10px; right: auto; width: 196px; padding: 12px 12px 10px; gap: 4px;
+    background: linear-gradient(170deg, rgba(36,46,92,.94), rgba(20,26,58,.94)); border: 1.5px solid var(--gold); border-radius: 18px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .out-panel.v2 .pic { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 32px;
+    background: radial-gradient(circle at 50% 35%, #fff6da, var(--gold)); box-shadow: 0 0 0 3px rgba(243,223,166,.35); animation: float 2.4s ease-in-out infinite; }
+  .out-panel.v2 b { font-size: 13px; }
+  .out-panel.v2 .obar { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .out-panel.v2 .obar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-l), var(--gold)); border-radius: 99px; transition: width 1s linear; }
+  .out-panel.v2 .gchip { background: rgba(243,223,166,.95); }
+  .out-panel.v2 .recall { margin-top: 4px; width: 100%; padding: 7px 0; font-size: 13px; border-radius: 99px; border: 1.5px solid var(--gold);
+    background: linear-gradient(180deg, #fff8e4, #f1dca4); color: var(--navy); font-weight: 700; }
+  .cb-wrap { position: relative; }
+  #cb-cv { width: 100%; max-width: 320px; border-radius: 16px; display: block; margin: 0 auto 8px; touch-action: none; }
   body.in-game .toast { top: calc(54px + env(safe-area-inset-top, 0px)); }
   .log-pop { position: absolute; left: 10px; right: 10px; top: calc(54px + env(safe-area-inset-top, 0px)); z-index: 6; max-height: 70%; overflow-y: auto; color: var(--ink); }
   .log-pop[hidden] { display: none; }
@@ -1028,13 +1060,21 @@
   const outfitOf = (p) => OUTFITS.find((o) => o.id === p.outfit && o.chara === p.chara) || null;
 
   // おでかけ先
+  // gain：のびる のうりょく　fx：かわる ステータス
   const PLACES = {
-    park:    { icon: '🌳', name: 'こうえん',       min: 30, coins: [2, 6],  items: [] },
-    school:  { icon: '🏫', name: 'がっこう',       min: 45, coins: [0, 3],  items: [] },
-    library: { icon: '📚', name: 'としょかん',     min: 40, coins: [0, 4],  items: [] },
-    arcade:  { icon: '🕹️', name: 'ゲームセンター', min: 40, coins: [3, 12], items: [] },
-    conbini: { icon: '🏪', name: 'コンビニ',       min: 20, coins: [0, 0],  items: ['cola', 'chocopie', 'chips', 'melonpan', 'onigiri'] },
+    school:   { icon: '🏫', name: 'がっこう',       min: 45, coins: [0, 3],  items: [], gain: { chi: 16, tai: 4 }, fx: { hunger: -15 }, bg: 'linear-gradient(160deg,#7aa7e8,#4f6fc2)', desc: 'じゅぎょうを うける' },
+    library:  { icon: '📚', name: 'としょかん',     min: 40, coins: [0, 4],  items: [], gain: { chi: 10, kan: 6 }, bg: 'linear-gradient(160deg,#c79a6b,#8a5c3c)', desc: 'しずかに 本を よむ' },
+    park:     { icon: '🌳', name: 'こうえん',       min: 30, coins: [2, 6],  items: [], gain: { tai: 12, kan: 3 }, fx: { clean: -15, mood: 5 }, bg: 'linear-gradient(160deg,#8fd49a,#3f9a63)', desc: 'はしりまわる（よごれる）' },
+    pool:     { icon: '🏊', name: 'プール',         min: 40, coins: [0, 2],  items: [], gain: { tai: 16 }, fx: { clean: 20, hunger: -20 }, bg: 'linear-gradient(160deg,#7fe0f0,#2f8fd0)', desc: 'およぐ（おなかが すく）' },
+    museum:   { icon: '🖼️', name: 'びじゅつかん',   min: 40, coins: [0, 2],  items: [], gain: { kan: 16, chi: 4 }, bg: 'linear-gradient(160deg,#d7b7e8,#8a63b8)', desc: '絵を じっくり みる' },
+    boutique: { icon: '👗', name: 'ブティック',     min: 30, coins: [0, 0],  items: [], gain: { mi: 16 }, fx: { mood: 3 }, bg: 'linear-gradient(160deg,#ffb3cf,#e0628f)', desc: 'ふくを みて まわる' },
+    arcade:   { icon: '🕹️', name: 'ゲームセンター', min: 40, coins: [3, 12], items: [], gain: { kan: 8, tai: 2 }, fx: { energy: -5 }, bg: 'linear-gradient(160deg,#9b6bff,#3b2a6b)', desc: 'コインが ふえるかも' },
+    conbini:  { icon: '🏪', name: 'コンビニ',       min: 20, coins: [0, 0],  items: ['cola', 'chocopie', 'chips', 'melonpan', 'onigiri'], gain: { mi: 4 }, bg: 'linear-gradient(160deg,#8fe0b0,#f0a45d)', desc: 'おやつを かってくる' },
   };
+  const gainChips = (pl, cls = 'gchip') => [
+    ...Object.entries(pl.gain).map(([a, v]) => { const ab = ABIL.find((x) => x.key === a); return `<span class="${cls}">${ab.icon}+${v}</span>`; }),
+    ...Object.entries(pl.fx || {}).map(([st, v]) => `<span class="${cls} ${v < 0 ? 'dn' : ''}">${{ clean: '🫧', hunger: '🍙', mood: '💗', energy: '⚡' }[st]}${v > 0 ? '+' : ''}${v}</span>`),
+  ].join('');
   const OUTS_PER_DAY = 3;   // 1人 1日3回まで
 
   // 季節・行事（上に あるほど 優先）
@@ -1158,7 +1198,7 @@
       morningEnergy: 0.8, nightEnergy: 1.6,   // 朝型
       play: { icon: '🎨', name: 'おえかき', log: 'いっしょに おえかきした' },
       favGame: 'puzzle',
-      places: { library: 20, park: 10, school: 5, conbini: 5, arcade: -10 },
+      places: { library: 20, museum: 20, park: 10, school: 5, conbini: 5, boutique: 5, pool: -10, arcade: -10 },
       callPlayer: (n) => (n ? `${n}さん` : 'あなた'),
       bday: [12, 23],
     },
@@ -1175,7 +1215,7 @@
       morningEnergy: 1.6, nightEnergy: 0.8,   // 夜型
       play: { icon: '🎲', name: 'TRPG', log: 'いっしょに TRPGを した' },
       favGame: 'pong',
-      places: { arcade: 20, conbini: 15, park: 5, library: -5, school: -10 },
+      places: { arcade: 20, conbini: 15, pool: 10, park: 5, museum: -5, boutique: -5, library: -5, school: -10 },
       callPlayer: (n) => (n || 'きみ'),         // よびすて
       bday: [8, 6],
     },
@@ -1262,7 +1302,11 @@
         library: ['図書館、よかったです{g}。本、かりてきました'],
         arcade:  ['…うるさかったです{g}。もう いきたくない'],
         conbini: ['…おかし、かってきました{g}'],
+        pool:    ['…みず、つめたかったです{g}。…およげますけど', '…プール、けっこう たのしかったです{g}'],
+        museum:  ['…絵、ずっと みてました{g}。しあわせでした', '…びじゅつかん、また いきたいです{g}'],
+        boutique: ['…べつに、みてただけです{g}', '…この 色、にあうと おもいます{g}？'],
       },
+      recall:  { any: ['…もう かえるんですか{g}。…まあ いいですけど', '…せっかく きたのに{g}'] },
       together: {
         low:  ['…え、やだ。…すこしだけなら{g}'],
         mid:  ['…まあ、いいですけど{g}'],
@@ -1412,7 +1456,11 @@
         library: ['えっとぉ、ねてた{g}。図書館 しずかすぎ'],
         arcade:  ['あ〜〜!! ゲーセン{g}。コイン ふやしてきた'],
         conbini: ['えっとぉ、かってきた{g}。あ〜〜!!'],
+        pool:    ['あ〜〜!! プール{g}。ぼく うく', 'えっとぉ、おなか すいた{g}'],
+        museum:  ['えっとぉ、ねてた{g}。しずかすぎ', '……絵、わかんない{g}'],
+        boutique: ['えっとぉ、服 わかんない{g}。メガネ みてた', 'えっとぉ、ねぐせ ほめられた{g}'],
       },
+      recall:  { any: ['は？ いま いいとこ だった{g}。ぶつぶつ', 'えっとぉ、もう かえるの{g}？'] },
       together: {
         low:  ['えっとぉ、ぼくと あそべて よかったね{g}'],
         mid:  ['えっとぉ、{o}、卓球 やる{g}？'],
@@ -2031,14 +2079,15 @@
     const heart = (g) => (fav === g ? ' 💗' : '');
     const other = Object.values(G.pets).find((x) => x !== S);
     const canTogether = other && isHome(other) && !other.sleeping && !other.sick && other.energy >= 10;
-    openModal(`<h2>なにして あそぶ？</h2>
-      <div class="game-list">
-        <button type="button" data-g="quick"><span class="ic">${trait().play.icon}</span><span>${trait().play.name}<small>${escapeHTML(S.name)}の すきな こと（すぐ おわる）</small></span></button>
-        <button type="button" data-g="puzzle"><span class="ic">🧩</span><span>パズル${heart('puzzle')}<small>おなじ 絵を そろえる。はやいほど コイン（さいだい10）</small></span></button>
-        <button type="button" data-g="pong"><span class="ic">🏓</span><span>卓球${heart('pong')}<small>タイミングよく タップ。2ラリーで 🪙1（さいだい10）</small></span></button>
-        <button type="button" data-g="janken"><span class="ic">✊</span><span>じゃんけん<small>かつと 🪙5</small></span></button>
-        <button type="button" data-g="catch"><span class="ic">🧺</span><span>ごはんキャッチ<small>20びょうで とった数 ÷2 の コイン（さいだい10）</small></span></button>
-        ${other ? `<button type="button" data-g="together" ${canTogether ? '' : 'disabled'}><span class="ic">👫</span><span>ふたりで あそぶ<small>${canTogether ? 'ふたりの仲が すこし かわるかも' : `${escapeHTML(other.name)}は いま あそべないよ`}</small></span></button>` : ''}
+    const card = (g, ic, name, desc, bg, dis = false) => `<button type="button" class="pcard" data-g="${g}" style="--bg:${bg}" ${dis ? 'disabled' : ''}>
+      <span class="big">${ic}</span>${fav === g ? '<span class="fav-tag">💗 すき</span>' : ''}<b>${name}</b><small>${desc}</small></button>`;
+    openModal(`<h2>🎮 なにして あそぶ？</h2>
+      <div class="card-grid">
+        ${card('puzzle', '🧩', 'パズル', 'おなじ 絵を そろえる', 'linear-gradient(160deg,#ffcf7a,#f08a4b)')}
+        ${card('pong', '🏓', '卓球', 'タイミングよく タップ', 'linear-gradient(160deg,#8fe0b6,#2f9a78)')}
+        ${card('janken', '✊', 'じゃんけん', 'かつと 🪙5', 'linear-gradient(160deg,#ff9fb8,#d9577f)')}
+        ${card('catch', '🧺', 'ごはんキャッチ', '20びょうで あつめる', 'linear-gradient(160deg,#9fc8ff,#4f6fd0)')}
+        ${other ? card('together', '👫', 'ふたりで キャッチボール', canTogether ? 'ふたりに ボールを つなぐ' : `${escapeHTML(other.name)}は いま むり`, 'linear-gradient(160deg,#d0b8f5,#7a5fc0)', !canTogether) : ''}
       </div>
       <p class="sheet-note">💗は ${escapeHTML(S.name)}の すきな ゲーム（きげんが 多めに あがる）<br>ミニゲームの コインは きょう あと${gameCoinsLeft()}回（1日${GAME_COIN_PLAYS}回まで）</p>
       <button type="button" class="btn-sub" id="pm-close">やめる</button>`);
@@ -2046,11 +2095,10 @@
     $('modal-card').querySelectorAll('[data-g]').forEach((b) => {
       b.onclick = () => {
         const g = b.dataset.g;
-        if (g === 'quick') { closeModal(); act('play'); }
-        else if (g === 'puzzle') openPuzzle();
+        if (g === 'puzzle') openPuzzle();
         else if (g === 'pong') openPong();
         else if (g === 'janken') openJanken();
-        else if (g === 'together') { closeModal(); playTogether(); }
+        else if (g === 'together') openCatchball();
         else openCatch();
       };
     });
@@ -2149,13 +2197,64 @@
     pongLoop = requestAnimationFrame(frame);
   }
 
-  // ---- ふたりで あそぶ ----
-  function playTogether() {
+  // ---- ふたりで キャッチボール ----
+  // ボールが はしに きたとき タップすると つぎの 子へ なげかえす。おとしたら おわり
+  function openCatchball() {
+    const other = Object.values(G.pets).find((x) => x !== S);
+    if (!other) return;
+    if (G.fight) { closeModal(); playTogether(0); return; }
+    const em = (p) => (p.chara === 'buta' ? '🐷' : '🐱');
+    openModal(`<h2>👫 ふたりで キャッチボール</h2>
+      <div class="catch-info"><span>つづいた：<b id="cb-n">0</b>かい</span><span>はしの 光る ところで タップ</span></div>
+      <canvas id="cb-cv" width="320" height="230"></canvas>
+      <p class="sheet-note" id="cb-note">${escapeHTML(S.name)}と ${escapeHTML(other.name)}の あいだを つなごう</p>
+      <button type="button" class="btn-sub" id="cb-close">やめる</button>`);
+    const cv = $('cb-cv'), ctx = cv.getContext('2d'), W = 320, H = 230, L = 50, R = 270;
+    let t = 0, dir = 1, speed = 0.012, n = 0, over = false, raf = 0, flash = 0, msg = '';
+    const pos = () => { const x = dir > 0 ? L + (R - L) * t : R - (R - L) * t; return { x, y: 150 - Math.sin(Math.PI * t) * 100 }; };
+    const end = () => {
+      over = true; cancelAnimationFrame(raf);
+      $('cb-note').innerHTML = `${n}かい つづいた！<br>${n >= 8 ? 'ふたりとも たのしそう' : n >= 3 ? 'まあまあ つづいた' : 'すぐ おちちゃった'}`;
+      $('cb-close').textContent = 'とじる';
+      $('cb-close').onclick = () => { closeModal(); playTogether(n); };
+    };
+    $('cb-close').onclick = () => { cancelAnimationFrame(raf); over = true; closeModal(); };
+    const tap = (e) => {
+      e.preventDefault(); if (over) return;
+      if (t > 0.86) { dir = -dir; t = 0; n++; speed = Math.min(0.03, speed * 1.07); flash = 10; msg = pickOne(['ナイス！', 'いいね！', 'それっ']); sfx('pop'); $('cb-n').textContent = n; }
+      else { msg = 'まだ はやい！'; flash = 6; }
+    };
+    cv.addEventListener('pointerdown', tap);
+    const frame = () => {
+      if (!$('cb-cv') || over) return;
+      t += speed;
+      if (t > 1.04) { end(); sfx('sad'); return; }
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#bfe6ff'); g.addColorStop(1, '#e9f7ff');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#9fd78f'; ctx.fillRect(0, 175, W, 55);
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; [[60, 40, 26], [250, 30, 32]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.arc(x + r, y + 4, r * .8, 0, 7); ctx.fill(); });
+      const tx = dir > 0 ? R : L;
+      ctx.fillStyle = t > 0.86 ? 'rgba(255,214,90,.85)' : 'rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.ellipse(tx, 158, 34, 14, 0, 0, 7); ctx.fill();
+      ctx.font = '44px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(em(S), L, 170); ctx.fillText(em(other), R, 170);
+      ctx.font = '12px sans-serif'; ctx.fillStyle = '#3a3355'; ctx.fillText(S.name, L, 205); ctx.fillText(other.name, R, 205);
+      const b = pos();
+      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(b.x, 182, 10, 3, 0, 0, 7); ctx.fill();
+      ctx.font = '26px sans-serif'; ctx.fillText('⚾', b.x, b.y);
+      if (flash > 0) { ctx.fillStyle = '#c0566a'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(msg, W / 2, 30); flash -= 0.2; }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+  }
+
+  // ---- ふたりで あそぶ（けっか） ----
+  function playTogether(rally = 0) {
     const other = Object.values(G.pets).find((x) => x !== S);
     if (!other) return;
     if (G.fight) { say(line('togetherNo')); setTempPose(S.chara === 'neko' ? 'sad' : 'angry'); render(); return; }
     [S, other].forEach((p) => {
-      p.mood = clamp(p.mood + 10);
+      p.mood = clamp(p.mood + 6 + Math.min(10, rally));
       p.energy = clamp(p.energy - 8);
       p.lastCare = now();
       diary(p, 'together');
@@ -2167,7 +2266,7 @@
     const t = todayOf(G);
     t.bond = t.bond || 0;
     if (t.bond < BOND_PER_DAY && now() - (G.lastBondAt || 0) >= BOND_COOLDOWN_MIN * 60000) {
-      const add = Math.min(3, BOND_PER_DAY - t.bond);
+      const add = Math.min(2 + Math.min(3, Math.floor(rally / 4)), BOND_PER_DAY - t.bond);
       G.bond = clamp(G.bond + add); t.bond += add; G.lastBondAt = now();
     }
     addLog(`${other.name}と いっしょに あそんだ`);
@@ -2403,73 +2502,102 @@
     const left = OUTS_PER_DAY - (t.outs || 0);
     if (left <= 0) { say(line('outNo')); toast('おでかけは 1日3回までだよ'); return; }
     const pref = trait().places;
-    openModal(`<h2>🚶 どこに いく？</h2>
-      <div class="game-list">${Object.entries(PLACES).map(([k, pl]) => `<button type="button" data-pl="${k}"><span class="ic">${pl.icon}</span>
-        <span>${pl.name}${pref[k] >= 15 ? ' 💗' : pref[k] < 0 ? ' 💦' : ''}<small>${k === 'park' && ['rain', 'snow'].includes(weatherOf()) ? `${WX[weatherOf()].name}で いけない` : `${pl.min}分くらい`}</small></span></button>`).join('')}</div>
-      <p class="sheet-note">💗は すきな ばしょ、💦は にがてな ばしょ<br>${escapeHTML(S.name)}の おでかけは きょう あと${left}回</p>
+    const wet = ['rain', 'snow'].includes(weatherOf());
+    openModal(`<h2>🚶 どこへ おくりだす？</h2>
+      <div class="card-grid">${Object.entries(PLACES).map(([k, pl]) => `<button type="button" class="pcard" data-pl="${k}" style="--bg:${pl.bg}" ${k === 'park' && wet ? 'disabled' : ''}>
+        <span class="big">${pl.icon}</span>${pref[k] >= 15 ? '<span class="like">💗</span>' : pref[k] < 0 ? '<span class="like">💦</span>' : ''}
+        <b>${pl.name}</b><small>${k === 'park' && wet ? `${WX[weatherOf()].name}で いけない` : `${pl.desc}・${pl.min}分`}</small>
+        <span class="gchips">${gainChips(pl)}</span></button>`).join('')}</div>
+      <p class="sheet-note">💗は すきな ばしょ（きげんが あがる）、💦は にがて<br>とちゅうで よびもどすと、いた じかんの ぶんだけ のびるよ<br>${escapeHTML(S.name)}の おでかけは きょう あと${left}回</p>
       <button type="button" class="btn-sub" id="ot-close">やめる</button>`);
     $('ot-close').onclick = closeModal;
     $('modal-card').querySelectorAll('[data-pl]').forEach((b) => {
-      if (b.dataset.pl === 'park' && ['rain', 'snow'].includes(weatherOf())) b.disabled = true;
       b.onclick = () => {
         const k = b.dataset.pl, pl = PLACES[k];
         t.outs = (t.outs || 0) + 1;
-        S.outing = { place: k, until: now() + pl.min * 60000 };
-        S.energy = clamp(S.energy - 10);
-        S.lastCare = now();
         tempPose = null;
-        addLog(`${pl.icon} ${pl.name}に でかけた`);
         closeModal();
-        fulfillWish('outing', k);
         showBubble(`「${line('outGo')}」`, 2500);
-        save(); render();
+        const me = S;
+        const go = () => {
+          me.outing = { place: k, start: now(), until: now() + pl.min * 60000 };
+          me.energy = clamp(me.energy - 10);
+          me.lastCare = now();
+          addLog(`${pl.icon} ${pl.name}に でかけた`, me);
+          fulfillWish('outing', k);
+          save(); render();
+          if (me === S) enterActor();
+        };
+        // 右へ あるいて でていく
+        if (walkAnim(1200)) {
+          $('flip').classList.add('left');
+          const an = $('flip').animate([{ translate: '0 0' }, { translate: '440px 0' }], { duration: 1200, easing: 'ease-in', fill: 'forwards' });
+          an.onfinish = () => { an.cancel(); $('flip').classList.remove('left'); go(); };
+        } else go();
       };
     });
+  }
+  function recallOuting() {
+    if (!S.outing) return;
+    const pl = PLACES[S.outing.place] || PLACES.park;
+    const st = S.outing.start || S.outing.until - pl.min * 60000;
+    const frac = Math.max(0, Math.min(1, (now() - st) / (S.outing.until - st)));
+    const pct = Math.round(frac * 100);
+    openModal(`<h2>📞 よびもどす？</h2><p>${escapeHTML(S.name)}は ${pl.name}に いるよ（${pct}%）</p>
+      <p class="sheet-note">${pct < 30 ? 'まだ ついたばかり。のうりょくは ほとんど のびないし、きげんが さがるかも' : `いまなら のうりょくは だいたい ${pct}% ぶん のびるよ${pl.items.length && frac < 0.7 ? '<br>おみやげは まだ かえてないかも' : ''}`}</p>
+      <div class="row-btns"><button type="button" class="btn-main" id="rc-yes">よびもどす</button><button type="button" class="btn-sub" id="rc-no">まつ</button></div>`);
+    $('rc-no').onclick = closeModal;
+    $('rc-yes').onclick = () => { closeModal(); if (S.outing) finishOuting(S, frac); };
   }
   function checkOutings() {
     Object.values(G.pets).forEach((p) => { if (p.outing && now() >= p.outing.until) finishOuting(p); });
   }
-  function finishOuting(p) {
-    if (p.outing.school) {
-      p.outing = null;
-      p.energy = clamp(p.energy - 15); p.hunger = clamp(p.hunger - 15);
-      gainAbil(p, 'chi', 8, false); gainAbil(p, 'tai', 3, false);
-      const tk = testKeyNow(); if (tk) p.studyLog[tk] = (p.studyLog[tk] || 0) + 1;
-      addLog('🏫 がっこうから かえってきた（ちりょく↑）', p);
-      diary(p, 'out', 'がっこう');
-      if (p === S) { say(line('schoolBack')); enterActor(); } else toast(`🏫 ${p.name}が がっこうから かえってきた`);
-      save(); render();
-      return;
-    }
-    const k = p.outing.place, pl = PLACES[k];
+  // frac：どれだけ いられたか（1 = さいごまで。よびもどすと 1より 小さい）
+  function finishOuting(p, frac = 1) {
+    const k = p.outing.place, pl = PLACES[k] || PLACES.park;
+    const early = frac < 1;
     if (!G.zukan.place.includes(k)) G.zukan.place.push(k);
-    mission('out');
-    const OA = { park: ['tai', 6], school: ['chi', 8], library: ['chi', 8], arcade: ['kan', 6], conbini: ['mi', 4] }[k];
-    if (OA) gainAbil(p, OA[0], OA[1], false);
+    if (frac >= 0.5) mission('out');
+    // ばしょごとの のうりょく・ステータス
+    const gains = [];
+    Object.entries(pl.gain).forEach(([a, v]) => {
+      const n = Math.round(v * frac);
+      if (n > 0) { const got = gainAbil(p, a, n, false); const ab = ABIL.find((x) => x.key === a); gains.push(`${ab.icon}${ab.label}+${got}`); }
+    });
+    Object.entries(pl.fx || {}).forEach(([st, v]) => {
+      const n = Math.round(v * frac);
+      if (!n) return;
+      if (st === 'clean') p.clean = clamp(p.clean + n, 0, TRAITS[p.chara].cleanMax);
+      else p[st] = clamp(p[st] + n);
+      const lb = { clean: '🫧きれいさ', hunger: '🍙おなか', mood: '💗きげん', energy: '⚡げんき' }[st];
+      gains.push(`${lb}${n > 0 ? '+' : ''}${n}`);
+    });
+    if (k === 'school' && frac >= 0.5) { const tk = testKeyNow(); if (tk) p.studyLog[tk] = (p.studyLog[tk] || 0) + 1; }
     const pref = TRAITS[p.chara].places[k] || 0;
     p.outing = null;
-    p.mood = clamp(p.mood + pref);
-    p.energy = clamp(p.energy - 10);
+    p.mood = clamp(p.mood + (early && frac < 0.3 ? -5 : Math.round(pref * frac)));
+    p.energy = clamp(p.energy - Math.round(10 * Math.max(frac, 0.3)));
     const [lo, hi] = pl.coins;
-    let coins = lo + Math.floor(Math.random() * (hi - lo + 1));
+    let coins = Math.floor((lo + Math.floor(Math.random() * (hi - lo + 1))) * frac);
     if (k === 'arcade' && pref < 0) coins = Math.floor(coins / 2);
     G.coins += coins;
     let item = null;
-    if (pl.items.length) {
+    if (pl.items.length && frac >= 0.7) {
       const favs = pl.items.filter((x) => TRAITS[p.chara].fav.includes(x));
       item = pickOne(favs.length ? favs : pl.items);
       G.inv[item] = (G.inv[item] || 0) + 1;
     }
     G.stats.out++;
     const gift = [coins ? `🪙${coins}` : '', item ? `${ITEMS[item].icon}${ITEMS[item].name}` : ''].filter(Boolean).join(' ');
-    addLog(`${pl.name}から かえってきた${gift ? `（おみやげ ${gift}）` : ''}`, p);
+    addLog(`${pl.name}から ${early ? 'よびもどした' : 'かえってきた'}${gift ? `（おみやげ ${gift}）` : ''}`, p);
     diary(p, 'out', pl.name);
-    const text = fmt(pickOne(LINES[p.chara].outBack[k]), p);
+    const text = early && frac < 0.5 ? fmt(pickOne(LINES[p.chara].recall.any), p) : fmt(pickOne(LINES[p.chara].outBack[k]), p);
     if (p === S && !$('modal').classList.contains('show')) {
-      openModal(`<div class="milestone"><h2>🏠 ただいま</h2>
-        <div class="sprite chara-${p.chara} pose-${pref >= 0 ? 'happy' : 'normal'}" ${outfitStyle(p)}></div>
+      openModal(`<div class="milestone"><h2>🏠 ${early ? 'よびもどした' : 'ただいま'}</h2>
+        <div class="sprite chara-${p.chara} pose-${early && frac < 0.5 ? (p.chara === 'neko' ? 'sad' : 'angry') : pref >= 0 ? 'happy' : 'normal'}" ${outfitStyle(p)}></div>
         <p>「${escapeHTML(text)}」</p>
-        <p style="color:var(--sub);font-size:13px">${pl.icon} ${pl.name}から かえってきた${gift ? `<br>おみやげ：${gift}` : ''}</p>
+        ${gains.length ? `<div class="gchips c">${gains.map((g) => `<span class="gchip ${/-\d/.test(g) ? 'dn' : ''}">${g}</span>`).join('')}</div>` : ''}
+        <p style="color:var(--sub);font-size:13px">${pl.icon} ${pl.name}から ${early ? `とちゅうで かえってきた（${Math.round(frac * 100)}%）` : 'かえってきた'}${gift ? `<br>おみやげ：${gift}` : ''}</p>
         <button type="button" class="btn-main" id="ob-ok">おかえり</button></div>`);
       $('ob-ok').onclick = () => {
         closeModal();
@@ -2871,6 +2999,7 @@
     $('hint-x').addEventListener('click', () => { if (mode === 'bath') endBath(); else setMode(null); });
     $('think').addEventListener('click', (e) => { e.stopPropagation(); if (S.wish) say(S.wish.text); else if (pendingEv) startTalk(); });
     $('fight-badge').addEventListener('click', openReconcile);
+    $('out-panel').addEventListener('click', (e) => { if (e.target.closest('[data-recall]')) recallOuting(); });
     $('ev-badge').addEventListener('click', startTalk);
     $('think').addEventListener('pointerdown', (e) => e.stopPropagation());
     $('wish-badge').addEventListener('click', () => { if (S.wish) say(S.wish.text); });
@@ -3093,6 +3222,24 @@
       <rect x="268" y="440" width="132" height="160" fill="#dcdcdc"/><rect x="268" y="430" width="132" height="14" fill="#bdbdbd"/><rect x="300" y="400" width="40" height="30" fill="#333"/>
       <rect y="600" width="400" height="260" fill="#e5e5e0"/><g stroke="#d0d0ca" stroke-width="2">${Array.from({ length: 10 }, (_, i) => `<line x1="${i * 40}" y1="600" x2="${i * 40}" y2="860"/>`).join('')}${Array.from({ length: 6 }, (_, j) => `<line x1="0" y1="${600 + j * 44}" x2="400" y2="${600 + j * 44}"/>`).join('')}</g>`,
   };
+  PLACE_SVG.pool = `<rect width="400" height="860" fill="#eaf6fb"/><rect y="0" width="400" height="300" fill="#d7eef7"/>
+      ${Array.from({ length: 10 }, (_, i) => `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="300" stroke="#c4e2ee" stroke-width="2"/>`).join('')}
+      <rect x="20" y="60" width="160" height="90" rx="10" fill="#bfe8ff" stroke="#fff" stroke-width="6"/><rect x="220" y="60" width="160" height="90" rx="10" fill="#bfe8ff" stroke="#fff" stroke-width="6"/>
+      <rect y="300" width="400" height="320" fill="#4fc3ea"/>${[340, 420, 500, 580].map((y) => `<path d="M0 ${y} Q50 ${y - 10} 100 ${y} T200 ${y} T300 ${y} T400 ${y}" stroke="#a8e6fb" stroke-width="4" fill="none" opacity=".8"/>`).join('')}
+      ${[100, 200, 300].map((x) => `<line x1="${x}" y1="300" x2="${x}" y2="620" stroke="#fff" stroke-width="4" stroke-dasharray="14 10"/>`).join('')}
+      <rect y="620" width="400" height="240" fill="#f3efe6"/><g fill="#ff8aa8"><circle cx="70" cy="300" r="14"/></g><g fill="#ffe066"><circle cx="320" cy="300" r="12"/></g>`;
+  PLACE_SVG.museum = `<rect width="400" height="860" fill="#f4efe6"/><rect y="560" width="400" height="300" fill="#b98f62"/>
+      ${Array.from({ length: 8 }, (_, i) => `<rect x="${i * 50}" y="560" width="50" height="300" fill="${i % 2 ? '#a77f55' : '#b98f62'}"/>`).join('')}
+      <rect x="30" y="140" width="150" height="190" fill="#c9a24f"/><rect x="42" y="152" width="126" height="166" fill="#9ccbe8"/><circle cx="120" cy="200" r="22" fill="#ffd56a"/><path d="M42 318 L90 240 L130 290 L168 250 V318Z" fill="#6fae7a"/>
+      <rect x="220" y="120" width="150" height="120" fill="#c9a24f"/><rect x="232" y="132" width="126" height="96" fill="#f2c4d4"/><circle cx="295" cy="180" r="30" fill="#e0628f" opacity=".7"/>
+      <rect x="230" y="280" width="130" height="150" fill="#c9a24f"/><rect x="242" y="292" width="106" height="126" fill="#2b3768"/><g fill="#fff">${[[260, 310], [300, 330], [330, 305], [280, 380]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>
+      <rect x="0" y="540" width="400" height="20" fill="#8a6a45"/><g fill="#e6dccb"><rect x="150" y="470" width="100" height="10" rx="5"/><rect x="160" y="480" width="8" height="70"/><rect x="232" y="480" width="8" height="70"/></g>`;
+  PLACE_SVG.boutique = `<rect width="400" height="860" fill="#fff0f5"/>${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 46}" y="0" width="23" height="560" fill="#ffe3ec"/>`).join('')}
+      <rect x="20" y="150" width="360" height="10" rx="5" fill="#c9a24f"/>
+      ${[['#e0628f', 40], ['#7fb9e6', 105], ['#2b2b33', 170], ['#ffd56a', 235], ['#7fcca0', 300]].map(([c, x]) => `<path d="M${x + 30} 160 v12 M${x + 30} 172 l-22 16 h44z" stroke="#999" stroke-width="2" fill="none"/>
+        <path d="M${x + 8} 188 h44 l10 26 l-10 6 v110 h-44 v-110 l-10 -6z" fill="${c}"/>`).join('')}
+      <rect x="250" y="400" width="110" height="160" rx="55" fill="#fff" stroke="#c9a24f" stroke-width="6"/><rect x="262" y="412" width="86" height="136" rx="43" fill="#dff2ff"/>
+      <rect y="560" width="400" height="300" fill="#f6d9e3"/><g stroke="#efc6d4" stroke-width="2">${Array.from({ length: 10 }, (_, i) => `<line x1="${i * 40}" y1="560" x2="${i * 40}" y2="860"/>`).join('')}</g>`;
   let shownPlace = null;
   function renderPlace() {
     const k = S.outing ? S.outing.place : null;
@@ -3231,20 +3378,6 @@
   function isVacation(d) {
     const v = (d.getMonth() + 1) * 100 + d.getDate();
     return (v >= 720 && v <= 831) || v >= 1225 || v <= 107 || (v >= 325 && v <= 405);
-  }
-  function checkSchool() {
-    if (!G.school) return;
-    const d = new Date(), wd = d.getDay(), h = d.getHours() + d.getMinutes() / 60;
-    if (wd === 0 || wd === 6 || isVacation(d) || h < 8.5 || h >= 15) return;
-    Object.values(G.pets).forEach((p) => {
-      if (p.outing || p.sick || p.schoolDay === dayKey()) return;
-      p.schoolDay = dayKey();
-      p.sleeping = false;
-      const end = new Date(); end.setHours(15, 30, 0, 0);
-      p.outing = { place: 'school', until: end.getTime(), school: true };
-      addLog('🏫 がっこうへ いった', p);
-      if (p === S) { say(line('schoolGo')); tempPose = null; }
-    });
   }
   const testRanges = () => SEASONS.find((x) => x.id === 'test').ranges;
   function testKeyNow(d = new Date()) {
@@ -3852,11 +3985,19 @@
     if (S.outing) $('actor').style.setProperty('--ax', '120px');
     const op = $('out-panel');
     if (S.outing) {
-      const pl = PLACES[S.outing.place];
+      const pl = PLACES[S.outing.place] || PLACES.park;
       const left = Math.max(1, Math.ceil((S.outing.until - now()) / 60000));
+      const st = S.outing.start || S.outing.until - pl.min * 60000;
+      const frac = clamp((now() - st) / (S.outing.until - st) * 100);
       op.hidden = false;
-      op.innerHTML = `<span class="ic">${pl.icon}</span><b>${escapeHTML(S.name)}は ${pl.name}に おでかけちゅう</b><span>あと ${left}分くらいで かえってくるよ</span>`;
-    } else op.hidden = true;
+      op.classList.add('v2');
+      const html = `<span class="pic">${pl.icon}</span><b>${escapeHTML(S.name)}は ${pl.name}に いるよ</b>
+        <div class="obar"><i style="width:${frac}%"></i></div><span>あと ${left}分</span>
+        <span class="gchips" style="justify-content:center">${gainChips(pl)}</span>
+        <button type="button" class="recall" data-recall="1">📞 よびもどす</button>`;
+      if (op.dataset.k !== `${S.chara}${S.outing.place}${left}`) { op.innerHTML = html; op.dataset.k = `${S.chara}${S.outing.place}${left}`; }
+      else op.querySelector('.obar i').style.width = `${frac}%`;
+    } else { op.hidden = true; op.dataset.k = ''; }
     $('sick-badge').hidden = !S.sick || !!S.outing;
     const se = seasonOf();
     $('season-badge').hidden = !se;
@@ -4121,8 +4262,6 @@
         <button type="button" class="btn-sub btn-small" id="snd-btn">${G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
       <div class="set-sec"><h3>🎵 BGM</h3>
         <button type="button" class="btn-sub btn-small" id="bgm-btn">${G.bgm ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
-      <div class="set-sec"><h3>🏫 がっこう</h3><p>オンだと 平日の 8:30〜15:30は がっこうへ いくよ（やすみの 日・長期休みは いかない）</p>
-        <button type="button" class="btn-sub btn-small" id="sch-btn">${G.school ? 'オン（タップで オフ）' : 'オフ（タップで オン）'}</button></div>
       <div class="set-sec"><h3>💾 バックアップ</h3><p>データを かきだしたり、よみこんだり できるよ</p>
         <button type="button" class="btn-sub btn-small" id="bk-btn">バックアップを ひらく</button></div>
       <div class="set-sec"><h3>🔔 おしらせ</h3>
@@ -4134,7 +4273,6 @@
     const read = bindNameForm('set');
     $('nt-btn').onclick = toggleNotify;
     $('bgm-btn').onclick = () => { G.bgm = !G.bgm; save(); $('bgm-btn').textContent = G.bgm ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; if (G.bgm) startBgm(); else { clearTimeout(bgmTimer); bgmTimer = null; } };
-    $('sch-btn').onclick = () => { G.school = !G.school; save(); $('sch-btn').textContent = G.school ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; };
     $('bk-btn').onclick = openBackup;
     $('snd-btn').onclick = () => { G.sound = !G.sound; save(); $('snd-btn').textContent = G.sound ? 'オン（タップで オフ）' : 'オフ（タップで オン）'; sfx('pop'); };
     if ($('inst-btn')) $('inst-btn').onclick = async () => { installPrompt.prompt(); installPrompt = null; closeModal(); };
@@ -4168,7 +4306,6 @@
     advance();
     const gotAllowance = !first && checkAllowance();
     save(); render();
-    checkSchool();
     checkOutings();
     checkSeason();
     checkBirthday();
@@ -4190,7 +4327,7 @@
       sec++;
       if (sec % 10 === 0) {
         if (checkAllowance()) { render(); if (pendingLogin !== null && !$('modal').classList.contains('show')) { openLogin(pendingLogin); pendingLogin = null; } }
-        checkSchool(); checkSeason(); checkBirthday(); checkWishes(); checkAch(); save();
+        checkSeason(); checkBirthday(); checkWishes(); checkAch(); save();
       }
       if (sec % 60 === 0) { checkFight(); maybeCallTalk(); bigChecks(); }
       if (Math.random() < 0.05) wander();
