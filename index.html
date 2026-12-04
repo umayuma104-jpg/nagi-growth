@@ -471,6 +471,10 @@
     background: var(--navy-a); border: 1.5px solid var(--gold); border-radius: 12px; padding: 6px; display: grid; gap: 5px;
   }
   .menu-pop[hidden] { display: none; }
+  /* 絵文字の かわりの 絵 */
+  img.emo { height: 1.2em; width: auto; vertical-align: -0.25em; display: inline-block; pointer-events: none; -webkit-user-drag: none; }
+  .ic img.emo { height: 1.35em; vertical-align: middle; }
+  .menu-pop img.emo { margin-right: 4px; }
   .menu-pop button { white-space: nowrap; background: rgba(255,255,255,.06); color: #fff; border: 1px solid rgba(243,223,166,.4); border-radius: 8px; text-align: left; padding: 9px 12px; font-size: 14px; box-shadow: none; }
   .nameplate .hearts .off { opacity: .45; filter: grayscale(1) brightness(1.8); }
   @media (max-height: 740px) {
@@ -682,7 +686,7 @@
   .scene.away .trophy-shelf, .scene.bathing .trophy-shelf, .scene.away .minipet, .scene.bathing .minipet { display: none; }
   .minipet { position: absolute; right: 150px; bottom: calc(var(--sp-b) + 6px); z-index: 2; font-size: 30px; cursor: pointer; text-align: center; line-height: 1; }
   .minipet[hidden] { display: none; }
-  .minipet .home { display: block; font-size: 30px; animation: float 2.6s ease-in-out infinite; }
+  .minipet .home { display: block; font-size: 40px; animation: float 2.6s ease-in-out infinite; }
   .minipet .need { position: absolute; top: -18px; right: -14px; font-size: 16px; background: #fff; border-radius: 50%; padding: 2px; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   #prop { position: absolute; left: 6%; top: 42%; font-size: 40px; z-index: 3; pointer-events: none; display: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
   #prop.on { display: block; animation: propbob 1.1s ease-in-out infinite; }
@@ -789,8 +793,7 @@
         <path class="cur-closed r" d="M100 104 H168 V330 H100Z" style="fill:var(--cur,#f2c3cf)"/>
         <path d="M10 92 Q30 220 16 352 L44 352 Q54 240 40 96Z" style="fill:var(--cur,#f2c3cf)"/>
         <path d="M190 92 Q170 220 184 352 L156 352 Q146 240 160 96Z" style="fill:var(--cur,#f2c3cf)"/>
-        <g data-d="garland"><path d="M18 98 Q100 132 182 98" fill="none" stroke="#c9a24f" stroke-width="1.5"/>
-          <g fill="#f6d47a" font-size="15" text-anchor="middle"><text x="40" y="114">★</text><text x="70" y="124">★</text><text x="100" y="128">★</text><text x="130" y="124">★</text><text x="160" y="114">★</text></g></g>
+        <g data-d="garland"><image x="10" y="82" width="180" height="64" preserveAspectRatio="xMidYMin meet" href="img/fu_garland.webp"/></g>
         <rect x="18" y="232" width="26" height="8" rx="4" style="fill:var(--cur3,#d48aa0)"/><rect x="156" y="232" width="26" height="8" rx="4" style="fill:var(--cur3,#d48aa0)"/>
         <!-- 絵と たな -->
         <rect x="246" y="108" width="74" height="62" rx="3" fill="#c9a24f"/><rect x="252" y="114" width="62" height="50" fill="#eaf2e3"/>
@@ -811,31 +814,16 @@
           <line x1="120" y1="560" x2="112" y2="586"/><line x1="300" y1="586" x2="304" y2="618"/><line x1="60" y1="618" x2="52" y2="656"/><line x1="230" y1="656" x2="236" y2="702"/><line x1="350" y1="702" x2="360" y2="756"/><line x1="140" y1="756" x2="130" y2="818"/>
         </g>
         <path d="M40 560 L170 560 L230 860 L-40 860Z" fill="url(#light)"/>
-        <ellipse cx="150" cy="700" rx="170" ry="54" style="fill:var(--rug1,#d7b9d6)"/><ellipse cx="150" cy="700" rx="150" ry="44" fill="none" style="stroke:var(--rug2,#f3e2f0)" stroke-width="3"/>
-        <ellipse cx="150" cy="700" rx="110" ry="30" fill="none" style="stroke:var(--rug3,#c19ec2)" stroke-width="2" stroke-dasharray="6 5"/>
+        <g id="rug-svg"><ellipse cx="150" cy="700" rx="170" ry="54" style="fill:var(--rug1,#d7b9d6)"/><ellipse cx="150" cy="700" rx="150" ry="44" fill="none" style="stroke:var(--rug2,#f3e2f0)" stroke-width="3"/>
+        <ellipse cx="150" cy="700" rx="110" ry="30" fill="none" style="stroke:var(--rug3,#c19ec2)" stroke-width="2" stroke-dasharray="6 5"/></g>
+        <image id="rug-img" x="-24" y="636" width="348" height="128" preserveAspectRatio="none" href="img/fu_rug_lav.webp"/>
         <!-- かぐ -->
-        <g data-d="plant"><rect x="10" y="566" width="40" height="38" rx="5" fill="#c97b5a"/><rect x="6" y="560" width="48" height="10" rx="3" fill="#b5694a"/>
-          <g fill="#5fae6a"><ellipse cx="30" cy="520" rx="11" ry="36" transform="rotate(-18 30 520)"/><ellipse cx="34" cy="510" rx="10" ry="40" transform="rotate(14 34 510)"/>
-          <ellipse cx="18" cy="538" rx="9" ry="26" transform="rotate(-48 18 538)"/><ellipse cx="46" cy="536" rx="9" ry="26" transform="rotate(46 46 536)"/></g>
-          <g fill="#4b9658"><ellipse cx="30" cy="498" rx="6" ry="20"/></g></g>
-        <g data-d="cattower"><rect x="0" y="590" width="66" height="14" rx="3" fill="#b98a62"/><rect x="26" y="430" width="12" height="164" fill="#e4c9a0"/>
-          <g stroke="#cfa97a" stroke-width="2"><line x1="26" y1="450" x2="38" y2="456"/><line x1="26" y1="470" x2="38" y2="476"/><line x1="26" y1="540" x2="38" y2="546"/><line x1="26" y1="560" x2="38" y2="566"/></g>
-          <rect x="0" y="424" width="64" height="12" rx="6" fill="#e9a9b8"/><rect x="2" y="504" width="60" height="12" rx="6" fill="#e9a9b8"/>
-          <line x1="56" y1="516" x2="56" y2="540" stroke="#a8843e"/><circle cx="56" cy="544" r="5" fill="#f6d47a"/></g>
-        <g data-d="bookshelf"><rect x="236" y="478" width="66" height="126" rx="3" fill="#8a5c3c"/><rect x="242" y="486" width="54" height="110" fill="#5e3c26"/>
-          <rect x="242" y="522" width="54" height="5" fill="#8a5c3c"/><rect x="242" y="560" width="54" height="5" fill="#8a5c3c"/>
-          <g><rect x="245" y="494" width="7" height="28" fill="#c97b8a"/><rect x="253" y="490" width="6" height="32" fill="#7fa3c9"/><rect x="260" y="496" width="8" height="26" fill="#e8c77a"/><rect x="270" y="492" width="6" height="30" fill="#8fbf9b"/><rect x="280" y="498" width="12" height="24" fill="#c9b6ec"/>
-          <rect x="245" y="532" width="9" height="28" fill="#8fbf9b"/><rect x="256" y="536" width="6" height="24" fill="#c97b8a"/><rect x="264" y="530" width="7" height="30" fill="#f2c3cf"/><rect x="274" y="534" width="8" height="26" fill="#7fa3c9"/>
-          <rect x="246" y="570" width="10" height="26" fill="#e8c77a"/><rect x="258" y="574" width="6" height="22" fill="#c9b6ec"/><rect x="268" y="568" width="9" height="28" fill="#c97b8a"/><rect x="280" y="572" width="10" height="24" fill="#8fbf9b"/></g></g>
-        <g data-d="tv"><rect x="232" y="566" width="80" height="38" rx="3" fill="#6c452c"/><rect x="238" y="574" width="30" height="22" rx="2" fill="#5a3a24"/><rect x="276" y="574" width="30" height="22" rx="2" fill="#5a3a24"/>
-          <rect x="238" y="500" width="68" height="62" rx="4" fill="#222"/><rect x="243" y="505" width="58" height="48" rx="2" fill="#3b5c8f"/>
-          <path d="M248 545 L262 520 L276 540 L286 528 L298 545Z" fill="#7dd3a8" opacity=".7"/><rect x="266" y="560" width="12" height="6" fill="#222"/>
-          <rect x="246" y="590" width="20" height="8" rx="2" fill="#eee"/><ellipse cx="292" cy="594" rx="9" ry="5" fill="#333"/></g>
-        <g data-d="beanbag"><path d="M272 728 Q258 676 300 648 Q338 628 370 652 Q398 682 384 728Z" fill="#f2b880"/>
-          <path d="M290 720 Q290 690 318 676 Q342 668 360 684" fill="none" stroke="#dc9a5c" stroke-width="4"/><ellipse cx="328" cy="728" rx="58" ry="7" fill="#7a5236" opacity=".35"/></g>
-        <g data-d="gchair"><rect x="306" y="590" width="54" height="88" rx="16" fill="#2d2d36"/><rect x="326" y="596" width="14" height="76" rx="6" fill="#e05a6a"/>
-          <rect x="296" y="672" width="74" height="18" rx="8" fill="#2d2d36"/><rect x="330" y="690" width="8" height="24" fill="#555"/>
-          <g stroke="#555" stroke-width="5" stroke-linecap="round"><line x1="334" y1="716" x2="306" y2="728"/><line x1="334" y1="716" x2="362" y2="728"/><line x1="334" y1="716" x2="334" y2="732"/></g></g>
+        <g data-d="plant"><image x="-8" y="470" width="78" height="138" preserveAspectRatio="xMidYMax meet" href="img/fu_plant.webp"/></g>
+        <g data-d="cattower"><image x="-14" y="420" width="100" height="188" preserveAspectRatio="xMidYMax meet" href="img/fu_cattower.webp"/></g>
+        <g data-d="bookshelf"><image x="224" y="466" width="92" height="142" preserveAspectRatio="xMidYMax meet" href="img/fu_bookshelf.webp"/></g>
+        <g data-d="tv"><image x="218" y="480" width="108" height="128" preserveAspectRatio="xMidYMax meet" href="img/fu_tv.webp"/></g>
+        <g data-d="beanbag"><image x="258" y="604" width="140" height="134" preserveAspectRatio="xMidYMax meet" href="img/fu_beanbag.webp"/></g>
+        <g data-d="gchair"><image x="280" y="576" width="108" height="160" preserveAspectRatio="xMidYMax meet" href="img/fu_gchair.webp"/></g>
         <!-- テーブル・ランプ -->
         <ellipse cx="350" cy="540" rx="46" ry="12" fill="#a8774f"/><rect x="345" y="540" width="10" height="70" fill="#8a5c3c"/><ellipse cx="350" cy="612" rx="24" ry="6" fill="#7a5236"/>
         <rect x="337" y="508" width="10" height="28" fill="#e8d6b4"/><path d="M326 494 H358 L350 474 H334Z" fill="#f2c3cf"/>
@@ -922,20 +910,20 @@
     <div class="stat-panel" id="g-stats"></div>
 
     <div class="dock">
-      <button type="button" id="btn-shop"><span class="ic">🏪</span>おみせ</button>
-      <button type="button" id="btn-abil"><span class="ic">📊</span>のうりょく</button>
-      <button type="button" id="btn-diary"><span class="ic">📔</span>アルバム</button>
-      <button type="button" id="btn-ach"><span class="ic">🏆</span>じっせき</button>
+      <button type="button" id="btn-shop"><span class="ic"><img class="emo" src="img/dock_shop.webp" alt=""></span>おみせ</button>
+      <button type="button" id="btn-abil"><span class="ic"><img class="emo" src="img/dock_abil.webp" alt=""></span>のうりょく</button>
+      <button type="button" id="btn-diary"><span class="ic"><img class="emo" src="img/dock_album.webp" alt=""></span>アルバム</button>
+      <button type="button" id="btn-ach"><span class="ic"><img class="emo" src="img/dock_ach.webp" alt=""></span>じっせき</button>
     </div>
-    <button type="button" class="go-out" id="btn-out"><span class="ic">🗺️</span>おでかけ</button>
+    <button type="button" class="go-out" id="btn-out"><span class="ic"><img class="emo" src="img/dock_out.webp" alt=""></span>おでかけ</button>
     <div class="medal"><small>いっしょに</small><b id="g-days">1</b><small>日め</small></div>
     <div class="medal-sub"><span class="tod-badge" id="tod-badge"></span></div>
 
     <div class="menu-pop" id="menu-pop" hidden>
-      <button type="button" id="btn-mini">🐹 ちいさな ペット</button>
-      <button type="button" id="btn-log">📜 さいきんの きろく</button>
-      <button type="button" id="btn-settings">⚙️ せってい</button>
-      <button type="button" id="btn-reset">↺ リセット</button>
+      <button type="button" id="btn-mini"><img class="emo" src="img/menu_mini.webp" alt="">ちいさな ペット</button>
+      <button type="button" id="btn-log"><img class="emo" src="img/menu_log.webp" alt="">さいきんの きろく</button>
+      <button type="button" id="btn-settings"><img class="emo" src="img/menu_settings.webp" alt="">せってい</button>
+      <button type="button" id="btn-reset"><img class="emo" src="img/menu_reset.webp" alt="">リセット</button>
     </div>
     <div class="card log log-pop" id="log-pop" hidden>
       <h2>さいきんの きろく</h2>
@@ -966,6 +954,76 @@
 
   // もちもの（ごはん・おやつ）
   // hunger=おなか回復 / mood=きげん回復 / price=おみせの値段
+  // ---- 絵文字の かわりの 絵（img/*.webp）----
+  // ゲームの中の 絵文字は、表示するときに 絵に おきかわる。
+  // 文字の 中に 入れるため、それぞれの 絵に 私用の 文字（U+E000〜）を わりあてる
+  const IMG_KEYS = ['ab_chi', 'ab_kan', 'ab_mi', 'ab_tai', 'ach_decor', 'act_sport', 'b_graph', 'b_lock', 'b_secret', 'bond', 'btn_activity', 'btn_bath', 'btn_cook', 'btn_feed', 'btn_med', 'btn_pet', 'btn_photo', 'btn_play', 'btn_sleep', 'btn_snack', 'btn_talk', 'btn_wake', 'coin', 'dock_abil', 'dock_ach', 'dock_album', 'dock_out', 'dock_shop', 'fu_beanbag', 'fu_bookshelf', 'fu_cattower', 'fu_cur_blue', 'fu_cur_mint', 'fu_cur_pink', 'fu_garland', 'fu_gchair', 'fu_plant', 'fu_rug_lav', 'fu_rug_mint', 'fu_rug_red', 'fu_shelf', 'fu_tv', 'g_bell', 'g_candy', 'g_croissant', 'g_fish', 'g_lolli', 'g_present', 'ic_recall', 'it_bento', 'it_bigcurry', 'it_bset', 'it_burger', 'it_cake', 'it_chicken', 'it_chips', 'it_choco', 'it_chocopie', 'it_cola', 'it_cookie', 'it_curry', 'it_deluxe', 'it_karaage', 'it_ksalad', 'it_kusuri', 'it_melonpan', 'it_mochi', 'it_nazo', 'it_noel', 'it_okayu', 'it_onigiri', 'it_parfait', 'it_pudding', 'it_pumpkin', 'it_salad', 'it_sashimi', 'it_shake', 'it_temaki', 'it_yasaigayu', 'menu_log', 'menu_mini', 'menu_reset', 'menu_settings', 'mini_fish', 'mini_hamster', 'mini_turtle', 'st_clean', 'st_energy', 'st_hunger', 'st_mood'];
+  const PUA = {}, PUA_KEY = {};
+  IMG_KEYS.forEach((k, i) => { const ch = String.fromCharCode(0xE000 + i); PUA[k] = ch; PUA_KEY[ch] = k; });
+  const ic = (k) => PUA[k] || '';
+  // 文の 中に ある 絵文字 → 絵（同じ 絵文字は ぜんぶ この 絵になる）
+  const EMO_IMG = {
+    '🍞': 'it_melonpan', '🍚': 'it_okayu', '🥗': 'it_salad', '🍣': 'it_sashimi', '🍗': 'it_karaage', '🍔': 'it_burger', '🍛': 'it_curry',
+    '🥧': 'it_chocopie', '🍪': 'it_cookie', '🍮': 'it_pudding', '🥤': 'it_cola', '🥔': 'it_chips', '🍰': 'it_cake', '🍱': 'it_bento',
+    '🥣': 'it_yasaigayu', '🍨': 'it_parfait', '🧋': 'it_shake', '🍟': 'it_bset', '🥘': 'it_bigcurry', '🧁': 'it_deluxe', '🥢': 'it_temaki',
+    '🍽️': 'it_ksalad', '🫠': 'it_nazo', '💊': 'it_kusuri', '🎂': 'it_noel', '🍡': 'it_mochi', '🍫': 'it_choco', '🎃': 'it_pumpkin',
+    '🍙': 'it_onigiri', '🐟': 'g_fish', '🥐': 'g_croissant', '🍬': 'g_candy', '🍭': 'g_lolli', '🎁': 'g_present', '🔔': 'g_bell',
+    '🪙': 'coin', '💗': 'st_mood', '⚡': 'st_energy', '🫧': 'st_clean', '👫': 'bond',
+    '💪': 'ab_tai', '📘': 'ab_chi', '💄': 'ab_mi', '🎨': 'ab_kan', '🏃': 'act_sport', '📞': 'ic_recall', '🔒': 'b_lock', '🔐': 'b_secret', '📈': 'b_graph',
+    '📜': 'menu_log', '⚙️': 'menu_settings', '🛁': 'btn_bath', '📷': 'btn_photo', '🍳': 'btn_cook', '💬': 'btn_talk', '✏️': 'btn_activity',
+    '🏪': 'dock_shop', '📊': 'dock_abil', '📔': 'dock_album', '🏆': 'dock_ach', '🗺️': 'dock_out', '🎾': 'btn_play', '🤲': 'btn_pet',
+    '🐹': 'mini_hamster', '🐠': 'mini_fish', '🐢': 'mini_turtle', '🪴': 'fu_plant', '📚': 'fu_bookshelf', '🎮': 'fu_tv', '🛋️': 'fu_beanbag', '💺': 'fu_gchair', '🐾': 'fu_cattower',
+  };
+  const IMG_CACHE = {};
+  const imgOf = (k) => { if (!IMG_CACHE[k]) { const im = new Image(); im.src = `img/${k}.webp`; IMG_CACHE[k] = im; } return IMG_CACHE[k]; };
+  const emoKey = (t) => PUA_KEY[t] || EMO_IMG[t] || EMO_IMG[t + '\uFE0F'] || EMO_IMG[String(t).replace(/\uFE0F/g, '')];
+  // canvas に 絵文字の かわりに 絵を かく（絵が なければ 文字で）
+  function drawEmo(ctx, t, x, y, size) {
+    const k = emoKey(t), im = k && imgOf(k);
+    if (im && im.complete && im.naturalWidth) ctx.drawImage(im, x - size / 2, y - size / 2, size, size);
+    else ctx.fillText(t, x, y);
+  }
+  const EMO_RE = new RegExp('(?:' + Object.keys(EMO_IMG).sort((a, b) => b.length - a.length)
+    .map((e) => e.replace(/\uFE0F/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\uFE0F?').join('|') + '|[\uE000-\uE0FF])', 'g');
+  const EMO_SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, OPTION: 1, TITLE: 1, CANVAS: 1 };
+  function swapText(node) {
+    const t = node.data;
+    EMO_RE.lastIndex = 0;
+    if (!EMO_RE.test(t)) return;
+    const par = node.parentNode;
+    if (!par || EMO_SKIP[par.nodeName] || par.isContentEditable) return;
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    t.replace(EMO_RE, (m, off) => {
+      if (off > last) frag.appendChild(document.createTextNode(t.slice(last, off)));
+      const k = emoKey(m);
+      const im = document.createElement('img');
+      im.className = 'emo'; im.alt = ''; im.src = `img/${k}.webp`; im.draggable = false;
+      if (!PUA_KEY[m]) im.onerror = () => { im.replaceWith(document.createTextNode(m)); };
+      frag.appendChild(im);
+      last = off + m.length;
+      return m;
+    });
+    if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+    par.replaceChild(frag, node);
+  }
+  function swapEmo(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { swapText(root); return; }
+    if (root.nodeType !== 1 || EMO_SKIP[root.nodeName]) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const list = [];
+    for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
+    list.forEach(swapText);
+  }
+  new MutationObserver((muts) => {
+    muts.forEach((m) => {
+      if (m.type === 'characterData') swapText(m.target);
+      else m.addedNodes.forEach(swapEmo);
+    });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  swapEmo(document.body);
+
   const ITEMS = {
     onigiri:  { kind: 'feed',  icon: '🍙', name: 'おにぎり',       hunger: 30, mood: 0,  price: 10 },
     melonpan: { kind: 'feed',  icon: '🍞', name: 'メロンパン',     hunger: 25, mood: 5,  price: 12 },
@@ -1033,6 +1091,8 @@
     beanbag:  { slot: 'floor',   icon: '🛋️', name: 'ビーズクッション',  price: 70 },
     gchair:   { slot: 'floor',   icon: '💺', name: 'ゲーミングチェア',  price: 100 },
   };
+  Object.keys(ITEMS).forEach((k) => { if (PUA['it_' + k]) ITEMS[k].icon = ic('it_' + k); });
+  Object.keys(FURNI).forEach((k) => { if (PUA['fu_' + k]) FURNI[k].icon = ic('fu_' + k); });
   const SLOTS = { curtain: 'カーテン', rug: 'ラグ', window: 'まど', left: 'ゆか（ひだり）', mid: 'たな', floor: 'ゆか（みぎ）' };
   // すきな かぐが おいてあると、きげんが さがりにくい
   const FURNI_LIKE = { neko: ['bookshelf', 'plant', 'cattower', 'cur_mint', 'garland'], buta: ['tv', 'gchair', 'beanbag', 'rug_red'] };
@@ -1046,6 +1106,7 @@
     { key: 'mi',  label: 'みりょく',   icon: '💄', color: '#f08fb0' },
     { key: 'kan', label: 'かんせい',   icon: '🎨', color: '#7fcca0' },
   ];
+  ABIL.forEach((a) => { a.icon = ic('ab_' + a.key); });
   const ABIL_START = { neko: { tai: 20, chi: 60, mi: 40, kan: 60 }, buta: { tai: 50, chi: 15, mi: 20, kan: 50 } };
   const APT = { neko: { tai: 0.8, chi: 1.3, mi: 1, kan: 1.3 }, buta: { tai: 1.2, chi: 0.7, mi: 0.9, kan: 1.2 } };
   const abilRank = (v) => v >= 700 ? 'S' : v >= 560 ? 'A+' : v >= 450 ? 'A' : v >= 360 ? 'B+' : v >= 280 ? 'B' : v >= 210 ? 'C+' : v >= 150 ? 'C' : v >= 100 ? 'D+' : v >= 50 ? 'D' : 'E';
@@ -1056,6 +1117,7 @@
     art:   { icon: '🎨', name: 'おえかき',   key: 'kan', base: 14 },
     style: { icon: '💄', name: 'おしゃれ',   key: 'mi',  base: 14 },
   };
+  ACTIV.study.icon = ic('ab_chi'); ACTIV.sport.icon = ic('act_sport'); ACTIV.art.icon = ic('ab_kan'); ACTIV.style.icon = ic('ab_mi');
   const ACTIV_LIKE = { neko: { study: 5, art: 10, sport: -10, style: 0 }, buta: { study: -12, art: 5, sport: 8, style: -3 } };
   const ACTIV_PER_DAY = 2;
   const ENDING_DAY = 30;
@@ -1118,6 +1180,7 @@
     hamster: { icon: '🐹', home: '🐹', name: 'ハムスター', price: 120 },
     turtle:  { icon: '🐢', home: '🐢', name: 'かめ',       price: 100 },
   };
+  Object.keys(MINI).forEach((k) => { MINI[k].icon = MINI[k].home = ic('mini_' + k); });
   // ---- ふくびき ----
   const KUJI_PRICE = 50;
   const KUJI = [
@@ -1347,7 +1410,7 @@
   const ZERO_LOSS_EVERY = 10;   // ステータス0のままだと10分ごとになつき度-1
 
   const STATS = [
-    { key: 'hunger', label: 'おなか',   color: '#f7a77c', icon: '🍙' },
+    { key: 'hunger', label: 'おなか',   color: '#f7a77c', icon: ic('st_hunger') },
     { key: 'mood',   label: 'きげん',   color: '#f08fb0', icon: '💗' },
     { key: 'energy', label: 'げんき',   color: '#7fcca0', icon: '⚡' },
     { key: 'clean',  label: 'きれいさ', color: '#7fb9e6', icon: '🫧' },
@@ -1356,18 +1419,18 @@
   const rank = (v) => v >= 95 ? 'S' : v >= 85 ? 'A+' : v >= 75 ? 'A' : v >= 65 ? 'B+' : v >= 55 ? 'B' : v >= 45 ? 'C+' : v >= 35 ? 'C' : v >= 20 ? 'D+' : 'D';
 
   const ACTIONS = [
-    { id: 'feed',  icon: '🍙', label: 'ごはん' },
-    { id: 'snack', icon: '🍪', label: 'おやつ' },
-    { id: 'play',  icon: '🎾', label: 'あそぶ' },
-    { id: 'pet',   icon: '🤲', label: 'なでる' },
-    { id: 'bath',  icon: '🛁', label: 'おふろ' },
-    { id: 'sleep', icon: '🌙', label: 'ねる' },
-    { id: 'outing', icon: '🚶', label: 'おでかけ' },
-    { id: 'med',   icon: '💊', label: 'くすり' },
-    { id: 'photo', icon: '📷', label: 'しゃしん' },
-    { id: 'cook',  icon: '🍳', label: 'りょうり' },
-    { id: 'talk',  icon: '💬', label: 'はなす' },
-    { id: 'activity', icon: '✏️', label: 'すごす' },
+    { id: 'feed',  icon: ic('btn_feed'), label: 'ごはん' },
+    { id: 'snack', icon: ic('btn_snack'), label: 'おやつ' },
+    { id: 'play',  icon: ic('btn_play'), label: 'あそぶ' },
+    { id: 'pet',   icon: ic('btn_pet'), label: 'なでる' },
+    { id: 'bath',  icon: ic('btn_bath'), label: 'おふろ' },
+    { id: 'sleep', icon: ic('btn_sleep'), label: 'ねる' },
+    { id: 'outing', icon: ic('dock_out'), label: 'おでかけ' },
+    { id: 'med',   icon: ic('btn_med'), label: 'くすり' },
+    { id: 'photo', icon: ic('btn_photo'), label: 'しゃしん' },
+    { id: 'cook',  icon: ic('btn_cook'), label: 'りょうり' },
+    { id: 'talk',  icon: ic('btn_talk'), label: 'はなす' },
+    { id: 'activity', icon: ic('btn_activity'), label: 'すごす' },
   ];
 
   // セリフ：{g}=語尾（なければ さいごに つく）、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
@@ -2489,7 +2552,7 @@
           it.hit = true; score = Math.max(0, score + (it.bad ? -2 : 1));
           $('ct-score').textContent = score;
         }
-        if (!it.hit) ctx.fillText(it.ic, it.x, it.y);
+        if (!it.hit) drawEmo(ctx, it.ic, it.x, it.y, 34);
       });
       items = items.filter((it) => !it.hit && it.y < H + 30);
       ctx.font = '44px sans-serif';
@@ -3357,6 +3420,8 @@
     const cur = FURNI[pl.curtain] || FURNI.cur_pink, rug = FURNI[pl.rug] || FURNI.rug_lav;
     ['--cur', '--cur2', '--cur3'].forEach((v, i) => sc.style.setProperty(v, cur.colors[i]));
     ['--rug1', '--rug2', '--rug3'].forEach((v, i) => sc.style.setProperty(v, rug.colors[i]));
+    const rk = FURNI[pl.rug] ? pl.rug : 'rug_lav';
+    if ($('rug-img')) $('rug-img').setAttribute('href', `img/fu_${rk}.webp`);
     const placed = Object.values(pl);
     sc.querySelectorAll('[data-d]').forEach((g) => {
       const d = g.dataset.d;
@@ -4559,7 +4624,7 @@
     document.querySelectorAll('#g-actions button').forEach((b) => {
       const id = b.dataset.act;
       if (id === 'sleep') {
-        b.innerHTML = S.sleeping ? '<span class="ic">☀️</span>おこす' : '<span class="ic">🌙</span>ねる';
+        b.innerHTML = S.sleeping ? '<span class="ic"><img class="emo" src="img/btn_wake.webp" alt=""></span>おこす' : '<span class="ic"><img class="emo" src="img/btn_sleep.webp" alt=""></span>ねる';
         b.disabled = !!S.outing;
       } else {
         b.disabled = id === 'cook' ? false : id === 'talk' ? !!S.outing : (S.sleeping || !!S.outing);
