@@ -957,7 +957,8 @@
   // ---- 絵文字の かわりの 絵（img/*.webp）----
   // ゲームの中の 絵文字は、表示するときに 絵に おきかわる。
   // 文字の 中に 入れるため、それぞれの 絵に 私用の 文字（U+E000〜）を わりあてる
-  const IMG_KEYS = ['ab_chi', 'ab_kan', 'ab_mi', 'ab_tai', 'ach_decor', 'act_sport', 'b_graph', 'b_lock', 'b_secret', 'bond', 'btn_activity', 'btn_bath', 'btn_cook', 'btn_feed', 'btn_med', 'btn_pet', 'btn_photo', 'btn_play', 'btn_sleep', 'btn_snack', 'btn_talk', 'btn_wake', 'coin', 'dock_abil', 'dock_ach', 'dock_album', 'dock_out', 'dock_shop', 'fu_beanbag', 'fu_bookshelf', 'fu_cattower', 'fu_cur_blue', 'fu_cur_mint', 'fu_cur_pink', 'fu_garland', 'fu_gchair', 'fu_plant', 'fu_rug_lav', 'fu_rug_mint', 'fu_rug_red', 'fu_shelf', 'fu_tv', 'g_bell', 'g_candy', 'g_croissant', 'g_fish', 'g_lolli', 'g_present', 'ic_recall', 'it_bento', 'it_bigcurry', 'it_bset', 'it_burger', 'it_cake', 'it_chicken', 'it_chips', 'it_choco', 'it_chocopie', 'it_cola', 'it_cookie', 'it_curry', 'it_deluxe', 'it_karaage', 'it_ksalad', 'it_kusuri', 'it_melonpan', 'it_mochi', 'it_nazo', 'it_noel', 'it_okayu', 'it_onigiri', 'it_parfait', 'it_pudding', 'it_pumpkin', 'it_salad', 'it_sashimi', 'it_shake', 'it_temaki', 'it_yasaigayu', 'menu_log', 'menu_mini', 'menu_reset', 'menu_settings', 'mini_fish', 'mini_hamster', 'mini_turtle', 'st_clean', 'st_energy', 'st_hunger', 'st_mood'];
+  // じゅんばんを かえない（セーブに 文字として のこるため）。ふやすときは うしろに たす
+  const IMG_KEYS = ['ab_chi', 'ab_kan', 'ab_mi', 'ab_tai', 'ach_decor', 'act_sport', 'b_graph', 'b_lock', 'b_secret', 'bond', 'btn_activity', 'btn_bath', 'btn_cook', 'btn_feed', 'btn_med', 'btn_pet', 'btn_photo', 'btn_play', 'btn_sleep', 'btn_snack', 'btn_talk', 'btn_wake', 'coin', 'dock_abil', 'dock_ach', 'dock_album', 'dock_out', 'dock_shop', 'fu_beanbag', 'fu_bookshelf', 'fu_cattower', 'fu_cur_blue', 'fu_cur_mint', 'fu_cur_pink', 'fu_garland', 'fu_gchair', 'fu_plant', 'fu_rug_lav', 'fu_rug_mint', 'fu_rug_red', 'fu_shelf', 'fu_tv', 'g_bell', 'g_candy', 'g_croissant', 'g_fish', 'g_lolli', 'g_present', 'ic_recall', 'it_bento', 'it_bigcurry', 'it_bset', 'it_burger', 'it_cake', 'it_chicken', 'it_chips', 'it_choco', 'it_chocopie', 'it_cola', 'it_cookie', 'it_curry', 'it_deluxe', 'it_karaage', 'it_ksalad', 'it_kusuri', 'it_melonpan', 'it_mochi', 'it_nazo', 'it_noel', 'it_okayu', 'it_onigiri', 'it_parfait', 'it_pudding', 'it_pumpkin', 'it_salad', 'it_sashimi', 'it_shake', 'it_temaki', 'it_yasaigayu', 'menu_log', 'menu_mini', 'menu_reset', 'menu_settings', 'mini_fish', 'mini_hamster', 'mini_turtle', 'st_clean', 'st_energy', 'st_hunger', 'st_mood', 'b_backup', 'b_bronze', 'b_ending', 'b_entry', 'b_gold', 'b_letter', 'b_login', 'b_mission', 'b_sick', 'b_silver', 'b_test', 'b_trophy', 'ch_clean', 'ch_kitchen', 'ch_laundry', 'club_art', 'club_fashion', 'club_home', 'club_lit', 'club_pingpong', 'dr_buta_cola', 'dr_buta_ramen', 'dr_buta_test', 'dr_buta_trpg', 'dr_buta_win', 'dr_neko_art', 'dr_neko_book', 'dr_neko_bug', 'dr_neko_fish', 'dr_neko_sky', 'ev_bug', 'ev_ghost', 'ev_thunder', 'fx_angry', 'fx_drop', 'fx_fly', 'fx_heart', 'fx_note', 'fx_question', 'fx_sparkle', 'fx_sweat', 'fx_zzz', 'g_ball', 'g_basket', 'g_hanabi1', 'g_hanabi2', 'g_hanabi3', 'g_heartbox', 'g_kadomatsu', 'g_kite', 'g_paper', 'g_pingball', 'g_puzzle', 'g_racket', 'g_rock', 'g_scissors', 'g_snow', 'g_snowman', 'job_arcade', 'job_cake', 'job_conbini', 'job_library', 'job_moving', 'pl_arcade', 'pl_boutique', 'pl_conbini', 'pl_library', 'pl_museum', 'pl_park', 'pl_pool', 'pl_school', 'se_christmas', 'se_halloween', 'se_newyear', 'se_summer', 'se_test', 'se_valentine', 'self_book', 'self_dice', 'self_game', 'self_yarn', 'th_gloomy', 'th_wish', 'tod_evening', 'tod_morning', 'tod_night', 'wx_cloud', 'wx_rain', 'wx_snow', 'wx_sun'];
   const PUA = {}, PUA_KEY = {};
   IMG_KEYS.forEach((k, i) => { const ch = String.fromCharCode(0xE000 + i); PUA[k] = ch; PUA_KEY[ch] = k; });
   const ic = (k) => PUA[k] || '';
@@ -966,13 +967,22 @@
     '🍞': 'it_melonpan', '🍚': 'it_okayu', '🥗': 'it_salad', '🍣': 'it_sashimi', '🍗': 'it_karaage', '🍔': 'it_burger', '🍛': 'it_curry',
     '🥧': 'it_chocopie', '🍪': 'it_cookie', '🍮': 'it_pudding', '🥤': 'it_cola', '🥔': 'it_chips', '🍰': 'it_cake', '🍱': 'it_bento',
     '🥣': 'it_yasaigayu', '🍨': 'it_parfait', '🧋': 'it_shake', '🍟': 'it_bset', '🥘': 'it_bigcurry', '🧁': 'it_deluxe', '🥢': 'it_temaki',
-    '🍽️': 'it_ksalad', '🫠': 'it_nazo', '💊': 'it_kusuri', '🎂': 'it_noel', '🍡': 'it_mochi', '🍫': 'it_choco', '🎃': 'it_pumpkin',
+    '🍽️': 'it_ksalad', '🫠': 'it_nazo', '💊': 'it_kusuri', '🎂': 'it_noel', '🍡': 'it_mochi', '🍫': 'it_choco', '🎃': 'se_halloween',
     '🍙': 'it_onigiri', '🐟': 'g_fish', '🥐': 'g_croissant', '🍬': 'g_candy', '🍭': 'g_lolli', '🎁': 'g_present', '🔔': 'g_bell',
     '🪙': 'coin', '💗': 'st_mood', '⚡': 'st_energy', '🫧': 'st_clean', '👫': 'bond',
     '💪': 'ab_tai', '📘': 'ab_chi', '💄': 'ab_mi', '🎨': 'ab_kan', '🏃': 'act_sport', '📞': 'ic_recall', '🔒': 'b_lock', '🔐': 'b_secret', '📈': 'b_graph',
     '📜': 'menu_log', '⚙️': 'menu_settings', '🛁': 'btn_bath', '📷': 'btn_photo', '🍳': 'btn_cook', '💬': 'btn_talk', '✏️': 'btn_activity',
-    '🏪': 'dock_shop', '📊': 'dock_abil', '📔': 'dock_album', '🏆': 'dock_ach', '🗺️': 'dock_out', '🎾': 'btn_play', '🤲': 'btn_pet',
-    '🐹': 'mini_hamster', '🐠': 'mini_fish', '🐢': 'mini_turtle', '🪴': 'fu_plant', '📚': 'fu_bookshelf', '🎮': 'fu_tv', '🛋️': 'fu_beanbag', '💺': 'fu_gchair', '🐾': 'fu_cattower',
+    '🏪': 'dock_shop', '📊': 'dock_abil', '📔': 'dock_album', '🏆': 'b_trophy', '🗺️': 'dock_out', '🎾': 'btn_play', '🤲': 'btn_pet',
+    '🏫': 'pl_school', '🌳': 'pl_park', '🏊': 'pl_pool', '🖼️': 'pl_museum', '👗': 'pl_boutique', '🕹️': 'pl_arcade', '🏓': 'club_pingpong',
+    '🧵': 'club_fashion', '🏠': 'club_home', '📖': 'self_book', '📦': 'job_moving', '🧹': 'ch_clean', '👕': 'ch_laundry',
+    '🧩': 'g_puzzle', '🧺': 'g_basket', '✊': 'g_rock', '✌️': 'g_scissors', '✋': 'g_paper',
+    '💤': 'fx_zzz', '☁️': 'wx_cloud', '💭': 'th_wish', '🐛': 'ev_bug', '👻': 'ev_ghost', '🧶': 'self_yarn',
+    '💝': 'g_heartbox', '✨': 'fx_sparkle', '💦': 'fx_sweat', '💧': 'fx_drop', '❔': 'fx_question', '❓': 'fx_question', '💢': 'fx_angry', '♪': 'fx_note', '🎵': 'fx_note', '🪰': 'fx_fly',
+    '⚪': 'g_pingball', '⚾': 'g_ball', '🎆': 'g_hanabi1', '🎇': 'g_hanabi2', '⛄': 'g_snowman', '❄️': 'g_snow', '🪁': 'g_kite', '🎍': 'g_kadomatsu',
+    '🎲': 'self_dice', '🥇': 'b_gold', '🥈': 'b_silver', '🥉': 'b_bronze', '🎖️': 'b_entry', '✉️': 'b_letter', '🎓': 'b_ending', '💯': 'b_test',
+    '📅': 'b_login', '🎯': 'b_mission', '💾': 'b_backup', '🎄': 'se_christmas', '📝': 'se_test', '🌻': 'se_summer', '🤒': 'b_sick',
+    '☀️': 'wx_sun', '☔': 'wx_rain', '🌅': 'tod_morning', '🌇': 'tod_evening', '🌙': 'tod_night', '🍜': 'dr_buta_ramen',
+    '🐹': 'mini_hamster', '🐠': 'mini_fish', '🐢': 'mini_turtle', '🪴': 'fu_plant', '📚': 'pl_library', '🎮': 'self_game', '🛋️': 'fu_beanbag', '💺': 'fu_gchair', '🐾': 'fu_cattower',
   };
   const IMG_CACHE = {};
   const imgOf = (k) => { if (!IMG_CACHE[k]) { const im = new Image(); im.src = `img/${k}.webp`; IMG_CACHE[k] = im; } return IMG_CACHE[k]; };
@@ -1138,6 +1148,7 @@
     { id: 'fashion',  day: 26, icon: '👗', name: 'ファッションショー', key: 'mi' },
   ];
   const MEDALS = [['🥇', '1位', 100], ['🥈', '2位', 60], ['🥉', '3位', 30], ['🎖️', 'さんかしょう', 10]];
+  CLUBS.lit.icon = ic('club_lit'); CLUBS.art.icon = ic('club_art');
   // ---- アルバイト ----
   const JOBS = {
     j_conbini: { icon: '🏪', name: 'コンビニの 店員',     min: 60, pay: 30, need: null,         gain: { mi: 3 },  bg: 'linear-gradient(160deg,#8fe0b0,#2f9a78)' },
@@ -1146,12 +1157,14 @@
     j_cake:    { icon: '🍰', name: 'ケーキ屋さん',         min: 60, pay: 60, need: ['mi', 150],  gain: { mi: 5 },  bg: 'linear-gradient(160deg,#ffb3cf,#e0628f)' },
     j_moving:  { icon: '📦', name: '引っこしの 手伝い',   min: 60, pay: 60, need: ['tai', 150], gain: { tai: 5 }, bg: 'linear-gradient(160deg,#f7c27a,#c98a3c)' },
   };
+  Object.keys(JOBS).forEach((k) => { JOBS[k].icon = ic('job_' + k.slice(2)); });
   // ---- お手伝い ----
   const CHORES = {
     clean:   { icon: '🧹', name: 'おそうじ', pay: 8,  gain: ['tai', 4] },
     laundry: { icon: '👕', name: 'せんたく', pay: 8,  gain: ['mi', 4] },
     kitchen: { icon: '🍳', name: 'りょうりの 手伝い', pay: 10, gain: ['kan', 4] },
   };
+  Object.keys(CHORES).forEach((k) => { CHORES[k].icon = ic('ch_' + k); });
   // ---- じぶんで うごく ----
   const SELF = {
     neko: [
@@ -1174,6 +1187,8 @@
     neko: [['📚', '本の 中に はいる ゆめ'], ['🐟', 'おおきな さかなを おいかける ゆめ'], ['🐛', '虫に おいかけられる ゆめ'], ['🌙', 'そらを とぶ ゆめ'], ['🎨', '絵が うごきだす ゆめ']],
     buta: [['🥤', 'コーラの プールで およぐ ゆめ'], ['🏆', '卓球で せかい一に なる ゆめ'], ['🎲', 'TRPGの 世界に はいる ゆめ'], ['📝', 'テストで 0てんを とる ゆめ'], ['🍜', 'ラーメンが ふってくる ゆめ']],
   };
+  { const DK = { neko: ['book', 'fish', 'bug', 'sky', 'art'], buta: ['cola', 'win', 'trpg', 'test', 'ramen'] };
+    Object.keys(DK).forEach((c) => DK[c].forEach((k, i) => { if (DREAMS[c][i] && PUA[`dr_${c}_${k}`]) DREAMS[c][i][0] = ic(`dr_${c}_${k}`); })); }
   // ---- ちいさな ペット ----
   const MINI = {
     fish:    { icon: '🐠', home: '🐠', name: 'きんぎょ',   price: 80 },
@@ -1194,6 +1209,7 @@
 
   // ---- てんき ----
   const WX = { sun: { icon: '☀️', name: 'はれ' }, cloud: { icon: '☁️', name: 'くもり' }, rain: { icon: '☔', name: 'あめ' }, snow: { icon: '⛄', name: 'ゆき' } };
+  Object.keys(WX).forEach((k) => { WX[k].icon = ic('wx_' + k); });
   function weatherOf(d = new Date()) {
     const k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     let h = 7; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 100003;
@@ -1241,6 +1257,7 @@
     arcade:   { icon: '🕹️', name: 'ゲームセンター', min: 40, coins: [3, 12], items: [], gain: { kan: 8, tai: 2 }, fx: { energy: -5 }, bg: 'linear-gradient(160deg,#9b6bff,#3b2a6b)', desc: 'コインが ふえるかも' },
     conbini:  { icon: '🏪', name: 'コンビニ',       min: 20, coins: [0, 0],  items: ['cola', 'chocopie', 'chips', 'melonpan', 'onigiri'], gain: { mi: 4 }, bg: 'linear-gradient(160deg,#8fe0b0,#f0a45d)', desc: 'おやつを かってくる' },
   };
+  Object.keys(PLACES).forEach((k) => { PLACES[k].icon = ic('pl_' + k); });
   const gainChips = (pl, cls = 'gchip') => [
     ...Object.entries(pl.gain).map(([a, v]) => { const ab = ABIL.find((x) => x.key === a); return `<span class="${cls}">${ab.icon}+${v}</span>`; }),
     ...Object.entries(pl.fx || {}).map(([st, v]) => `<span class="${cls} ${v < 0 ? 'dn' : ''}">${{ clean: '🫧', hunger: '🍙', mood: '💗', energy: '⚡' }[st]}${v > 0 ? '+' : ''}${v}</span>`),
@@ -1257,6 +1274,7 @@
     { id: 'summer',    icon: '🌻', name: 'なつやすみ',   ranges: [[[7, 20], [8, 31]]] },
     { id: 'winter',    icon: '⛄', name: 'ふゆ',         ranges: [[[12, 1], [2, 28]]] },
   ];
+  SEASONS.forEach((se) => { if (PUA['se_' + se.id]) se.icon = ic('se_' + se.id); });
   function seasonOf(d = new Date()) {
     const v = (d.getMonth() + 1) * 100 + d.getDate();
     return SEASONS.find((se) => se.ranges.some(([[fm, fd], [tm, td]]) => {
@@ -1277,10 +1295,10 @@
   // 時間帯
   function timeOfDay(d = new Date()) {
     const h = d.getHours();
-    if (h >= 5 && h < 10) return { id: 'morning', icon: '🌅', name: 'あさ' };
-    if (h >= 10 && h < 16) return { id: 'day', icon: '☀️', name: 'ひる' };
+    if (h >= 5 && h < 10) return { id: 'morning', icon: ic('tod_morning'), name: 'あさ' };
+    if (h >= 10 && h < 16) return { id: 'day', icon: ic('wx_sun'), name: 'ひる' };
     if (h >= 16 && h < 19) return { id: 'evening', icon: '🌇', name: 'ゆうがた' };
-    return { id: 'night', icon: '🌙', name: 'よる' };
+    return { id: 'night', icon: ic('tod_night'), name: 'よる' };
   }
 
   // じっせき（ごほうび 10コイン）
@@ -2375,7 +2393,7 @@
       ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(10, ZONE[0], W - 20, ZONE[1] - ZONE[0]);
       ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(S.chara === 'buta' ? '🐷' : '🐱', W / 2, 30);
-      ctx.fillText('🏓', W / 2, H - 26 - swing); if (swing > 0) swing--;
+      drawEmo(ctx, ic('g_racket'), W / 2, H - 26 - swing, 46); if (swing > 0) swing--;
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
       if (msg) { ctx.fillStyle = '#5a4a5e'; ctx.font = '16px sans-serif'; ctx.fillText(msg, W / 2, H / 2 + 24); }
       if (y > H + 10) {
@@ -2437,7 +2455,7 @@
       ctx.font = '12px sans-serif'; ctx.fillStyle = '#3a3355'; ctx.fillText(S.name, L, 205); ctx.fillText(other.name, R, 205);
       const b = pos();
       ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(b.x, 182, 10, 3, 0, 0, 7); ctx.fill();
-      ctx.font = '26px sans-serif'; ctx.fillText('⚾', b.x, b.y);
+      drawEmo(ctx, '⚾', b.x, b.y, 28);
       if (flash > 0) { ctx.fillStyle = '#c0566a'; ctx.font = 'bold 16px sans-serif'; ctx.fillText(msg, W / 2, 30); flash -= 0.2; }
       raf = requestAnimationFrame(frame);
     };
@@ -2556,7 +2574,7 @@
       });
       items = items.filter((it) => !it.hit && it.y < H + 30);
       ctx.font = '44px sans-serif';
-      ctx.fillText('🧺', basket, H - 32);
+      drawEmo(ctx, '🧺', basket, H - 32, 56);
       if (left <= 0) {
         stop();
         G.stats.catchBest = Math.max(G.stats.catchBest, score);
@@ -2602,9 +2620,9 @@
     if (S.sleeping || S.outing) return false;
     const h = new Date().getHours(), night = h >= 19 || h < 5;
     const list = [['bug', '🐛']];
-    if (night) list.push(['thunder', '⚡'], ['ghost', '👻']);
-    if (weatherOf() === 'rain') list.push(['thunder', '⚡'], ['thunder', '⚡']);
-    else if (Math.random() < 0.3) list.push(['thunder', '⚡']);
+    if (night) list.push(['thunder', ic('ev_thunder')], ['ghost', '👻']);
+    if (weatherOf() === 'rain') list.push(['thunder', ic('ev_thunder')], ['thunder', ic('ev_thunder')]);
+    else if (Math.random() < 0.3) list.push(['thunder', ic('ev_thunder')]);
     const [kind, icon] = pickOne(list);
     say(`${icon} ${line('scared', kind)}`);
     if (S.chara === 'neko') {
@@ -3535,7 +3553,7 @@
       else if (S.sleeping) icon = S.dream ? S.dream[0] : '';
       else if (S.hunger <= 30) icon = '🍙';
       else if (S.energy <= 20) icon = '💤';
-      else if (S.mood <= 30) icon = '☁️';
+      else if (S.mood <= 30) icon = ic('th_gloomy');
       else if (S.clean <= 20 && !trait().ignoreClean) icon = '🛁';
     }
     th.hidden = !icon;
@@ -4119,7 +4137,7 @@
     const sc = $('room');
     ['sun', 'cloud', 'rain', 'snow'].forEach((k) => sc.classList.toggle(`wx-${k}`, w === k));
     const tod = timeOfDay().id;
-    $('wx-badge').textContent = `${w === 'sun' && tod === 'night' ? '🌙' : WX[w].icon} ${WX[w].name}`;
+    $('wx-badge').textContent = `${w === 'sun' && tod === 'night' ? ic('tod_night') : WX[w].icon} ${WX[w].name}`;
   }
 
   // ================= 部活・バイト（おでかけと おなじ しくみ） =================
