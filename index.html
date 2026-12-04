@@ -3429,7 +3429,7 @@
   }
 
   // ================= おでかけさきの けしき =================
-  const PLACE_IMG = ['school', 'library', 'park', 'pool', 'museum'];
+  const PLACE_IMG = ['school', 'library', 'park', 'pool', 'museum', 'boutique', 'arcade', 'conbini'];
   const PLACE_SVG = {
     park: `<rect width="400" height="560" fill="url(#sky)"/><g fill="#fff" opacity=".9"><ellipse cx="80" cy="120" rx="46" ry="18"/><ellipse cx="300" cy="80" rx="56" ry="20"/></g>
       <ellipse cx="120" cy="560" rx="260" ry="90" fill="#a6d79b"/><ellipse cx="360" cy="580" rx="200" ry="80" fill="#93cc8a"/>
@@ -3480,7 +3480,7 @@
     $('room').classList.toggle('away', !!k);
     if (k === shownPlace) return;
     shownPlace = k;
-    const BGK = { club: 'school', j_library: 'library', j_moving: 'park' }[k] || k;
+    const BGK = { club: 'school', j_library: 'library', j_moving: 'park', j_conbini: 'conbini', j_arcade: 'arcade', j_cake: 'boutique' }[k] || k;
     if (PLACE_IMG.includes(BGK)) { $('place-bg').innerHTML = `<div style="position:absolute;inset:0;background:url(img/bg_${BGK}.webp) center / cover no-repeat"></div>`; return; }
     const sv = PLACE_SVG[k] || PLACE_SVG[{ club: 'school', j_conbini: 'conbini', j_library: 'library', j_arcade: 'arcade', j_cake: 'boutique', j_moving: 'park' }[k]] || PLACE_SVG.park;
     $('place-bg').innerHTML = k ? `<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice">${sv}</svg>` : '';

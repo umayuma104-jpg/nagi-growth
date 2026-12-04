@@ -51,7 +51,7 @@
 
 ## 背景の 絵
 
-`img/bg_*.webp`（たて長）。へや（`bg_room` ひる・`bg_room_night` よる）、おふろば（`bg_bath`）、おでかけ先（`bg_school` `bg_library` `bg_park` `bg_pool` `bg_museum`）。
+`img/bg_*.webp`（たて長）。へや（`bg_room` ひる・`bg_room_night` よる）、おふろば（`bg_bath`）、おでかけ先（`bg_school` `bg_library` `bg_park` `bg_pool` `bg_museum` `bg_boutique` `bg_arcade` `bg_conbini`）。
 へやの 絵は 床の ぶぶんを たてに のばして スマホの 形に あわせています。カーテン・ラグ・かぐは 上に 重ねて 表示します。
 
 ## あそびかたメモ

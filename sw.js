@@ -1,5 +1,5 @@
 // オフラインでも遊べるように ファイルを キャッシュする
-const CACHE = 'sodateru-v11';
+const CACHE = 'sodateru-v12';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'chara_neko.png', 'chara_buta.png', 'motion_neko.png', 'motion_buta.png',
   ...['neko', 'buta'].flatMap((c) => ['soak', 'happy', 'bubbly', 'dislike', 'run', 'after'].map((k) => `bath/${c}_${k}.jpg`)), 'bath/memory.jpg',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
