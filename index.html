@@ -1902,14 +1902,76 @@
   const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const affTier = () => (S.affection < 30 ? 'low' : S.affection < 70 ? 'mid' : 'high');
 
+  // ================= ごびを しぜんに つける =================
+  // キャラの ごびは 2しゅるい（定延2007 の「キャラ助詞」「キャラ・コピュラ」）
+  //  ・キャラ助詞（にゃん・ぶー・ぴょん…）：「よ・ね・よね」など 文末の 助詞の 位置に 入る → 助詞を けして つける
+  //    「〜だよね」＋にゃん → 「〜だにゃん」、「〜ですか？」＋にゃん → 「〜ですにゃん？」
+  //  ・キャラ・コピュラ（でござる・っす・なのだ・じゃ…）：「だ・です」の かわりに 入る → だ・です も けす
+  //    「おもしろいです」＋っす → 「おもしろいっす」、「いいですか？」＋でござる → 「いいでござるか？」
+  const GOBI_COP = /^(だ|です|でし|でござ|でご|であ|でや|っす|ッス|じゃ|ジャ|なの|ナノ|ざま|ざん)/;
+  const GOBI_END_PART = /(?:よね|よな|わよ|のよ|わね|かしら|もんね|ね|(?<=[すただいるんてう])よ|(?<=[るただいす])[ぞぜ])$/;
+  const NE_NOUN = /(?:ふね|むね|ほね|たね|かね|めがね|はね|まね|きつね|やね|つね|みね|いね)$/;
+  // 活用語（動詞・い形容詞・た・ない・ません）で おわるか
+  const isInflected = (s) => !/(.+)\1$/.test(s) && /(?:[うくすつぬふむゆるぐずぶぷ]|[^らき]い|いい|た|ません|ない|たい)$/.test(s) && !/(?:きらい|きれい|しんぱい|だいじょうぶ|ゆうめい|とくい|にがて)$/.test(s);
+  function joinGobi(pre, g, question) {
+    if (!g) return pre;
+    if (!pre.trim()) return pre + g;
+    if (/[）)」』]$/.test(pre)) return pre; // ト書きの あとには つけない
+    let s = pre;
+    // ねがい（〜かな）は「か」を のこす
+    if (/かな$/.test(s)) s = s.slice(0, -1);
+    else if (/[いるた]の$/.test(s) && question) s = s.slice(0, -1); // 「かえるの？」→「かえるにゃん？」
+    else if (/[いるただす]わ$/.test(s)) s = s.slice(0, -1);
+    else if (!NE_NOUN.test(s)) s = s.replace(GOBI_END_PART, (m, i) => (i > 0 && !/[\s、…]$/.test(s.slice(0, i)) ? '' : m)); // 助詞だけの ときは けさない
+    if (s.endsWith(g)) return s; // もう ついてる
+    if (GOBI_COP.test(g)) {
+      // キャラ・コピュラ：だ・です を けして おきかえる
+      const q = /ですか$/.test(s) || (/(?:でした|ます)か$/.test(s) && question);
+      let base = s;
+      if (q) base = base.replace(/(?:です)?か$/, '');
+      let cut = '';
+      if (!/んだ$/.test(base)) base = base.replace(/(?:です|だ)$/, (m) => ((cut = m), ''));
+      if (!base) return pre;
+      let gg = g;
+      // です の まえは い形容詞か 名詞、だ の まえは 名詞（動詞は こない）
+      const infl = cut === 'です' ? /(?:[^らき]い|いい|た|ない|たい|ません)$/.test(base) && !/(?:きらい|きれい|しんぱい|ゆうめい|とくい)$/.test(base)
+        : cut === 'だ' ? false : isInflected(base) || /ます$|ました$|でした$/.test(base);
+      if (infl && /^[だダ]/.test(gg) && gg.length > 1) gg = gg.slice(1);      // いいだぜ → いいぜ
+      else if (infl && /^[だダ]$/.test(gg)) gg = '';
+      else if (infl && /^(?:じゃ|ジャ)/.test(gg)) gg = 'の' + gg;              // いいじゃ → いいのじゃ
+      else if (infl && /^(?:なの|ナノ)/.test(gg)) gg = gg.slice(1);            // やるなのだ → やるのだ
+      if (q) return /^[だダぜ]/.test(gg) || !gg ? base.replace(/ん$/, 'の') + 'か' : base + gg + 'か';
+      if (/^[だダ]/.test(gg) && /(?:[てで]|ください|なさい)$/.test(base)) return s; // おねがいの「〜て」には つけない
+      return base + gg;
+    }
+    // キャラ助詞：疑問の「か」は ？が あれば けす（〜ますか？→〜ますにゃん？）
+    if (question && /(?:です|ます|でした|ました|ません)か$/.test(s)) s = s.slice(0, -1);
+    return s + g;
+  }
+  // テキストの {g} を ごびに（{g} が ないときは さいごの 文の おわりに）
+  function applyGobi(t, g) {
+    g = g || '';
+    if (!g) return t.replace(/\{g\}/g, '');
+    if (!t.includes('{g}')) {
+      const m = t.match(/^([\s\S]*?)([。！？!?…〜ー～\s]*)$/);
+      t = m[1] + '{g}' + m[2];
+    }
+    return t.replace(/([^{}]*?)\{g\}([！？!?]?)/g, (all, pre, qm) => {
+      // pre は 直前の 文の きれめ から
+      const cut = Math.max(pre.lastIndexOf('。'), pre.lastIndexOf('！'), pre.lastIndexOf('？'), pre.lastIndexOf('!'), pre.lastIndexOf('?'));
+      const head = pre.slice(0, cut + 1), body = pre.slice(cut + 1);
+      const question = !!qm && /[？?]/.test(qm);
+      return head + joinGobi(body, g, question) + qm;
+    });
+  }
+
   // セリフを しあげる：{g}=語尾、{p}=あなたの よびかた、{o}=もうひとりの 名前+さん
   function fmt(text, p = S) {
     const other = Object.values(G.pets).find((x) => x !== p);
     const t = text
       .replace(/\{p\}/g, TRAITS[p.chara].callPlayer(G.player))
       .replace(/\{o\}/g, other ? `${other.name}さん` : '');
-    const g = p.gobi || '';
-    return t.includes('{g}') ? t.replace(/\{g\}/g, g) : t + g;
+    return applyGobi(t, p.gobi);
   }
   const withGobi = (text) => fmt(text, S);
   function line(group, sub, p = S) {
@@ -3551,7 +3613,7 @@
 
 
   // ================= ことばの しあげ（ナレーション用：ごびを かってに つけない） =================
-  const nfmt = (t, p) => fill(t, p).replace(/\{g\}/g, p.gobi || '').replace(/\{n\}/g, p.name);
+  const nfmt = (t, p) => (t.includes('{g}') ? applyGobi(fill(t, p), p.gobi) : fill(t, p)).replace(/\{n\}/g, p.name);
   const daysOf = (p) => Math.floor((now() - p.startedAt) / 86400000) + 1;
   const otherOf = (p) => Object.values(G.pets).find((x) => x !== p) || null;
 
