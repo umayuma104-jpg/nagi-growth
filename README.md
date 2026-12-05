@@ -54,6 +54,9 @@
 `img/bg_*.webp`（たて長）。へや（`bg_room` ひる・`bg_room_night` よる）、おふろば（`bg_bath`）、おでかけ先（`bg_school` `bg_library` `bg_park` `bg_pool` `bg_museum` `bg_boutique` `bg_arcade` `bg_conbini`）。
 へやの 絵は 床の ぶぶんを たてに のばして スマホの 形に あわせています。カーテン・ラグ・かぐは 上に 重ねて 表示します。
 
+- へやは 時間と 天気で かわる：`bg_room`（ひる）・`bg_room_eve`（ゆうがた）・`bg_room_rain`（あめ）・`bg_room_snow`（ゆき）・`bg_room_night`（よる）
+- カーテン：`fu_cur_{pink|blue|mint}_{open|closed}.webp`（ねると しまる）。写真立て `fu_frame`（なつき度50）、ふくびきの 機械 `fu_gacha`
+
 ## ごび（語尾）の つけかた
 
 ごびは そのまま うしろに つけるのではなく、ことばに あわせて しぜんに つきます（ごびが ないときは いつもどおり）。

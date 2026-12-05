@@ -329,12 +329,14 @@
   .scene.tod-evening .tint { background: rgba(255, 140, 70, .10); }
   .scene.tod-night .tint { background: rgba(18, 22, 70, .36); }
   .scene.asleep .tint { background: rgba(10, 12, 48, .52); }
-  .scene .room-bg .bg-night { opacity: 0; transition: opacity .6s; }
+  .scene .room-bg .bg-night, .scene .room-bg .bg-eve, .scene .room-bg .bg-rain, .scene .room-bg .bg-snow { opacity: 0; transition: opacity .6s; }
+  .scene.tod-evening:not(.wx-rain):not(.wx-snow) .room-bg .bg-eve, .scene.wx-rain:not(.tod-night) .room-bg .bg-rain, .scene.wx-snow:not(.tod-night) .room-bg .bg-snow { opacity: 1; }
   .scene.tod-night .room-bg .bg-night { opacity: 1; }
   .scene .room-bg .bg-tint { fill: transparent; transition: fill .6s; pointer-events: none; }
   .scene.tod-morning .room-bg .bg-tint { fill: rgba(255, 236, 200, .12); }
   .scene.tod-evening .room-bg .bg-tint { fill: rgba(255, 140, 80, .2); }
-  .scene.wx-cloud:not(.tod-night) .room-bg .bg-tint, .scene.wx-rain:not(.tod-night) .room-bg .bg-tint, .scene.wx-snow:not(.tod-night) .room-bg .bg-tint { fill: rgba(120, 130, 150, .15); }
+  .scene.wx-cloud:not(.tod-night) .room-bg .bg-tint { fill: rgba(120, 130, 150, .15); }
+  .scene.tod-evening:not(.wx-rain):not(.wx-snow) .room-bg .bg-tint, .scene.wx-rain:not(.tod-night) .room-bg .bg-tint, .scene.wx-snow:not(.tod-night) .room-bg .bg-tint { fill: transparent; }
   .scene .stars { opacity: 0; transition: opacity .6s; }
   .scene.tod-night .stars { opacity: 1; }
   .scene .lamp-glow { opacity: 0; transition: opacity .6s; }
@@ -588,10 +590,15 @@
   .stage .out-panel { top: auto; bottom: calc(98px + 168px); transform: none; right: 180px; padding: 10px; font-size: 12px; gap: 2px; }
   .stage .out-panel .ic { font-size: 28px; }
   .stage .out-panel b { font-size: 14px; }
-  .scene .cur-closed { transform-box: fill-box; transition: transform 1.1s ease-in-out; }
-  .scene .cur-closed.l { transform-origin: left center; transform: scaleX(.08); }
-  .scene .cur-closed.r { transform-origin: right center; transform: scaleX(.08); }
-  .scene.asleep .cur-closed { transform: scaleX(1); }
+  .scene .cur-img { transition: opacity 1.1s ease-in-out; }
+  /* へやの 絵に のせた もの（カーテン・ラグ・かぐ）も 時間と 天気に あわせる */
+  .scene .room-bg image:not([class^="bg-"]) { transition: filter .6s; }
+  .scene.tod-night .room-bg image:not([class^="bg-"]) { filter: brightness(.58) saturate(.8) hue-rotate(-8deg); }
+  .scene.tod-evening:not(.wx-rain):not(.wx-snow) .room-bg image:not([class^="bg-"]) { filter: sepia(.25) saturate(1.15) brightness(.97); }
+  .scene.wx-rain:not(.tod-night) .room-bg image:not([class^="bg-"]), .scene.wx-snow:not(.tod-night) .room-bg image:not([class^="bg-"]) { filter: brightness(.94) saturate(.88); }
+  .scene .cur-shut { opacity: 0; }
+  .scene.asleep .cur-shut { opacity: 1; }
+  .scene.asleep #cur-open { opacity: 0; }
   .cook-slots { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 40px; margin: 4px 0 12px; }
   .cook-slots span { width: 64px; height: 64px; border-radius: 16px; background: #fff; border: 1.5px dashed var(--gold); display: flex; align-items: center; justify-content: center; }
   .cook-pot { font-size: 72px; text-align: center; margin: 10px 0; animation: shake .12s linear infinite; }
@@ -705,7 +712,9 @@
   .chart-sm figure { margin: 0; background: #fff; border: 1px solid #eadcb8; border-radius: 12px; padding: 6px 8px 4px; }
   .chart-sm figcaption { font-size: 12px; color: var(--ink); display: flex; justify-content: space-between; }
   .chart-sm svg { width: 100%; height: 54px; display: block; overflow: visible; }
-  .gacha { width: 150px; height: 170px; margin: 0 auto 10px; position: relative; }
+  .gacha { width: 160px; height: 160px; margin: 0 auto 10px; position: relative; }
+  .gacha img { width: 100%; height: 100%; display: block; transform-origin: 50% 90%; }
+  .gacha.spin img { animation: shake .09s linear 6; }
   .gacha .glass { position: absolute; left: 15px; top: 0; width: 120px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #dff2ff 60%, #b6dcf5);
     border: 3px solid #fff; box-shadow: inset 0 0 0 2px #9cc8e6; overflow: hidden; }
   .gacha .glass i { position: absolute; width: 26px; height: 26px; border-radius: 50%; }
@@ -856,6 +865,9 @@
           <radialGradient id="glow"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
         </defs>
         <image class="bg-day" x="0" y="0" width="400" height="860" preserveAspectRatio="xMidYMid slice" href="img/bg_room.webp"/>
+        <image class="bg-eve" x="0" y="0" width="400" height="860" preserveAspectRatio="xMidYMid slice" href="img/bg_room_eve.webp"/>
+        <image class="bg-rain" x="0" y="0" width="400" height="860" preserveAspectRatio="xMidYMid slice" href="img/bg_room_rain.webp"/>
+        <image class="bg-snow" x="0" y="0" width="400" height="860" preserveAspectRatio="xMidYMid slice" href="img/bg_room_snow.webp"/>
         <image class="bg-night" x="0" y="0" width="400" height="860" preserveAspectRatio="xMidYMid slice" href="img/bg_room_night.webp"/>
         <rect class="bg-tint" width="400" height="860"/>
         <!-- まど（絵の まどに あわせて ずらす） -->
@@ -867,15 +879,14 @@
         <g class="wx wx-snow" clip-path="url(#wclip)" fill="#fff">
           <circle cx="46" cy="120" r="3"/><circle cx="80" cy="150" r="2.5"/><circle cx="120" cy="126" r="3"/><circle cx="152" cy="160" r="2.5"/><circle cx="60" cy="210" r="3"/><circle cx="100" cy="240" r="2.5"/>
           <circle cx="140" cy="220" r="3"/><circle cx="70" cy="280" r="2.5"/><circle cx="130" cy="296" r="3"/><circle cx="160" cy="250" r="2"/></g>
-        <path d="M14 86 H186 V106 Q160 118 134 106 Q100 120 66 106 Q40 118 14 106Z" style="fill:var(--cur2,#e9a9b8)"/>
-        <g data-d="aff50"><rect x="118" y="306" width="30" height="30" rx="2" fill="#c9a24f"/><rect x="122" y="310" width="22" height="22" fill="#fde4ec"/><text x="133" y="327" font-size="13" text-anchor="middle" fill="#e0708f">♥</text></g>
         <g data-d="aff100" fill="#f08fb0" font-size="16"><text x="48" y="150">♥</text><text x="120" y="176">♥</text><text x="70" y="262">♥</text><text x="146" y="250">♥</text></g>
-        <path class="cur-closed l" d="M32 104 H100 V330 H32Z" style="fill:var(--cur,#f2c3cf)"/>
-        <path class="cur-closed r" d="M100 104 H168 V330 H100Z" style="fill:var(--cur,#f2c3cf)"/>
-        <path d="M10 92 Q30 220 16 352 L44 352 Q54 240 40 96Z" style="fill:var(--cur,#f2c3cf)"/>
-        <path d="M190 92 Q170 220 184 352 L156 352 Q146 240 160 96Z" style="fill:var(--cur,#f2c3cf)"/>
+        </g>
+        <!-- カーテン（ひらく／しめる） -->
+        <image id="cur-open" class="cur-img" x="0" y="27" width="201" height="189" preserveAspectRatio="none" href="img/fu_cur_pink_open.webp"/>
+        <image id="cur-closed" class="cur-img cur-shut" x="0" y="27" width="201" height="185" preserveAspectRatio="none" href="img/fu_cur_pink_closed.webp"/>
+        <g data-d="aff50"><image x="124" y="186" width="36" height="36" href="img/fu_frame.webp"/></g>
+        <g transform="translate(-11.8 -23.2) scale(1.118 0.719)">
         <g data-d="garland"><image x="10" y="82" width="180" height="64" preserveAspectRatio="xMidYMin meet" href="img/fu_garland.webp"/></g>
-        <rect x="18" y="232" width="26" height="8" rx="4" style="fill:var(--cur3,#d48aa0)"/><rect x="156" y="232" width="26" height="8" rx="4" style="fill:var(--cur3,#d48aa0)"/>
         </g>
         <image id="rug-img" x="-24" y="636" width="348" height="128" preserveAspectRatio="none" href="img/fu_rug_lav.webp"/>
         <!-- かぐ -->
@@ -1018,12 +1029,13 @@
   // ゲームの中の 絵文字は、表示するときに 絵に おきかわる。
   // 文字の 中に 入れるため、それぞれの 絵に 私用の 文字（U+E000〜）を わりあてる
   // じゅんばんを かえない（セーブに 文字として のこるため）。ふやすときは うしろに たす
-  const IMG_KEYS = ['ab_chi', 'ab_kan', 'ab_mi', 'ab_tai', 'ach_decor', 'act_sport', 'b_graph', 'b_lock', 'b_secret', 'bond', 'btn_activity', 'btn_bath', 'btn_cook', 'btn_feed', 'btn_med', 'btn_pet', 'btn_photo', 'btn_play', 'btn_sleep', 'btn_snack', 'btn_talk', 'btn_wake', 'coin', 'dock_abil', 'dock_ach', 'dock_album', 'dock_out', 'dock_shop', 'fu_beanbag', 'fu_bookshelf', 'fu_cattower', 'fu_cur_blue', 'fu_cur_mint', 'fu_cur_pink', 'fu_garland', 'fu_gchair', 'fu_plant', 'fu_rug_lav', 'fu_rug_mint', 'fu_rug_red', 'fu_shelf', 'fu_tv', 'g_bell', 'g_candy', 'g_croissant', 'g_fish', 'g_lolli', 'g_present', 'ic_recall', 'it_bento', 'it_bigcurry', 'it_bset', 'it_burger', 'it_cake', 'it_chicken', 'it_chips', 'it_choco', 'it_chocopie', 'it_cola', 'it_cookie', 'it_curry', 'it_deluxe', 'it_karaage', 'it_ksalad', 'it_kusuri', 'it_melonpan', 'it_mochi', 'it_nazo', 'it_noel', 'it_okayu', 'it_onigiri', 'it_parfait', 'it_pudding', 'it_pumpkin', 'it_salad', 'it_sashimi', 'it_shake', 'it_temaki', 'it_yasaigayu', 'menu_log', 'menu_mini', 'menu_reset', 'menu_settings', 'mini_fish', 'mini_hamster', 'mini_turtle', 'st_clean', 'st_energy', 'st_hunger', 'st_mood', 'b_backup', 'b_bronze', 'b_ending', 'b_entry', 'b_gold', 'b_letter', 'b_login', 'b_mission', 'b_sick', 'b_silver', 'b_test', 'b_trophy', 'ch_clean', 'ch_kitchen', 'ch_laundry', 'club_art', 'club_fashion', 'club_home', 'club_lit', 'club_pingpong', 'dr_buta_cola', 'dr_buta_ramen', 'dr_buta_test', 'dr_buta_trpg', 'dr_buta_win', 'dr_neko_art', 'dr_neko_book', 'dr_neko_bug', 'dr_neko_fish', 'dr_neko_sky', 'ev_bug', 'ev_ghost', 'ev_thunder', 'fx_angry', 'fx_drop', 'fx_fly', 'fx_heart', 'fx_note', 'fx_question', 'fx_sparkle', 'fx_sweat', 'fx_zzz', 'g_ball', 'g_basket', 'g_hanabi1', 'g_hanabi2', 'g_hanabi3', 'g_heartbox', 'g_kadomatsu', 'g_kite', 'g_paper', 'g_pingball', 'g_puzzle', 'g_racket', 'g_rock', 'g_scissors', 'g_snow', 'g_snowman', 'job_arcade', 'job_cake', 'job_conbini', 'job_library', 'job_moving', 'pl_arcade', 'pl_boutique', 'pl_conbini', 'pl_library', 'pl_museum', 'pl_park', 'pl_pool', 'pl_school', 'se_christmas', 'se_halloween', 'se_newyear', 'se_summer', 'se_test', 'se_valentine', 'self_book', 'self_dice', 'self_game', 'self_yarn', 'th_gloomy', 'th_wish', 'tod_evening', 'tod_morning', 'tod_night', 'wx_cloud', 'wx_rain', 'wx_snow', 'wx_sun', 'ach_abil', 'ach_aff100', 'ach_bday', 'ach_diary', 'ach_job', 'ach_night', 'ach_out', 'ach_photo', 'ach_puzzle', 'b_bgm', 'b_kuji', 'b_peace', 'b_sound', 'rc_listen', 'rc_wait', 'face_neko', 'face_buta'];
+  const IMG_KEYS = ['ab_chi', 'ab_kan', 'ab_mi', 'ab_tai', 'ach_decor', 'act_sport', 'b_graph', 'b_lock', 'b_secret', 'bond', 'btn_activity', 'btn_bath', 'btn_cook', 'btn_feed', 'btn_med', 'btn_pet', 'btn_photo', 'btn_play', 'btn_sleep', 'btn_snack', 'btn_talk', 'btn_wake', 'coin', 'dock_abil', 'dock_ach', 'dock_album', 'dock_out', 'dock_shop', 'fu_beanbag', 'fu_bookshelf', 'fu_cattower', 'fu_cur_blue', 'fu_cur_mint', 'fu_cur_pink', 'fu_garland', 'fu_gchair', 'fu_plant', 'fu_rug_lav', 'fu_rug_mint', 'fu_rug_red', 'fu_shelf', 'fu_tv', 'g_bell', 'g_candy', 'g_croissant', 'g_fish', 'g_lolli', 'g_present', 'ic_recall', 'it_bento', 'it_bigcurry', 'it_bset', 'it_burger', 'it_cake', 'it_chicken', 'it_chips', 'it_choco', 'it_chocopie', 'it_cola', 'it_cookie', 'it_curry', 'it_deluxe', 'it_karaage', 'it_ksalad', 'it_kusuri', 'it_melonpan', 'it_mochi', 'it_nazo', 'it_noel', 'it_okayu', 'it_onigiri', 'it_parfait', 'it_pudding', 'it_pumpkin', 'it_salad', 'it_sashimi', 'it_shake', 'it_temaki', 'it_yasaigayu', 'menu_log', 'menu_mini', 'menu_reset', 'menu_settings', 'mini_fish', 'mini_hamster', 'mini_turtle', 'st_clean', 'st_energy', 'st_hunger', 'st_mood', 'b_backup', 'b_bronze', 'b_ending', 'b_entry', 'b_gold', 'b_letter', 'b_login', 'b_mission', 'b_sick', 'b_silver', 'b_test', 'b_trophy', 'ch_clean', 'ch_kitchen', 'ch_laundry', 'club_art', 'club_fashion', 'club_home', 'club_lit', 'club_pingpong', 'dr_buta_cola', 'dr_buta_ramen', 'dr_buta_test', 'dr_buta_trpg', 'dr_buta_win', 'dr_neko_art', 'dr_neko_book', 'dr_neko_bug', 'dr_neko_fish', 'dr_neko_sky', 'ev_bug', 'ev_ghost', 'ev_thunder', 'fx_angry', 'fx_drop', 'fx_fly', 'fx_heart', 'fx_note', 'fx_question', 'fx_sparkle', 'fx_sweat', 'fx_zzz', 'g_ball', 'g_basket', 'g_hanabi1', 'g_hanabi2', 'g_hanabi3', 'g_heartbox', 'g_kadomatsu', 'g_kite', 'g_paper', 'g_pingball', 'g_puzzle', 'g_racket', 'g_rock', 'g_scissors', 'g_snow', 'g_snowman', 'job_arcade', 'job_cake', 'job_conbini', 'job_library', 'job_moving', 'pl_arcade', 'pl_boutique', 'pl_conbini', 'pl_library', 'pl_museum', 'pl_park', 'pl_pool', 'pl_school', 'se_christmas', 'se_halloween', 'se_newyear', 'se_summer', 'se_test', 'se_valentine', 'self_book', 'self_dice', 'self_game', 'self_yarn', 'th_gloomy', 'th_wish', 'tod_evening', 'tod_morning', 'tod_night', 'wx_cloud', 'wx_rain', 'wx_snow', 'wx_sun', 'ach_abil', 'ach_aff100', 'ach_bday', 'ach_diary', 'ach_job', 'ach_night', 'ach_out', 'ach_photo', 'ach_puzzle', 'b_bgm', 'b_kuji', 'b_peace', 'b_sound', 'rc_listen', 'rc_wait', 'face_neko', 'face_buta', 'b_check', 'b_alert', 'b_otoshidama', 'b_star', 'b_phone', 'fu_frame', 'fu_gacha', 'it_pot'];
   const PUA = {}, PUA_KEY = {};
   IMG_KEYS.forEach((k, i) => { const ch = String.fromCharCode(0xE000 + i); PUA[k] = ch; PUA_KEY[ch] = k; });
   const ic = (k) => PUA[k] || '';
   // 文の 中に ある 絵文字 → 絵（同じ 絵文字は ぜんぶ この 絵になる）
   const EMO_IMG = {
+    '✔': 'b_check', '❗': 'b_alert', '🧧': 'b_otoshidama', '⭐': 'b_star', '📱': 'b_phone', '🍲': 'it_pot',
     '🍞': 'it_melonpan', '🍚': 'it_okayu', '🥗': 'it_salad', '🍣': 'it_sashimi', '🍗': 'it_karaage', '🍔': 'it_burger', '🍛': 'it_curry',
     '🥧': 'it_chocopie', '🍪': 'it_cookie', '🍮': 'it_pudding', '🥤': 'it_cola', '🥔': 'it_chips', '🍰': 'it_cake', '🍱': 'it_bento',
     '🥣': 'it_yasaigayu', '🍨': 'it_parfait', '🧋': 'it_shake', '🍟': 'it_bset', '🥘': 'it_bigcurry', '🧁': 'it_deluxe', '🥢': 'it_temaki',
@@ -3565,6 +3577,8 @@
     ['--cur', '--cur2', '--cur3'].forEach((v, i) => sc.style.setProperty(v, cur.colors[i]));
     ['--rug1', '--rug2', '--rug3'].forEach((v, i) => sc.style.setProperty(v, rug.colors[i]));
     const rk = FURNI[pl.rug] ? pl.rug : 'rug_lav';
+    const ck = FURNI[pl.curtain] ? pl.curtain : 'cur_pink';
+    if ($('cur-open')) { $('cur-open').setAttribute('href', `img/fu_${ck}_open.webp`); $('cur-closed').setAttribute('href', `img/fu_${ck}_closed.webp`); }
     if ($('rug-img')) $('rug-img').setAttribute('href', `img/fu_${rk}.webp`);
     const placed = Object.values(pl);
     sc.querySelectorAll('[data-d]').forEach((g) => {
@@ -4494,8 +4508,7 @@
   // ================= ふくびき =================
   function openKuji(result) {
     openModal(`<h2>🎰 ふくびき</h2>${shopTabs('kuji')}
-      <div class="gacha" id="gacha"><div class="glass">${['#ff8aa8', '#7fb9e6', '#ffd56a', '#7fcca0', '#c9b6ec', '#f7a77c', '#ff8aa8', '#7fb9e6'].map((c, i) =>
-        `<i style="background:${c};left:${8 + (i * 29) % 86}px;top:${44 + (i * 17) % 50}px"></i>`).join('')}</div><div class="body"></div><div class="knob"></div></div>
+      <div class="gacha" id="gacha"><img src="img/fu_gacha.webp" alt="ガチャ"></div>
       <div id="kuji-res">${result || `<p class="sheet-note">🪙${KUJI_PRICE}で 1回。ここでしか 手に はいらない りょうりも でるかも</p>`}</div>
       <p class="sheet-note">🪙 <b>${G.coins}</b> コイン</p>
       <button type="button" class="btn-main" id="kj-go" ${G.coins < KUJI_PRICE ? 'disabled' : ''}>🪙${KUJI_PRICE}で ひく</button>
