@@ -1148,6 +1148,7 @@
   const COIN_ACTS_PER_DAY = 20; // コインがもらえるのは 1日20回まで（みんなで合計）
   // なつき度：2日しっかり お世話すると 0→100 になるくらい
   const AFF_PER_DAY = 50;      // 1人あたり 1日に上がる なつき度の上限（キャラごとの affCap が あれば そちら）
+  const FOOD_FAV = 1.5, FOOD_DISLIKE = 0.5; // すきな たべもの／にがてな たべものの 効果の ばいりつ
   const AFF_COOLDOWN_MIN = 10; // 同じお世話で なつき度が上がるのは 10分に1回
   const DAILY_COINS = 50;      // 1日1回のおこづかい
 
@@ -2218,8 +2219,9 @@
           }
           // しぶしぶ たべる
           G.inv[itemId]--;
-          S.hunger = clamp(S.hunger + Math.round(it.hunger * 0.7));
-          S.mood = clamp(S.mood - 5);
+          // にがてな ものは 効果が 0.5ばい
+          S.hunger = clamp(S.hunger + Math.round(it.hunger * FOOD_DISLIKE));
+          S.mood = clamp(S.mood + (it.mood > 0 ? Math.round(it.mood * FOOD_DISLIKE) : 0) - 5);
           care(1, 'food'); setTempPose('sad');
           if (id === 'feed') G.stats.feed++;
           msg = line('dislike'); addLog(`${it.name}を しぶしぶ たべた`);
@@ -2229,9 +2231,10 @@
           break;
         }
         G.inv[itemId]--;
-        S.hunger = clamp(S.hunger + it.hunger);
-        S.mood = clamp(S.mood + Math.round(it.mood * (id === 'snack' ? tr.snackBonus : 1)));
         const fav = tr.fav.includes(itemId);
+        const fm = fav ? FOOD_FAV : 1;   // すきな ものは 効果が 1.5ばい
+        S.hunger = clamp(S.hunger + Math.round(it.hunger * fm));
+        S.mood = clamp(S.mood + Math.round(it.mood * (id === 'snack' ? tr.snackBonus : 1) * fm));
         care(fav ? 4 : 2, 'food'); setTempPose(fav ? 'happy' : 'eat');
         if (fav) setTimeout(() => { if (!S.sleeping) { tempPose = { pose: 'eat', until: now() + 1500 }; render(); } }, 600);
         msg = fav ? line('fav') : line(id);
@@ -4977,14 +4980,19 @@
   function itemCard(itemId, extra) {
     const it = ITEMS[itemId];
     const fav = trait().fav.includes(itemId), bad = trait().dislike.includes(itemId);
-    const eff = it.kind === 'med' ? 'びょうきが なおる' : [it.hunger ? `おなか+${it.hunger}` : '', it.mood ? `きげん+${it.mood}` : ''].filter(Boolean).join(' ');
+    // すきな ものは 1.5ばい、にがてな ものは 0.5ばい（にがては きげんも さがる）
+    const refuse = bad && trait().dislikeMode === 'refuse';
+    const m = fav ? FOOD_FAV : bad && !refuse ? FOOD_DISLIKE : 1;
+    const hu = Math.round(it.hunger * m), mo = Math.round(it.mood * m) - (bad && !refuse ? 5 : 0);
+    const sg = (v) => (v >= 0 ? `+${v}` : `${v}`);
+    const eff = it.kind === 'med' ? 'びょうきが なおる' : refuse ? 'たべない' : [hu ? `おなか${sg(hu)}` : '', mo ? `きげん${sg(mo)}` : ''].filter(Boolean).join(' ');
     return `<span class="ic">${it.icon}</span>${it.name}<small>${eff}</small>${fav ? '<span class="fav" title="だいこうぶつ">💗</span>' : bad ? '<span class="fav" title="にがて">💦</span>' : ''}${extra}`;
   }
   function openItemPicker(kind) {
     const owned = Object.keys(ITEMS).filter((k) => ITEMS[k].kind === kind && G.inv[k] > 0);
     const title = { feed: 'どの ごはんを あげる？', snack: 'どの おやつを あげる？', med: 'くすりを あげる？' }[kind];
     const body = owned.length
-      ? `<p class="sheet-note">💗は だいこうぶつ、💦は にがて</p>
+      ? `<p class="sheet-note">💗は だいこうぶつ（こうかが 1.5ばい）、💦は にがて（0.5ばい）</p>
          <div class="items">${owned.map((k) => `<button type="button" class="item" data-item="${k}">${itemCard(k, `<span class="cnt">×${G.inv[k]}</span>`)}</button>`).join('')}</div>`
       : `<div class="empty-box">${{ feed: 'ごはん', snack: 'おやつ', med: 'くすり' }[kind]}を もっていないよ。<br>おみせで かってこよう！</div>`;
     openModal(`<h2>${title}</h2>${body}
