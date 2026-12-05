@@ -1147,7 +1147,7 @@
   const CARE_COINS = 3;        // お世話1回でもらえるコイン
   const COIN_ACTS_PER_DAY = 20; // コインがもらえるのは 1日20回まで（みんなで合計）
   // なつき度：2日しっかり お世話すると 0→100 になるくらい
-  const AFF_PER_DAY = 50;      // 1人あたり 1日に上がる なつき度の上限
+  const AFF_PER_DAY = 50;      // 1人あたり 1日に上がる なつき度の上限（キャラごとの affCap が あれば そちら）
   const AFF_COOLDOWN_MIN = 10; // 同じお世話で なつき度が上がるのは 10分に1回
   const DAILY_COINS = 50;      // 1日1回のおこづかい
 
@@ -1455,6 +1455,8 @@
   const TRAITS = {
     neko: {
       cleanDecay: 1, bathGain: 100, cleanMax: 100, ignoreClean: false,
+      // なつきやすさ：がんばれば 2日、ふつうでも 5日あれば 100
+      affCap: 50, affMul: 1,
       fav: ['melonpan', 'chocopie', 'noel', 'choco', 'parfait', 'deluxe'], dislike: ['sashimi', 'karaage', 'burger', 'chicken', 'bento', 'ksalad', 'bset', 'nazo'],
       dislikeMode: 'reluctant',   // にがてな ものは しぶしぶ たべる
       snackBonus: 1.3,            // おかし好き
@@ -1472,6 +1474,8 @@
     },
     buta: {
       cleanDecay: 4, bathGain: 3, cleanMax: 30, ignoreClean: true,
+      // なつきにくい：がんばって 5日、ふつうは 10日くらいで 100
+      affCap: 20, affMul: 0.35,
       fav: ['cola', 'karaage', 'chips', 'burger', 'chicken', 'bento', 'bset', 'bigcurry', 'shake'], dislike: ['salad', 'okayu', 'yasaigayu', 'ksalad', 'nazo'],
       dislikeMode: 'refuse',      // にがてな ものは 怒って たべない
       snackBonus: 1,
@@ -2170,8 +2174,9 @@
     S.lastCare = now();
     const t = todayOf(S);
     const last = t.lastAff[type] || 0;
-    if (amount > 0 && t.aff < AFF_PER_DAY && now() - last >= AFF_COOLDOWN_MIN * 60000) {
-      const add = Math.min(amount, AFF_PER_DAY - t.aff);
+    const tr = trait(), cap = tr.affCap || AFF_PER_DAY;
+    if (amount > 0 && t.aff < cap && now() - last >= AFF_COOLDOWN_MIN * 60000) {
+      const add = Math.min(amount * (tr.affMul || 1), cap - t.aff);
       S.affection = clamp(S.affection + add);
       t.aff += add;
       t.lastAff[type] = now();
